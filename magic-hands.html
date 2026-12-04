@@ -43,7 +43,7 @@ button{font-family:inherit;cursor:pointer}
 .sw span::after{content:'';position:absolute;top:.2em;inset-inline-start:.2em;width:1.3em;height:1.3em;border-radius:50%;background:#fff;transition:.2s}
 .sw input:checked+span{background:#2BD66B}
 .sw input:checked+span::after{inset-inline-start:1.7em}
-#err{display:none;margin-top:2vh;background:#ff3d6e;padding:1vw 2vw;border-radius:18px;font-size:clamp(16px,1.6vw,28px);max-width:90vw;text-align:center}
+#mhErr{display:none;margin-top:2vh;background:#ff3d6e;padding:1vw 2vw;border-radius:18px;font-size:clamp(16px,1.6vw,28px);max-width:90vw;text-align:center}
 #loading{justify-content:center;background:linear-gradient(160deg,#10205e,#1b0f5e)}
 .spin{width:9vw;height:9vw;min-width:70px;min-height:70px;border-radius:50%;border:1.2vw solid rgba(255,255,255,.2);border-top-color:var(--y);animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -74,8 +74,8 @@ button{font-family:inherit;cursor:pointer}
 #banner .e{font-size:1.2em;vertical-align:middle;margin-inline-end:.2em}
 #banner.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{transform:translateX(-50%) scale(.3);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
-#count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:14;font-size:clamp(120px,22vw,420px);font-weight:800;color:var(--y);text-shadow:0 1.2vw 0 rgba(0,0,0,.4);pointer-events:none}
-#count.pop{animation:cpop .9s ease-out}
+#mhCount{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:14;font-size:clamp(120px,22vw,420px);font-weight:800;color:var(--y);text-shadow:0 1.2vw 0 rgba(0,0,0,.4);pointer-events:none}
+#mhCount.pop{animation:cpop .9s ease-out}
 @keyframes cpop{0%{transform:scale(2);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:.2}}
 #result{justify-content:center;background:rgba(10,8,50,.75);gap:3vh}
 #resTitle{font-size:clamp(40px,6vw,110px);font-weight:800;text-shadow:0 .5vw 0 rgba(0,0,0,.4)}
@@ -99,7 +99,7 @@ button{font-family:inherit;cursor:pointer}
   <p class="tag" data-t="tag"></p>
   <button class="big" id="startBtn" data-t="start"></button>
   <button class="ib langBtn" style="margin-top:2vh"></button>
-  <div id="err"></div>
+  <div id="mhErr"></div>
   <div class="panels">
     <div class="panel"><h3 data-t="setupH"></h3><ol data-t="tips"></ol></div>
     <div class="panel"><h3 data-t="setH"></h3>
@@ -108,7 +108,7 @@ button{font-family:inherit;cursor:pointer}
       <div class="row"><span data-t="camL"></span><label class="sw"><input type="checkbox" id="cam"><span></span></label></div>
       <div class="row"><span data-t="sndL"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
       <div class="row"><span data-t="vocL"></span><label class="sw"><input type="checkbox" id="voc"><span></span></label></div>
-      <div class="row"><span data-t="dbgL"></span><label class="sw"><input type="checkbox" id="dbg"><span></span></label></div>
+      <div class="row"><span data-t="dbgL"></span><label class="sw"><input type="checkbox" id="mhTrackDebug"><span></span></label></div>
       <div class="row"><span data-t="camSelL"></span><select id="camSel"><option value="" data-t="camDef"></option></select></div>
     </div>
   </div>
@@ -127,7 +127,7 @@ button{font-family:inherit;cursor:pointer}
   <div class="mid"><div id="gTitle"></div><div id="timer"></div><button class="ib" id="back" data-t="back"></button></div>
   <div style="width:10vw"></div>
 </div>
-<div id="banner"></div><div id="count"></div>
+<div id="banner"></div><div id="mhCount"></div>
 <section class="screen" id="result">
   <div id="resTitle"></div>
   <div class="res"><div class="rn" id="resName"></div><div class="rs" id="resScore"></div><div class="stars" id="resStars"></div><img id="resImg" alt=""></div>
@@ -183,7 +183,7 @@ function applyLang(){document.documentElement.lang=S.lang;document.documentEleme
 
 $('#n0').value=S.name;$('#dur').value=String(S.dur);$('#cam').checked=S.cam;$('#snd').checked=S.sound;$('#voc').checked=S.voice;
 $('#n0').oninput=e=>{S.name=e.target.value.trim();saveS()};$('#dur').onchange=e=>{S.dur=+e.target.value;saveS()};
-$('#cam').onchange=e=>{S.cam=e.target.checked;saveS()};$('#snd').onchange=e=>{S.sound=e.target.checked;saveS()};$('#voc').onchange=e=>{S.voice=e.target.checked;saveS()};$('#dbg').checked=S.debug;$('#dbg').onchange=e=>{S.debug=e.target.checked;saveS()};
+$('#cam').onchange=e=>{S.cam=e.target.checked;saveS()};$('#snd').onchange=e=>{S.sound=e.target.checked;saveS()};$('#voc').onchange=e=>{S.voice=e.target.checked;saveS()};$('#mhTrackDebug').checked=S.debug;$('#mhTrackDebug').onchange=e=>{S.debug=e.target.checked;saveS()};
 $('#camSel').onchange=e=>{S.camId=e.target.value;saveS();if(stream)startCam().catch(showErr)};
 
 /* ===== الصوت ===== */
@@ -224,7 +224,7 @@ startLoad();
 async function startCam(){if(stream)stream.getTracks().forEach(t=>t.stop());const v={width:{ideal:1280},height:{ideal:720}};if(S.camId)v.deviceId={exact:S.camId};else v.facingMode='user';
   stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});video.srcObject=stream;await video.play();
   try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');$('#camSel').innerHTML=`<option value="">${tr('camDef')}</option>`+ds.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||(tr('camN')+(i+1)))}</option>`).join('');$('#camSel').value=S.camId||''}catch(e){}}
-function showErr(e){console.error(e);show('start');const b=$('#err');b.style.display='block';let m=tr('eCam');
+function showErr(e){console.error(e);show('start');const b=$('#mhErr');b.style.display='block';let m=tr('eCam');
   if(!window.isSecureContext)m=tr('eHttps');else if(e&&e.name==='NotAllowedError')m=tr('eAllow');else if(e&&e.name==='NotFoundError')m=tr('eNone');else if(modelErr)m=tr('eModel')+'\n('+(modelErr.message||modelErr)+')';b.style.whiteSpace='pre-line';b.textContent=m}
 
 /* ===== تتبع اليدين ===== */
@@ -426,7 +426,7 @@ const GAMES=[G_WHACK,G_BUTTER,G_SORT,G_DRUMS,G_BALLOON,G_PAINT];
 
 /* ===== الشاشات ===== */
 let screen='start',game=null,gstate='idle',tLeft=0,cd=0,lastCd=0,hoverBlock=0,lastSec=99,bannerT=null;
-function show(id){screen=id;$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#hud').style.display=id==='game'?'flex':'none';if(id!=='game'){bannerHide();$('#count').style.display='none'}resetHover();hoverBlock=1}
+function show(id){screen=id;$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#hud').style.display=id==='game'?'flex':'none';if(id!=='game'){bannerHide();$('#mhCount').style.display='none'}resetHover();hoverBlock=1}
 function banner(html,ms){const b=$('#banner');b.innerHTML=html;b.style.display='block';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');clearTimeout(bannerT);if(ms)bannerT=setTimeout(bannerHide,ms)}
 function bannerHide(){clearTimeout(bannerT);$('#banner').style.display='none'}
 function updHUD(){$('#s0 .n').textContent=score;$('#s0 .nm').textContent=heroName()}
@@ -435,7 +435,7 @@ applyLang();
 $$('.langBtn').forEach(b=>b.onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';saveS();applyLang()});
 function startGame(g){audio();game=g;game.done=false;score=0;parts.length=0;updHUD();$('#gTitle').textContent=g.emoji+' '+L2(g.name);$('#timer').textContent='';$('#timer').classList.remove('low');show('game');
   banner(`<span class=e>${g.emoji}</span> ${L2(g.say)}`);say(g.say);gstate='count';cd=4.5;lastCd=99}
-function countUpdate(dt){cd-=dt;if(cd>3)return;const c=$('#count'),n=Math.ceil(cd);
+function countUpdate(dt){cd-=dt;if(cd>3)return;const c=$('#mhCount'),n=Math.ceil(cd);
   if(n!==lastCd){lastCd=n;c.style.display='flex';c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');if(n>0){c.textContent=n;SFX.beep()}else{c.textContent=tr('go');SFX.go();bannerHide()}}
   if(cd<=-.6){c.style.display='none';game.done=false;game.init();gstate='play';tLeft=S.dur;lastSec=99}}
 function endGame(){gstate='end';const img=game.snapshot?game.snapshot():null;
@@ -445,7 +445,7 @@ function endGame(){gstate='end';const img=game.snapshot?game.snapshot():null;
 function quitGame(){gstate='idle';show('menu')}
 $('#back').onclick=quitGame;$('#againBtn').onclick=()=>startGame(game);$('#homeBtn').onclick=()=>show('menu');$('#setBtn').onclick=()=>show('start');$('#fsBtn').onclick=toggleFS;
 function toggleFS(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}}
-$('#startBtn').onclick=async()=>{audio();$('#err').style.display='none';if(!window.isSecureContext){showErr();return}if(stream&&landmarker){show('menu');return}
+$('#startBtn').onclick=async()=>{audio();$('#mhErr').style.display='none';if(!window.isSecureContext){showErr();return}if(stream&&landmarker){show('menu');return}
   show('loading');$('#loadTxt').textContent=tr('ldCam');try{await startCam()}catch(e){showErr(e);return}
   if(!landmarker&&modelErr)startLoad();await modelP;if(!landmarker){showErr(modelErr);return}show('menu');say(tr('hello'))};
 
