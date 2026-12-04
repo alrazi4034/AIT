@@ -138,6 +138,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
     <p class="muted">Choose your class and your name to start.</p>
     <label class="muted" style="display:block;margin:12px 0 4px;font-weight:600">Class</label><select id="lcls"><option value="">— choose —</option></select>
     <label class="muted" style="display:block;margin:12px 0 4px;font-weight:600">Your name</label><select id="lname" disabled><option value="">— choose your class first —</option></select>
+    <div id="lenBox" class="hidden"><label class="muted" style="display:block;margin:12px 0 4px;font-weight:600">Your first name in English</label><input type="text" id="len" placeholder="e.g. JASSIM" style="text-transform:uppercase"></div>
     <button class="btn org" id="lgo" style="width:100%;margin-top:16px" disabled>Start ▶</button>
     <p class="muted" style="margin-top:10px;font-size:13px"><a href="index.html">← Back to the portal</a></p>
   </div>
@@ -250,6 +251,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
   <div class="card locked" id="testLocked"><b>🔒</b><h3>The brain is not trained yet</h3><p class="muted">Make some data, then train the brain first.</p><button class="btn" style="margin-top:12px" data-go="train">Go to Train →</button></div>
   <div class="card hidden" id="testArea">
     <h2>Test the AI 🧪</h2>
+    <div id="mtest" class="tip hidden" style="background:#efeaff;border-color:#cfc6ff;margin:8px 0"></div>
     <p class="muted">Draw something. The AI will guess while you draw!</p>
     <div class="testgrid">
       <div>
@@ -268,7 +270,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
         <button class="btn grn grow" id="yesBtn">👍 Yes!</button>
         <button class="btn red grow" id="noBtn">👎 No</button>
       </div>
-      <p class="muted hidden" id="keysHint" style="margin-top:8px;font-size:13.5px">Tap the right answer. The AI will learn from your drawing right now, and it is saved in your dataset.</p>
+      <p class="muted hidden" id="keysHint" style="margin-top:8px;font-size:13.5px">Tap the right answer. The AI will learn from your drawing right now. Then draw it again and test!</p>
       <div class="keys" id="keys"></div>
     </div>
   </div>
@@ -289,7 +291,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
    2) Locks activities with a 4-digit PIN (status "locked" / "closed").
    3) Builds the result code:  AIT|Activity|Class|Student|<encrypted result>|check
    4) Steps: 1 Copy → 2 Send in the form → 3 Show certificate. */
-window.AIT_DEFAULT_SETTINGS = {"version": 1, "updated": "2026-12-04T11:34:48.947Z", "formUrl": "", "portal": {"title": "AI & Technology Portal", "school": "Alrazi School", "subtitle": "Choose your grade to start."}, "grades": [5, 6, 7, 8], "activities": [{"id": "mind", "icon": "🎯", "title": "Mind Challenge", "desc": "31 fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.", "url": "mind-challenge.html", "grades": [5, 6, 7, 8], "status": "open", "pin": ""}, {"id": "brainlab", "icon": "🧠", "title": "Brain Lab", "desc": "Make your own data and train a real AI to read A B C D and 1 2 3 4. Pass the mission to earn your certificate.", "url": "brain-lab.html", "grades": [5, 6, 7, 8], "status": "open", "pin": ""}, {"id": "makecode", "icon": "🧩", "title": "MakeCode Quest", "desc": "Learn algorithms and block coding with the robot Byte. 8 missions, quizzes and certificates.", "url": "makecode-quest.html", "grades": [5], "status": "open", "pin": ""}, {"id": "baseline56", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Easy AI practice: 6 stages, 10 questions each. Get 7 or more to open the next stage, then earn your certificate.", "url": "ai-baseline-practice-56.html", "grades": [5, 6], "status": "open", "pin": ""}, {"id": "etp5", "icon": "🏆", "title": "End of Term Project", "desc": "Build a multiplication calculator with micro:bit blocks, step by step.", "url": "end-of-term-project-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "rlp5", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four useful micro:bit projects for home and school. Do them in any order.", "url": "real-life-projects-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "microbit", "icon": "📟", "title": "Microbit Quest", "desc": "Build smart devices with the micro:bit: sensors, a servo motor and a smart gate. 8 missions, quizzes and certificates.", "url": "microbit-quest.html", "grades": [6], "status": "open", "pin": ""}, {"id": "etp6", "icon": "🏆", "title": "End of Term Project", "desc": "Build a smart gate with a motion sensor and a servo motor, step by step.", "url": "end-of-term-project-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "rlp6", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four smart sensor projects: street light, window, library and steps. Any order.", "url": "real-life-projects-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "baseline78", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Practice AI in 6 stages of 10 questions. Score 7 or more to unlock the next stage, then earn your certificate.", "url": "ai-baseline-practice.html", "grades": [7, 8], "status": "open", "pin": ""}, {"id": "python", "icon": "🤖", "title": "Python Quest", "desc": "Learn Python step by step with the robot Byte. 7 missions, quizzes and certificates.", "url": "python-quest.html", "grades": [8], "status": "open", "pin": ""}, {"id": "etp8", "icon": "🏆", "title": "End of Term Project", "desc": "Build a report card program in Python, step by step.", "url": "end-of-term-project-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "rlp8", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four Python projects with drag and drop: bill, taxi, weather and passwords.", "url": "real-life-projects-g8.html", "grades": [8], "status": "open", "pin": ""}]};
+window.AIT_DEFAULT_SETTINGS = {"version": 1, "updated": "2026-12-04T11:34:48.947Z", "formUrl": "", "portal": {"title": "AI & Technology Portal", "school": "Alrazi School", "subtitle": "Choose your grade to start."}, "grades": [5, 6, 7, 8], "activities": [{"id": "mind", "icon": "🎯", "title": "Mind Challenge", "desc": "31 fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.", "url": "mind-challenge.html", "grades": [5, 6, 7, 8], "status": "open", "pin": ""}, {"id": "brainlab", "icon": "🧠", "title": "Brain Lab", "desc": "Make your own data and train a real AI to read the letters of your name. Test it, then submit your work to earn your certificate.", "url": "brain-lab.html", "grades": [5, 6, 7, 8], "status": "open", "pin": ""}, {"id": "makecode", "icon": "🧩", "title": "MakeCode Quest", "desc": "Learn algorithms and block coding with the robot Byte. 8 missions, quizzes and certificates.", "url": "makecode-quest.html", "grades": [5], "status": "open", "pin": ""}, {"id": "baseline56", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Easy AI practice: 6 stages, 10 questions each. Get 7 or more to open the next stage, then earn your certificate.", "url": "ai-baseline-practice-56.html", "grades": [5, 6], "status": "open", "pin": ""}, {"id": "etp5", "icon": "🏆", "title": "End of Term Project", "desc": "Build a multiplication calculator with micro:bit blocks, step by step.", "url": "end-of-term-project-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "rlp5", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four useful micro:bit projects for home and school. Do them in any order.", "url": "real-life-projects-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "microbit", "icon": "📟", "title": "Microbit Quest", "desc": "Build smart devices with the micro:bit: sensors, a servo motor and a smart gate. 8 missions, quizzes and certificates.", "url": "microbit-quest.html", "grades": [6], "status": "open", "pin": ""}, {"id": "etp6", "icon": "🏆", "title": "End of Term Project", "desc": "Build a smart gate with a motion sensor and a servo motor, step by step.", "url": "end-of-term-project-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "rlp6", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four smart sensor projects: street light, window, library and steps. Any order.", "url": "real-life-projects-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "baseline78", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Practice AI in 6 stages of 10 questions. Score 7 or more to unlock the next stage, then earn your certificate.", "url": "ai-baseline-practice.html", "grades": [7, 8], "status": "open", "pin": ""}, {"id": "python", "icon": "🤖", "title": "Python Quest", "desc": "Learn Python step by step with the robot Byte. 7 missions, quizzes and certificates.", "url": "python-quest.html", "grades": [8], "status": "open", "pin": ""}, {"id": "etp8", "icon": "🏆", "title": "End of Term Project", "desc": "Build a report card program in Python, step by step.", "url": "end-of-term-project-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "rlp8", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four Python projects with drag and drop: bill, taxi, weather and passwords.", "url": "real-life-projects-g8.html", "grades": [8], "status": "open", "pin": ""}]};
 (function () {
   var S = window.AIT_SETTINGS && Array.isArray(window.AIT_SETTINGS.activities) ? window.AIT_SETTINGS : window.AIT_DEFAULT_SETTINGS;
   window.AIT_SETTINGS_IN_USE = S;
@@ -306,15 +308,15 @@ window.AIT_DEFAULT_SETTINGS = {"version": 1, "updated": "2026-12-04T11:34:48.947
     var c = String(s['الشعبة'] || s['class'] || '').trim().replace(/\s*[\/_.]\s*/, '-');
     var n = String(s['NAME IN ARABIC'] || s['اسم الطالب'] || s['name'] || '').trim();
     if (!c || !n) return;
-    (C[c] = C[c] || []).push({ n: n, full: String(s['اسم الطالب'] || n).trim(), no: s['م'] || 0 });
+    (C[c] = C[c] || []).push({ n: n, full: String(s['اسم الطالب'] || n).trim(), no: s['م'] || 0, en: String(s['NAME IN ENGLISH'] || '').trim() });
   });
-  var out = {};
+  var out = {}, EN = {};
   Object.keys(C).forEach(function (c) {
     var cnt = {}; C[c].sort(function (a, b) { return a.no - b.no; });
     C[c].forEach(function (x) { cnt[x.n] = (cnt[x.n] || 0) + 1; });
-    out[c] = C[c].map(function (x) { return cnt[x.n] > 1 ? x.full : x.n; });
+    out[c] = C[c].map(function (x) { var nm = cnt[x.n] > 1 ? x.full : x.n; if (x.en) EN[c + '|' + nm] = x.en; return nm; });
   });
-  window.PQ_CLASSES = out;
+  window.PQ_CLASSES = out; window.PQ_EN = EN;
 })();
 window.AIT = (function () {
   var K = 'AlraziAIT#4034';
@@ -451,9 +453,14 @@ const pc = x => Math.round(x * 100) + '%';
 function toast(m, ms = 2600) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms); }
 
 const DIG = '0123456789'.split(''), LET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const MISSION = ['A', 'B', 'C', 'D', '1', '2', '3', '4'], MISSION_GOAL = 10, MISSION_PASS = .8;
+let MISSION = ['A', 'B', 'C', 'D'], MISSION_GOAL = 10; const MISSION_PASS = .8, MISSION_MAX = 60;
+const nameLetters = en => [...new Set(String(en || '').trim().split(/\s+/)[0].toUpperCase().replace(/[^A-Z]/g, ''))].slice(0, 8);
+function setMission(letters) {
+  MISSION = letters.slice(); MISSION_GOAL = Math.min(10, Math.floor(MISSION_MAX / MISSION.length));
+  const p = PRESETS[0]; p.labels = MISSION; p.ic = MISSION.join(' '); p.ds = `${MISSION_GOAL} drawings each + quiz 80%, then test`;
+}
 const PRESETS = [
-  { key: 'mission', ic: 'A B C D 1 2 3 4', nm: '⭐ Main mission (required)', ds: '10 drawings each + quiz 80% to pass', labels: MISSION },
+  { key: 'mission', ic: 'A B C D', nm: '⭐ Main mission: my name (required)', ds: '', labels: MISSION },
   { key: 'abc', ic: 'A B C', nm: 'Extra: Starter', ds: 'optional practice', labels: ['A', 'B', 'C'] },
   { key: 'digits', ic: '0–9', nm: 'Extra: Numbers', ds: 'optional · 10 labels', labels: DIG },
   { key: 'letters', ic: 'A–Z', nm: 'Extra: Letters', ds: 'optional · 26 labels', labels: LET },
@@ -471,8 +478,8 @@ const ROUNDS = 15, BATCH = 32, AUGS = 10;
 
 /* ---------- storage ---------- */
 const ukey = () => 'brainlab-v2:' + S.user.cls + '|' + S.user.name;
-function save() { if (!S.user) return; try { localStorage.setItem(ukey(), JSON.stringify({ setKey: S.setKey, labels: S.labels, data: S.data, goal: S.goal, passed: S.passed })); } catch (e) { toast('⚠️ Storage is full: delete some drawings.'); } }
-function load() { try { const o = JSON.parse(localStorage.getItem(ukey()) || 'null'); S.data = {}; S.setKey = 'mission'; S.labels = MISSION.slice(); S.goal = 10; S.passed = null; if (o && o.labels) Object.assign(S, { setKey: o.setKey, labels: o.labels, data: o.data || {}, goal: o.goal || 10, passed: o.passed || null }); } catch (e) { } }
+function save() { if (!S.user) return; try { localStorage.setItem(ukey(), JSON.stringify({ setKey: S.setKey, labels: S.labels, data: S.data, goal: S.goal, passed: S.passed, trainOK: S.trainOK, tested: S.tested })); } catch (e) { toast('⚠️ Storage is full: delete some drawings.'); } }
+function load() { try { const o = JSON.parse(localStorage.getItem(ukey()) || 'null'); S.data = {}; S.setKey = 'mission'; S.labels = MISSION.slice(); S.goal = 10; S.passed = null; S.trainOK = null; S.tested = {}; if (o && o.labels) Object.assign(S, { setKey: o.setKey, labels: o.labels, data: o.data || {}, goal: o.goal || 10, passed: o.passed || null, trainOK: o.trainOK || null, tested: o.tested || {} }); } catch (e) { } if (S.setKey === 'mission') S.labels = MISSION.slice(); }
 
 /* ---------- encoding ---------- */
 const cache = new Map();
@@ -586,8 +593,10 @@ function makePad(cv, onChange, onEnd) {
 /* ================= 1. CHOOSE ================= */
 function renderMission() {
   const m = $('#mission'); if (!m) return;
-  if (S.passed) { m.innerHTML = `✅ <b>Main mission passed!</b> Quiz score ${pc(S.passed.q)}. <button class="btn sm grn" id="getCert" style="margin-left:6px">🏅 My certificate & result code</button><br><span class="muted">Now try the optional extra practice below.</span>`; $('#getCert').onclick = showCert; }
-  else m.innerHTML = `⭐ <b>Main mission (required):</b> teach the AI to read <b>A B C D 1 2 3 4</b>.<br>Draw <b>10</b> of each (80 drawings), train the AI, and get a <b>quiz score of 80%</b> or more.`;
+  const L = MISSION.map(l => `<b style="display:inline-block;min-width:26px;text-align:center;background:#fff;border-radius:8px;margin:1px;padding:0 4px">${l}</b>`).join(' ');
+  if (S.passed) { m.innerHTML = `✅ <b>Main mission complete!</b> Your AI reads the letters of your name ${L}<br><button class="btn sm grn" id="getCert" style="margin-top:6px">📨 Submit my work & get my certificate</button><br><span class="muted">Now try the optional extra practice below.</span>`; $('#getCert').onclick = showCert; }
+  else if (S.trainOK) m.innerHTML = `🏋️ Your AI passed the quiz (${pc(S.trainOK.q)}). <b>Last step:</b> go to <b>4. Test</b> and check every letter of your name ${L}`;
+  else m.innerHTML = `⭐ <b>Main mission (required):</b> teach the AI to read the letters of your name ${L}<br>1) Draw <b>${MISSION_GOAL}</b> of each letter (${MISSION_GOAL * MISSION.length} drawings). 2) Train the AI to a <b>quiz score of 80%</b>. 3) <b>Test</b> every letter, then submit your work.`;
 }
 function renderPresets() {
   renderMission();
@@ -611,7 +620,8 @@ $('#goMake').onclick = () => showTab('make');
 const makePadObj = makePad($('#makePad'));
 function curLabel() { return S.labels[S.cur] || S.labels[0]; }
 function renderMake() {
-  if (S.setKey === 'mission') S.goal = Math.max(S.goal, MISSION_GOAL);
+  if (S.setKey === 'mission') S.goal = MISSION_GOAL;
+  const gs = $('#goal'); if (![...gs.options].some(o => +o.value === S.goal)) gs.insertAdjacentHTML('afterbegin', `<option>${S.goal}</option>`); gs.disabled = S.setKey === 'mission';
   const l = curLabel(), c = cnt(l), total = S.labels.reduce((a, x) => a + cnt(x), 0);
   $('#tLabel').textContent = l; $('#ghost').textContent = [...l].length <= 2 ? l : ''; $('#thLabel').textContent = l;
   $('#tProg').style.width = Math.min(100, c / S.goal * 100) + '%';
@@ -632,7 +642,9 @@ function renderMake() {
 $('#makeClear').onclick = () => makePadObj.clear();
 $('#makeSave').onclick = () => {
   const v = makePadObj.vec(); if (!v) return toast('✏️ Draw something first!');
-  const l = curLabel(); (S.data[l] = S.data[l] || []).push(enc(v)); save();
+  const l = curLabel();
+  if (S.setKey === 'mission' && cnt(l) >= MISSION_GOAL) return toast(`You already have ${MISSION_GOAL} drawings of "${l}". Choose another letter, or delete a bad drawing first.`, 3500);
+  (S.data[l] = S.data[l] || []).push(enc(v)); save();
   const p = $('#makePad'); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
   makePadObj.clear();
   if (cnt(l) === S.goal) toast(`⭐ Goal reached for "${l}"!`);
@@ -748,14 +760,15 @@ function finishTraining() {
   if (S.setKey === 'mission') {
     const enough = MISSION.every(l => cnt(l) >= MISSION_GOAL) && S.trainLabels.join() === MISSION.join();
     if (enough && q != null && q >= MISSION_PASS) {
-      S.passed = { q, p, t: Date.now(), n: MISSION.reduce((a, l) => a + cnt(l), 0) }; save(); renderMission();
-      html = `🎉 <b>MISSION PASSED!</b> Quiz score <b>${pc(q)}</b>.<br><button class="btn grn" id="certBtn" style="margin-top:10px">🏅 Get my certificate & result code</button><br><br>` + html;
+      S.trainOK = { q, p, t: Date.now(), n: MISSION.reduce((a, l) => a + cnt(l), 0) }; S.tested = {}; save(); renderMission();
+      html = `✅ <b>Your AI passed the quiz!</b> (${pc(q)})<br><b>Last step:</b> test it! Draw each letter of your name and press 👍 when the AI is right.<br><button class="btn grn" id="goTest" style="margin-top:10px">🧪 Go to Test ▶</button><br><br>` + html;
     } else {
+      if (!S.passed) { S.trainOK = null; S.tested = {}; save(); renderMission(); }
       const need = MISSION.filter(l => cnt(l) < MISSION_GOAL);
-      html = `⭐ <b>To pass the main mission</b> you need: ${need.length ? `<b>10 drawings</b> for ${need.join(' ')}, and ` : ''}a <b>quiz score of 80%</b> or more (now ${q == null ? '—' : pc(q)}). Add more <b>different</b> drawings and train again!<br><br>` + html;
+      html = `⭐ <b>To pass the main mission</b> you need: ${need.length ? `<b>${MISSION_GOAL} drawings</b> for ${need.join(' ')}, and ` : ''}a <b>quiz score of 80%</b> or more (now ${q == null ? '—' : pc(q)}). Delete bad drawings, draw better ones and train again!<br><br>` + html;
     }
   }
-  v.innerHTML = html; if ($('#certBtn')) $('#certBtn').onclick = showCert; v.style.background = q == null || q >= .9 ? '#e5faf4' : q >= .7 ? '#fff8e1' : '#fff0f2'; v.classList.add('show');
+  v.innerHTML = html; if ($('#goTest')) $('#goTest').onclick = () => showTab('test'); v.style.background = q == null || q >= .9 ? '#e5faf4' : q >= .7 ? '#fff8e1' : '#fff0f2'; v.classList.add('show');
   toast('✅ Training finished! Go and test it 🧪');
 }
 $('#trainBtn').onclick = startTraining;
@@ -793,7 +806,17 @@ function buildTest() {
   if (!S.trained) return;
   $('#keys').innerHTML = S.trainLabels.map((l, i) => `<button class="key" data-i="${i}">${l}</button>`).join('');
   document.querySelectorAll('.key').forEach(b => b.onclick = () => teach(+b.dataset.i));
-  resetGuess();
+  resetGuess(); renderMTest();
+}
+function renderMTest() {
+  const box = $('#mtest'); if (!box) return;
+  const on = S.setKey === 'mission' && S.trained && S.trainLabels.join() === MISSION.join() && (S.trainOK || S.passed);
+  box.classList.toggle('hidden', !on); if (!on) return;
+  const done = MISSION.filter(l => S.tested[l]).length;
+  if (!S.passed && done === MISSION.length) { S.passed = Object.assign({}, S.trainOK, { done: Date.now() }); save(); renderMission(); }
+  box.innerHTML = S.passed ? `🎉 <b>Mission complete!</b> Your AI can read every letter of your name.<br><button class="btn grn" id="subm" style="margin-top:8px">📨 Submit my work & get my certificate</button>`
+    : `⭐ <b>Mission test:</b> draw each letter of your name. When the AI is right, press <b>👍 Yes!</b> (${done}/${MISSION.length})<div style="margin-top:6px">${MISSION.map(l => `<span style="display:inline-block;min-width:38px;text-align:center;margin:2px;padding:4px 6px;border-radius:10px;font-weight:700;font-size:18px;background:${S.tested[l] ? '#17b890' : '#fff'};color:${S.tested[l] ? '#fff' : '#2b2d42'}">${S.tested[l] ? '✓ ' : ''}${l}</span>`).join('')}</div>`;
+  if ($('#subm')) $('#subm').onclick = showCert;
 }
 function resetGuess() {
   lastVec = null; lastGuess = -1; $('#bubble').innerHTML = 'Draw something for me!'; $('#face').textContent = '🤖';
@@ -814,13 +837,15 @@ function hideKeys() { $('#keys').classList.remove('show'); $('#keysHint').classL
 $('#testClear').onclick = () => { testPadObj.clear(); resetGuess(); };
 $('#yesBtn').onclick = () => {
   if (!lastVec) return toast('Draw something first ✏️');
-  const l = S.trainLabels[lastGuess]; (S.data[l] = S.data[l] || []).push(enc(lastVec)); save(); renderMake();
+  const l = S.trainLabels[lastGuess];
+  if (S.setKey === 'mission') { if (MISSION.includes(l) && (S.trainOK || S.passed)) { S.tested[l] = true; save(); toast(`✓ "${l}" tested!`); } testPadObj.clear(); resetGuess(); renderMTest(); return; }
+  (S.data[l] = S.data[l] || []).push(enc(lastVec)); save(); renderMake();
   toast(`🎉 Great! Saved as one more "${l}" in your dataset.`); testPadObj.clear(); resetGuess();
 };
 $('#noBtn').onclick = () => { if (!lastVec) return toast('Draw something first ✏️'); $('#keys').classList.add('show'); $('#keysHint').classList.remove('hidden'); };
 function teach(y) {
   if (!lastVec) return;
-  const l = S.trainLabels[y]; (S.data[l] = S.data[l] || []).push(enc(lastVec)); save(); renderMake();
+  const l = S.trainLabels[y]; if (S.setKey !== 'mission') { (S.data[l] = S.data[l] || []).push(enc(lastVec)); save(); renderMake(); }
   const before = S.net.probs(lastVec)[y], mine = [lastVec]; for (let k = 0; k < 16; k++) { const a = augment(lastVec); if (a) mine.push(a); }
   for (let it = 0; it < 30; it++) {
     for (let k = 0; k < 10; k++) S.net.backprop(mine[(Math.random() * mine.length) | 0], y);
@@ -835,10 +860,10 @@ function teach(y) {
 function showCert() {
   if (!S.passed) return;
   const q = Math.round(S.passed.q * 100), p = Math.round(S.passed.p * 100);
-  const code = AIT.code('Brain Lab', S.user.cls, S.user.name, { a: 'brainlab', p: 100, k: 8, n: 8, u: 'Labels', mk: 'quiz', q, pr: p, d: S.passed.n, m: MISSION.map(l => cnt(l)), t: S.passed.t });
+  const code = AIT.code('Brain Lab', S.user.cls, S.user.name, { a: 'brainlab', p: 100, k: MISSION.length, n: MISSION.length, u: 'Letters', mk: 'quiz', q, pr: p, d: S.passed.n, L: MISSION.join(''), m: MISSION.map(l => cnt(l)), t: S.passed.done || S.passed.t });
   document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
   document.querySelectorAll('.panel').forEach(x => x.classList.toggle('on', x.id === 'p-cert'));
-  AIT.cert($('#certArea'), { icon: '🧠', brand: 'BRAIN LAB', name: S.user.name, cls: S.user.cls, achievement: 'the Brain Lab mission: training an AI to read A B C D 1 2 3 4', stars: q >= 95 ? 3 : q >= 88 ? 2 : 1,
+  AIT.cert($('#certArea'), { icon: '🧠', brand: 'BRAIN LAB', name: S.user.name, cls: S.user.cls, achievement: 'the Brain Lab mission: training an AI to read the letters of my name<br><span style="letter-spacing:6px">' + MISSION.join(' ') + '</span>', stars: q >= 95 ? 3 : q >= 88 ? 2 : 1,
     boxes: [['Drawings made', S.passed.n], ['Quiz score', q + '%'], ['Result', '100%']], code, by: 'Brain Lab by Mahmoud Shehada · Alrazi School', back: ['← Back to Brain Lab', () => showTab('choose')] });
 }
 
@@ -851,13 +876,21 @@ function showLogin() {
   $('#lcls').innerHTML = '<option value="">— choose —</option>' + ks.map(c => `<option>${c}</option>`).join('');
   $('#lcls').onchange = () => { const l = CLASSES[$('#lcls').value] || []; $('#lname').innerHTML = '<option value="">— choose your name —</option>' + l.map(n => `<option>${n.replace(/</g, '&lt;')}</option>`).join(''); $('#lname').disabled = !l.length; $('#lgo').disabled = true; };
   $('#lname').onchange = () => $('#lgo').disabled = !$('#lname').value;
-  $('#lgo').onclick = () => { S.user = { cls: $('#lcls').value, name: $('#lname').value }; try { localStorage.setItem('brainlab-user', JSON.stringify(S.user)); } catch (e) { } startUser(); };
+  $('#lname').addEventListener('change', () => { const en = enName({ cls: $('#lcls').value, name: $('#lname').value }); $('#lenBox').classList.toggle('hidden', nameLetters(en).length >= 2); });
+  $('#lgo').onclick = () => {
+    const u = { cls: $('#lcls').value, name: $('#lname').value };
+    if (nameLetters(enName(u)).length < 2) { const t = $('#len').value; if (nameLetters(t).length < 2) { $('#lenBox').classList.remove('hidden'); return toast('Type your first name in English'); } try { localStorage.setItem('brainlab-en:' + u.cls + '|' + u.name, t.trim()); } catch (e) { } }
+    S.user = u; try { localStorage.setItem('brainlab-user', JSON.stringify(S.user)); } catch (e) { } startUser();
+  };
   if (!ks.length) $('#lcls').innerHTML = '<option value="">⚠️ students.js not found</option>';
 }
+function enName(u) { let en = (window.PQ_EN || {})[u.cls + '|' + u.name] || ''; if (nameLetters(en).length < 2) { try { en = localStorage.getItem('brainlab-en:' + u.cls + '|' + u.name) || ''; } catch (e) { } } return en; }
 function startUser() {
+  const L = nameLetters(enName(S.user)); if (L.length < 2) { S.user = null; return showLogin(); }
+  setMission(L);
   load(); S.trained = false; S.net = null; S.cur = 0;
   document.querySelector('.tabs').classList.remove('hidden'); $('#who').classList.remove('hidden');
-  $('#whoName').textContent = S.user.name; $('#whoCls').textContent = 'Class ' + S.user.cls;
+  $('#whoName').textContent = S.user.name; $('#whoCls').textContent = 'Class ' + S.user.cls + ' · ' + MISSION.join('');
   renderPresets(); if (S.setKey === 'custom') $('#customIn').value = S.labels.join(', '); renderMake(); showTab('choose');
 }
 $('#logout').onclick = e => { e.preventDefault(); try { localStorage.removeItem('brainlab-user'); } catch (x) { } S.user = null; showLogin(); };
