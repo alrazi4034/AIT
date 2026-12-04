@@ -117,6 +117,7 @@ input[type=text],select{font-family:inherit;font-size:16px;border:2px solid var(
 .hidden{display:none!important}
 footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
 @media(min-width:780px){.testgrid{grid-template-columns:330px 1fr;align-items:start}.presets{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){header{flex-wrap:wrap}header #who{flex-basis:100%;text-align:left!important;background:#fff;border-radius:14px;padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -477,9 +478,9 @@ const S = {
 const ROUNDS = 15, BATCH = 32, AUGS = 10;
 
 /* ---------- storage ---------- */
-const ukey = () => 'brainlab-v2:' + S.user.cls + '|' + S.user.name;
+const ukey = () => 'brainlab-v3:' + S.user.cls + '|' + S.user.name;
 function save() { if (!S.user) return; try { localStorage.setItem(ukey(), JSON.stringify({ setKey: S.setKey, labels: S.labels, data: S.data, goal: S.goal, passed: S.passed, trainOK: S.trainOK, tested: S.tested })); } catch (e) { toast('⚠️ Storage is full: delete some drawings.'); } }
-function load() { try { const o = JSON.parse(localStorage.getItem(ukey()) || 'null'); S.data = {}; S.setKey = 'mission'; S.labels = MISSION.slice(); S.goal = 10; S.passed = null; S.trainOK = null; S.tested = {}; if (o && o.labels) Object.assign(S, { setKey: o.setKey, labels: o.labels, data: o.data || {}, goal: o.goal || 10, passed: o.passed || null, trainOK: o.trainOK || null, tested: o.tested || {} }); } catch (e) { } if (S.setKey === 'mission') S.labels = MISSION.slice(); }
+function load() { try { const o = JSON.parse(localStorage.getItem(ukey()) || 'null'); S.data = {}; S.setKey = 'mission'; S.labels = MISSION.slice(); S.goal = 10; S.passed = null; S.trainOK = null; S.tested = {}; if (o && o.labels) Object.assign(S, { setKey: o.setKey, labels: o.labels, data: o.data || {}, goal: o.goal || 10, passed: o.passed || null, trainOK: o.trainOK || null, tested: o.tested || {} }); } catch (e) { } if (S.setKey === 'mission') S.labels = MISSION.slice(); const L = MISSION.join(''); if (S.passed && S.passed.L !== L) S.passed = null; if (S.trainOK && S.trainOK.L !== L) { S.trainOK = null; S.tested = {}; } }
 
 /* ---------- encoding ---------- */
 const cache = new Map();
@@ -760,7 +761,7 @@ function finishTraining() {
   if (S.setKey === 'mission') {
     const enough = MISSION.every(l => cnt(l) >= MISSION_GOAL) && S.trainLabels.join() === MISSION.join();
     if (enough && q != null && q >= MISSION_PASS) {
-      S.trainOK = { q, p, t: Date.now(), n: MISSION.reduce((a, l) => a + cnt(l), 0) }; S.tested = {}; save(); renderMission();
+      S.trainOK = { q, p, t: Date.now(), n: MISSION.reduce((a, l) => a + cnt(l), 0), L: MISSION.join('') }; S.tested = {}; save(); renderMission();
       html = `✅ <b>Your AI passed the quiz!</b> (${pc(q)})<br><b>Last step:</b> test it! Draw each letter of your name and press 👍 when the AI is right.<br><button class="btn grn" id="goTest" style="margin-top:10px">🧪 Go to Test ▶</button><br><br>` + html;
     } else {
       if (!S.passed) { S.trainOK = null; S.tested = {}; save(); renderMission(); }
@@ -813,7 +814,7 @@ function renderMTest() {
   const on = S.setKey === 'mission' && S.trained && S.trainLabels.join() === MISSION.join() && (S.trainOK || S.passed);
   box.classList.toggle('hidden', !on); if (!on) return;
   const done = MISSION.filter(l => S.tested[l]).length;
-  if (!S.passed && done === MISSION.length) { S.passed = Object.assign({}, S.trainOK, { done: Date.now() }); save(); renderMission(); }
+  if (!S.passed && done === MISSION.length) { S.passed = Object.assign({}, S.trainOK, { done: Date.now(), L: MISSION.join('') }); save(); renderMission(); }
   box.innerHTML = S.passed ? `🎉 <b>Mission complete!</b> Your AI can read every letter of your name.<br><button class="btn grn" id="subm" style="margin-top:8px">📨 Submit my work & get my certificate</button>`
     : `⭐ <b>Mission test:</b> draw each letter of your name. When the AI is right, press <b>👍 Yes!</b> (${done}/${MISSION.length})<div style="margin-top:6px">${MISSION.map(l => `<span style="display:inline-block;min-width:38px;text-align:center;margin:2px;padding:4px 6px;border-radius:10px;font-weight:700;font-size:18px;background:${S.tested[l] ? '#17b890' : '#fff'};color:${S.tested[l] ? '#fff' : '#2b2d42'}">${S.tested[l] ? '✓ ' : ''}${l}</span>`).join('')}</div>`;
   if ($('#subm')) $('#subm').onclick = showCert;
