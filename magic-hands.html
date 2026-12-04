@@ -108,6 +108,7 @@ button{font-family:inherit;cursor:pointer}
       <div class="row"><span data-t="camL"></span><label class="sw"><input type="checkbox" id="cam"><span></span></label></div>
       <div class="row"><span data-t="sndL"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
       <div class="row"><span data-t="vocL"></span><label class="sw"><input type="checkbox" id="voc"><span></span></label></div>
+      <div class="row"><span data-t="dbgL"></span><label class="sw"><input type="checkbox" id="dbg"><span></span></label></div>
       <div class="row"><span data-t="camSelL"></span><select id="camSel"><option value="" data-t="camDef"></option></select></div>
     </div>
   </div>
@@ -134,7 +135,7 @@ button{font-family:inherit;cursor:pointer}
 </section>
 
 <script type="module">
-import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { HandLandmarker, PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
 /* ===== أدوات ===== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -147,7 +148,7 @@ function resize(){DPR=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeig
 addEventListener('resize',resize);resize();
 
 /* ===== الإعدادات ===== */
-const S={cam:true,sound:true,voice:true,dur:60,name:'',camId:'',lang:'ar'};
+const S={cam:true,sound:true,voice:true,dur:60,name:'',camId:'',lang:'ar',debug:false};
 try{const s=JSON.parse(localStorage.getItem('hands-set'));if(s)Object.assign(S,s)}catch(e){}
 if(S.lang!=='en')S.lang='ar';
 function saveS(){try{localStorage.setItem('hands-set',JSON.stringify(S))}catch(e){}}
@@ -156,18 +157,18 @@ function saveS(){try{localStorage.setItem('hands-set',JSON.stringify(S))}catch(e
 const AR_NUM=['٠','١','٢','٣','٤','٥'],AR_W=['','واحد','اثنين','ثلاثة','أربعة','خمسة'],EN_W=['','one','two','three','four','five'];
 const TXT={
  ar:{logo:'يدي السحرية',tag:'ألعاب بكفّ اليد أمام الكاميرا — امسك، اضرب، فرقع وارسم!',start:'▶ يلا نلعب!',langBtn:'🌐 English',
-  setupH:'📺 التجهيز على التلفزيون',tips:'<li>وصّل اللابتوب بالتلفزيون وضع الكاميرا فوقه أو أسفله.</li><li>يقف الطفل على بُعد <b>1 – 1.5 متر</b> ويُظهر كفّيه للكاميرا.</li><li><b>✊ اقبض يدك</b> لتمسك الشيء، و<b>✋ افتحها</b> لتتركه.</li><li>لاختيار لعبة: <b>ضع كفّك على البطاقة</b> حتى يمتلئ الشريط.</li><li><b>F</b> ملء الشاشة · <b>Esc</b> رجوع.</li>',
-  setH:'⚙️ الإعدادات',nameL:'⭐ اسم البطل',durL:'⏱️ مدة اللعبة',d45:'45 ثانية',d60:'دقيقة',d90:'دقيقة ونصف',camL:'📷 إظهار صورة الكاميرا <small>(أطفئها لقفازات كرتونية)</small>',sndL:'🔊 المؤثرات الصوتية',vocL:'🗣️ قراءة التعليمات بصوت',camSelL:'🎥 الكاميرا',camDef:'الافتراضية',camN:'كاميرا ',
+  setupH:'📺 التجهيز على التلفزيون',tips:'<li>وصّل اللابتوب بالتلفزيون وضع الكاميرا فوقه أو أسفله.</li><li>يقف الطفل على بُعد <b>1 – 2 متر</b> بحيث يظهر <b>رأسه وكتفاه ويداه</b>، والإضاءة جيدة وليست خلفه.</li><li><b>✊ اقبض يدك</b> لتمسك الشيء، و<b>✋ افتحها</b> لتتركه.</li><li>لاختيار لعبة: <b>ضع كفّك على البطاقة</b> حتى يمتلئ الشريط.</li><li><b>F</b> ملء الشاشة · <b>Esc</b> رجوع.</li>',
+  setH:'⚙️ الإعدادات',nameL:'⭐ اسم البطل',durL:'⏱️ مدة اللعبة',d45:'45 ثانية',d60:'دقيقة',d90:'دقيقة ونصف',camL:'📷 إظهار صورة الكاميرا <small>(أطفئها لقفازات كرتونية)</small>',sndL:'🔊 المؤثرات الصوتية',vocL:'🗣️ قراءة التعليمات بصوت',camSelL:'🎥 الكاميرا',dbgL:'🔧 إظهار مؤشر التتبع <small>(للتجربة)</small>',camDef:'الافتراضية',camN:'كاميرا ',
   menuT:'🎮 اختر لعبة!',back:'🏠 القائمة',again:'🔁 مرة ثانية',home:'🏠 الألعاب',hero:'البطل',
-  ldCam:'نشغّل الكاميرا... 📷',ldModel:'نجهّز سحر تتبع اليدين... ✨',
+  ldCam:'نشغّل الكاميرا... 📷',ldModel:'نجهّز سحر تتبع اليدين... ✨ (قد يأخذ دقيقة أول مرة)',
   eCam:'تعذّر تشغيل الكاميرا 😢 تأكد من توصيلها والسماح للمتصفح باستخدامها.',eHttps:'افتح البرنامج من رابط https (مثل GitHub Pages) حتى يسمح المتصفح بالكاميرا.',eAllow:'اضغط «السماح» للكاميرا من شريط العنوان ثم حاول مجدداً.',eNone:'لم نجد كاميرا متصلة 📷',eModel:'تعذّر تحميل نموذج تتبع اليد. تأكد من الإنترنت وأعد تحميل الصفحة.',
   hintHand:'✋ ضع كفّك على اللعبة التي تريدها',hintShow:'🙌 ارفع يديك أمام الكاميرا',showHands:'ارفع يديك أمام الكاميرا 🙌',go:'يلا!',
   round:(a,b)=>`${a} من ${b}`,res:'أحسنت يا بطل! 🎉',resPaint:'رسمة رائعة! 🎨',sayRes:'أحسنت! أنت بطل',hello:'مرحباً يا بطل! اختر لعبة',
   oops:'حاول مرة ثانية 😊',popN:n=>`فرقع الرقم ${AR_NUM[n]}`,sayN:n=>`فرقع الرقم ${AR_W[n]}`,wrong:'ليس هذا 🙂',
   paintHelp:'ارسم بإصبعك ☝️ · اقبض يدك ✊ للتوقف',done:'انتهيت',clear:'امسح'},
  en:{logo:'Magic Hands',tag:'Hand games in front of the camera — grab, bonk, pop and paint!',start:'▶ Let’s Play!',langBtn:'🌐 عربي',
-  setupH:'📺 TV Setup',tips:'<li>Connect the laptop to the TV and put the camera above or below it.</li><li>The child stands <b>1 – 1.5 m</b> away and shows both palms to the camera.</li><li><b>✊ Close your hand</b> to grab, <b>✋ open it</b> to let go.</li><li>To pick a game: <b>hold your palm on a card</b> until the bar fills.</li><li><b>F</b> full screen · <b>Esc</b> back.</li>',
-  setH:'⚙️ Settings',nameL:'⭐ Hero name',durL:'⏱️ Game length',d45:'45 seconds',d60:'1 minute',d90:'1.5 minutes',camL:'📷 Show camera picture <small>(off = cartoon gloves)</small>',sndL:'🔊 Sound effects',vocL:'🗣️ Read instructions aloud',camSelL:'🎥 Camera',camDef:'Default',camN:'Camera ',
+  setupH:'📺 TV Setup',tips:'<li>Connect the laptop to the TV and put the camera above or below it.</li><li>The child stands <b>1 – 2 m</b> away so the <b>head, shoulders and hands</b> show, with good light (not behind them).</li><li><b>✊ Close your hand</b> to grab, <b>✋ open it</b> to let go.</li><li>To pick a game: <b>hold your palm on a card</b> until the bar fills.</li><li><b>F</b> full screen · <b>Esc</b> back.</li>',
+  setH:'⚙️ Settings',nameL:'⭐ Hero name',durL:'⏱️ Game length',d45:'45 seconds',d60:'1 minute',d90:'1.5 minutes',camL:'📷 Show camera picture <small>(off = cartoon gloves)</small>',sndL:'🔊 Sound effects',vocL:'🗣️ Read instructions aloud',camSelL:'🎥 Camera',dbgL:'🔧 Show tracking indicator <small>(for testing)</small>',camDef:'Default',camN:'Camera ',
   menuT:'🎮 Pick a game!',back:'🏠 Menu',again:'🔁 Play again',home:'🏠 Games',hero:'Hero',
   ldCam:'Starting the camera... 📷',ldModel:'Getting the hand-magic ready... ✨',
   eCam:'Could not start the camera 😢 Check it is connected and allowed.',eHttps:'Open this page from an https link (like GitHub Pages) so the camera is allowed.',eAllow:'Click “Allow” for the camera in the address bar, then try again.',eNone:'No camera found 📷',eModel:'Could not load the hand-tracking model. Check the internet and reload.',
@@ -182,7 +183,7 @@ function applyLang(){document.documentElement.lang=S.lang;document.documentEleme
 
 $('#n0').value=S.name;$('#dur').value=String(S.dur);$('#cam').checked=S.cam;$('#snd').checked=S.sound;$('#voc').checked=S.voice;
 $('#n0').oninput=e=>{S.name=e.target.value.trim();saveS()};$('#dur').onchange=e=>{S.dur=+e.target.value;saveS()};
-$('#cam').onchange=e=>{S.cam=e.target.checked;saveS()};$('#snd').onchange=e=>{S.sound=e.target.checked;saveS()};$('#voc').onchange=e=>{S.voice=e.target.checked;saveS()};
+$('#cam').onchange=e=>{S.cam=e.target.checked;saveS()};$('#snd').onchange=e=>{S.sound=e.target.checked;saveS()};$('#voc').onchange=e=>{S.voice=e.target.checked;saveS()};$('#dbg').checked=S.debug;$('#dbg').onchange=e=>{S.debug=e.target.checked;saveS()};
 $('#camSel').onchange=e=>{S.camId=e.target.value;saveS();if(stream)startCam().catch(showErr)};
 
 /* ===== الصوت ===== */
@@ -202,9 +203,14 @@ function say(t){t=L2(t);if(!S.voice||!voice)return;try{speechSynthesis.cancel();
 let landmarker=null,stream=null,modelErr=null;
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const POSE_MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+let poseLm=null,handLm=[null,null],handFull=null;
 async function loadModel(){const fs=await FilesetResolver.forVisionTasks(MP+'/wasm');
-  const o=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
-  try{landmarker=await HandLandmarker.createFromOptions(fs,o('GPU'))}catch(e){console.warn(e);landmarker=await HandLandmarker.createFromOptions(fs,o('CPU'))}}
+  const mk=async(cls,o)=>{try{return await cls.createFromOptions(fs,{...o,baseOptions:{...o.baseOptions,delegate:'GPU'}})}catch(e){console.warn('GPU→CPU',e);return await cls.createFromOptions(fs,{...o,baseOptions:{...o.baseOptions,delegate:'CPU'}})}};
+  const ho=n=>({baseOptions:{modelAssetPath:MODEL},runningMode:'VIDEO',numHands:n,minHandDetectionConfidence:.3,minHandPresenceConfidence:.3,minTrackingConfidence:.3});
+  poseLm=await mk(PoseLandmarker,{baseOptions:{modelAssetPath:POSE_MODEL},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4});
+  handLm[0]=await mk(HandLandmarker,ho(1));handLm[1]=await mk(HandLandmarker,ho(1));handFull=await mk(HandLandmarker,ho(2));
+  landmarker=true}
 const modelP=loadModel().catch(e=>{modelErr=e;console.error(e)});
 async function startCam(){if(stream)stream.getTracks().forEach(t=>t.stop());const v={width:{ideal:1280},height:{ideal:720}};if(S.camId)v.deviceId={exact:S.camId};else v.facingMode='user';
   stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});video.srcObject=stream;await video.play();
@@ -221,23 +227,48 @@ const TIPS=[4,8,12,16,20];
 const palmOf=P=>{let x=0,y=0;for(const k of[0,5,9,13,17]){x+=P[k].x;y+=P[k].y}return{x:x/5,y:y/5}};
 const activeH=()=>hands.filter(h=>h.active);
 let score=0;
-function onResult(res){
-  const m=((res&&res.landmarks)||[]).map(l=>l.map(q=>({x:fit.ox+(1-q.x)*fit.dw,y:fit.oy+q.y*fit.dh})));
-  const asg=[null,null],prev=hands.map(h=>h.active?h.palm:null);
-  const cost=(s,P)=>{const p=palmOf(P);return prev[s]?dist(prev[s],p):(s===0?p.x:W-p.x)+W};
-  if(m.length===1)asg[cost(0,m[0])<=cost(1,m[0])?0:1]=m[0];
-  else if(m.length>=2){if(cost(0,m[0])+cost(1,m[1])<=cost(0,m[1])+cost(1,m[0])){asg[0]=m[0];asg[1]=m[1]}else{asg[0]=m[1];asg[1]=m[0]}}
-  hands.forEach((h,i)=>{const n=asg[i];
-    if(n){if(!h.active||!h.pts){h.pts=n.map(o=>({...o}));h.size=Math.max(25,dist(n[0],n[9]));h.grab=false}
-      else{for(let k=0;k<21;k++){h.pts[k].x+=(n[k].x-h.pts[k].x)*.65;h.pts[k].y+=(n[k].y-h.pts[k].y)*.65}h.size+=(Math.max(25,dist(h.pts[0],h.pts[9]))-h.size)*.3}
-      h.palm=palmOf(h.pts);
-      const curl=[8,12,16,20].reduce((s,k)=>s+dist(h.pts[k],h.palm),0)/4/h.size,pinch=dist(h.pts[4],h.pts[8])/h.size;
-      const was=h.grab;
-      if(!h.grab&&(curl<.95||pinch<.25))h.grab=true;else if(h.grab&&curl>1.15&&pinch>.45)h.grab=false;
-      if(h.grab&&!was)h.justGrab=true;if(!h.grab&&was)h.justRelease=true;
-      h.active=true;h.lost=0}
+/* مرحلتان: الجسم يحدد مكان المعصم ← تكبير حول كل يد ← نموذج الكف */
+const CROP=256,crops=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.height=CROP;return{c,x:c.getContext('2d'),rect:null}});
+let trackMode='-';
+const lerp=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
+function fakeHand(w,th,ix,pk){const P=new Array(21);P[0]=w;
+  for(let k=1;k<=4;k++)P[k]=lerp(w,th,k/4*1.25);
+  const iM=lerp(w,ix,.75),iT=lerp(w,ix,1.6),pM=lerp(w,pk,.75),pT=lerp(w,pk,1.35);
+  [[5,iM,iT],[9,lerp(iM,pM,1/3),lerp(iT,pT,1/3)],[13,lerp(iM,pM,2/3),lerp(iT,pT,2/3)],[17,pM,pT]].forEach(([b,M,T])=>{P[b]=M;P[b+1]=lerp(M,T,1/3);P[b+2]=lerp(M,T,2/3);P[b+3]=T});
+  return P.map(q=>({x:q.x,y:q.y}))}
+function track(now){
+  const vw=video.videoWidth,vh=video.videoHeight;if(!vw)return;
+  const toS=(px,py)=>({x:fit.ox+(1-px/vw)*fit.dw,y:fit.oy+(py/vh)*fit.dh});
+  const out=[null,null],approx=[false,false];
+  const pr=poseLm.detectForVideo(video,now),P=pr&&pr.landmarks&&pr.landmarks[0];
+  crops.forEach(c=>c.rect=null);
+  if(P){trackMode='body';
+    const sw=Math.hypot((P[11].x-P[12].x)*vw,(P[11].y-P[12].y)*vh);
+    [[15,17,19,21],[16,18,20,22]].forEach(([w,pk,ix,th],side)=>{
+      const Wr=P[w];if((Wr.visibility??1)<.3||Wr.x<-.05||Wr.x>1.05||Wr.y<-.05||Wr.y>1.05)return;
+      const wx=Wr.x*vw,wy=Wr.y*vh,mx=(P[pk].x+P[ix].x)/2*vw,my=(P[pk].y+P[ix].y)/2*vh,d=Math.hypot(mx-wx,my-wy);
+      const cx=wx+(mx-wx)*.9,cy=wy+(my-wy)*.9,sz=Math.max(d*5,sw*.8,90),sx=cx-sz/2,sy=cy-sz/2;
+      const cr=crops[side];cr.x.fillStyle='#000';cr.x.fillRect(0,0,CROP,CROP);cr.x.drawImage(video,sx,sy,sz,sz,0,0,CROP,CROP);cr.rect={sx,sy,sz,toS};
+      let L=null;try{const hr=handLm[side].detectForVideo(cr.c,now);L=hr.landmarks&&hr.landmarks[0]}catch(e){console.warn(e)}
+      if(L)out[side]=L.map(q=>toS(sx+q.x*sz,sy+q.y*sz));
+      else{out[side]=fakeHand(toS(wx,wy),toS(P[th].x*vw,P[th].y*vh),toS(P[ix].x*vw,P[ix].y*vh),toS(P[pk].x*vw,P[pk].y*vh));approx[side]=true}});
+  }else{trackMode='near';
+    const hr=handFull.detectForVideo(video,now),m=((hr&&hr.landmarks)||[]).map(l=>l.map(q=>toS(q.x*vw,q.y*vh)));
+    const prev=hands.map(h=>h.active?h.palm:null),cost=(s,Q)=>{const p=palmOf(Q);return prev[s]?dist(prev[s],p):(s===0?p.x:W-p.x)+W};
+    if(m.length===1)out[cost(0,m[0])<=cost(1,m[0])?0:1]=m[0];
+    else if(m.length>=2){if(cost(0,m[0])+cost(1,m[1])<=cost(0,m[1])+cost(1,m[0])){out[0]=m[0];out[1]=m[1]}else{out[0]=m[1];out[1]=m[0]}}}
+  hands.forEach((h,i)=>{const n=out[i];
+    if(n){if(!h.active||!h.pts){h.pts=n.map(o=>({...o}));h.size=Math.max(25,dist(n[0],n[9]));h.grab=false;h.apx=0}
+      else{for(let k=0;k<21;k++){h.pts[k].x+=(n[k].x-h.pts[k].x)*.6;h.pts[k].y+=(n[k].y-h.pts[k].y)*.6}h.size+=(Math.max(25,dist(h.pts[0],h.pts[9]))-h.size)*.3}
+      h.palm=palmOf(h.pts);h.approx=approx[i];const was=h.grab;
+      if(approx[i]){h.apx=(h.apx||0)+1;if(h.apx>12)h.grab=false}
+      else{h.apx=0;const curl=[8,12,16,20].reduce((s,k)=>s+dist(h.pts[k],h.palm),0)/4/h.size,pinch=dist(h.pts[4],h.pts[8])/h.size;
+        if(!h.grab&&(curl<1.0||pinch<.25))h.grab=true;else if(h.grab&&curl>1.2&&pinch>.45)h.grab=false}
+      if(h.grab&&!was)h.justGrab=true;if(!h.grab&&was)h.justRelease=true;h.active=true;h.lost=0}
     else{h.lost++;if(h.lost>8){if(h.active&&h.grab)h.justRelease=true;h.active=false;h.grab=false}}});
 }
+function drawDebug(){ctx2.save();ctx2.lineWidth=3;ctx2.setLineDash([10,8]);crops.forEach((c,i)=>{if(!c.rect)return;const r=c.rect,a=r.toS(r.sx,r.sy),b=r.toS(r.sx+r.sz,r.sy+r.sz);ctx2.strokeStyle=HCOL[i];ctx2.strokeRect(Math.min(a.x,b.x),a.y,Math.abs(b.x-a.x),b.y-a.y)});ctx2.restore();
+  const st=hands.map(h=>!h.active?'❌':h.approx?'〰️':(h.grab?'✊':'✋')).join(' ');label(`${trackMode} · ${st}`,W/2,H-30,22,'#fff',ctx2,'rgba(0,0,0,.6)')}
 const tip=h=>h.pts[8];
 function touches(h,x,y,r,palmToo=true){if(palmToo&&dist(h.palm,{x,y})<r+h.size*.7)return true;for(const k of TIPS)if(dist(h.pts[k],{x,y})<r+h.size*.15)return true;return false}
 
@@ -258,7 +289,7 @@ const bgDots=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:rand
 function drawBG(t){if(S.cam&&stream&&video.readyState>=2){ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(video,fit.ox,fit.oy,fit.dw,fit.dh);ctx.restore();ctx.fillStyle='rgba(15,20,80,.3)';ctx.fillRect(0,0,W,H)}
   else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#14306e');g.addColorStop(1,'#3a1670');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(const d of bgDots){ctx.globalAlpha=.3+.3*Math.sin(t*d.s*3+d.x*9);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(d.x*W,d.y*H,d.r,0,7);ctx.fill()}ctx.globalAlpha=1}}
 const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-function drawHand(h,c=ctx2){const P=h.pts,s=h.size;c.save();c.lineCap='round';c.lineJoin='round';
+function drawHand(h,c=ctx2){const P=h.pts,s=h.size;c.save();if(h.approx)c.globalAlpha=.55;c.lineCap='round';c.lineJoin='round';
   const palmPoly=()=>{c.beginPath();for(const k of[0,1,5,9,13,17])c.lineTo(P[k].x,P[k].y);c.closePath()};
   const bones=(w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(const[a,b]of BONES){c.moveTo(P[a].x,P[a].y);c.lineTo(P[b].x,P[b].y)}c.stroke()};
   if(!S.cam){palmPoly();c.fillStyle='#222';c.lineWidth=s*.5;c.strokeStyle='#222';c.fill();c.stroke();bones(s*.46,'#222');palmPoly();c.fillStyle='#fff';c.lineWidth=s*.36;c.strokeStyle='#fff';c.fill();c.stroke();bones(s*.36,'#fff');
@@ -425,7 +456,7 @@ addEventListener('keydown',e=>{const inInput=e.target.tagName==='INPUT'||e.targe
 /* ===== الحلقة ===== */
 let last=performance.now(),lastVT=-1;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
-  if(landmarker&&stream&&video.readyState>=2&&video.currentTime!==lastVT){lastVT=video.currentTime;computeFit();try{onResult(landmarker.detectForVideo(video,now))}catch(e){console.warn(e)}}
+  if(landmarker&&stream&&video.readyState>=2&&video.currentTime!==lastVT){lastVT=video.currentTime;computeFit();try{track(now)}catch(e){console.warn(e)}}
   drawBG(t);const ah=activeH();
   if(screen==='game'&&game){
     if(gstate==='count')countUpdate(dt);
@@ -435,7 +466,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1
     if(gstate==='play')game.draw(t)}
   ctx2.clearRect(0,0,W,H);
   if(screen==='game'&&gstate==='play'){if(game.hints)game.hints(t);if(!ah.length)label(tr('showHands'),W/2,H/2,Math.max(32,H*.07),'#FFD23F',ctx2,'rgba(0,0,0,.55)')}
-  for(const h of ah)drawHand(h);
+  for(const h of ah)drawHand(h);if(S.debug&&screen!=='start')drawDebug();
   updParts(dt);drawParts();hoverUpdate(dt);
   if(screen==='menu')$('#mhint').textContent=tr(ah.length?'hintHand':'hintShow');
   for(const h of hands){h.justGrab=false;h.justRelease=false}
