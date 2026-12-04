@@ -108,6 +108,7 @@ button{font-family:inherit;cursor:pointer}
       <div class="row"><span data-t="camL"></span><label class="sw"><input type="checkbox" id="cam"><span></span></label></div>
       <div class="row"><span data-t="sndL"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
       <div class="row"><span data-t="vocL"></span><label class="sw"><input type="checkbox" id="voc"><span></span></label></div>
+      <div class="row"><span data-t="zoomL"></span><select id="zoom"><option value="1">1×</option><option value="1.3">1.3×</option><option value="1.6">1.6×</option><option value="2">2×</option></select></div>
       <div class="row"><span data-t="dbgL"></span><label class="sw"><input type="checkbox" id="mhTrackDebug"><span></span></label></div>
       <div class="row"><span data-t="camSelL"></span><select id="camSel"><option value="" data-t="camDef"></option></select></div>
     </div>
@@ -135,7 +136,7 @@ button{font-family:inherit;cursor:pointer}
 </section>
 
 <script type="module">
-import { HandLandmarker, PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
 /* ===== أدوات ===== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -144,11 +145,11 @@ const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-s
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let W=innerWidth,H=innerHeight,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;for(const c of[cv,fx]){c.width=W*DPR;c.height=H*DPR}ctx.setTransform(DPR,0,0,DPR,0,0);ctx2.setTransform(DPR,0,0,DPR,0,0)}
+function resize(){DPR=1;W=innerWidth;H=innerHeight;for(const c of[cv,fx]){c.width=W*DPR;c.height=H*DPR}ctx.setTransform(DPR,0,0,DPR,0,0);ctx2.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',resize);resize();
 
 /* ===== الإعدادات ===== */
-const S={cam:true,sound:true,voice:true,dur:60,name:'',camId:'',lang:'ar',debug:false};
+const S={cam:true,sound:true,voice:true,dur:60,name:'',camId:'',lang:'ar',debug:false,zoom:1.3};
 try{const s=JSON.parse(localStorage.getItem('hands-set'));if(s)Object.assign(S,s)}catch(e){}
 if(S.lang!=='en')S.lang='ar';
 function saveS(){try{localStorage.setItem('hands-set',JSON.stringify(S))}catch(e){}}
@@ -157,8 +158,8 @@ function saveS(){try{localStorage.setItem('hands-set',JSON.stringify(S))}catch(e
 const AR_NUM=['٠','١','٢','٣','٤','٥'],AR_W=['','واحد','اثنين','ثلاثة','أربعة','خمسة'],EN_W=['','one','two','three','four','five'];
 const TXT={
  ar:{logo:'يدي السحرية',tag:'ألعاب بكفّ اليد أمام الكاميرا — امسك، اضرب، فرقع وارسم!',start:'▶ يلا نلعب!',langBtn:'🌐 English',
-  setupH:'📺 التجهيز على التلفزيون',tips:'<li>وصّل اللابتوب بالتلفزيون وضع الكاميرا فوقه أو أسفله.</li><li>يقف الطفل على بُعد <b>1 – 2 متر</b> بحيث يظهر <b>رأسه وكتفاه ويداه</b>، والإضاءة جيدة وليست خلفه.</li><li><b>✊ اقبض يدك</b> لتمسك الشيء، و<b>✋ افتحها</b> لتتركه.</li><li>لاختيار لعبة: <b>ضع كفّك على البطاقة</b> حتى يمتلئ الشريط.</li><li><b>F</b> ملء الشاشة · <b>Esc</b> رجوع.</li>',
-  setH:'⚙️ الإعدادات',nameL:'⭐ اسم البطل',durL:'⏱️ مدة اللعبة',d45:'45 ثانية',d60:'دقيقة',d90:'دقيقة ونصف',camL:'📷 إظهار صورة الكاميرا <small>(أطفئها لقفازات كرتونية)</small>',sndL:'🔊 المؤثرات الصوتية',vocL:'🗣️ قراءة التعليمات بصوت',camSelL:'🎥 الكاميرا',dbgL:'🔧 إظهار مؤشر التتبع <small>(للتجربة)</small>',camDef:'الافتراضية',camN:'كاميرا ',
+  setupH:'📺 التجهيز على التلفزيون',tips:'<li>وصّل اللابتوب بالتلفزيون وضع الكاميرا فوقه أو أسفله.</li><li>يقف الطفل على بُعد <b>0.7 – 1.5 متر</b> ويُظهر كفّيه للكاميرا، والإضاءة أمامه وليست خلفه. إذا كان أبعد كبّر الكاميرا من الإعدادات 🔍</li><li><b>✊ اقبض يدك</b> لتمسك الشيء، و<b>✋ افتحها</b> لتتركه.</li><li>لاختيار لعبة: <b>ضع كفّك على البطاقة</b> حتى يمتلئ الشريط.</li><li><b>F</b> ملء الشاشة · <b>Esc</b> رجوع.</li>',
+  setH:'⚙️ الإعدادات',nameL:'⭐ اسم البطل',durL:'⏱️ مدة اللعبة',d45:'45 ثانية',d60:'دقيقة',d90:'دقيقة ونصف',camL:'📷 إظهار صورة الكاميرا <small>(أطفئها لقفازات كرتونية)</small>',sndL:'🔊 المؤثرات الصوتية',vocL:'🗣️ قراءة التعليمات بصوت',camSelL:'🎥 الكاميرا',dbgL:'🔧 إظهار مؤشر التتبع <small>(للتجربة)</small>',zoomL:'🔍 تكبير الكاميرا <small>(كبّر إذا كان الطفل بعيداً)</small>',camDef:'الافتراضية',camN:'كاميرا ',
   menuT:'🎮 اختر لعبة!',back:'🏠 القائمة',again:'🔁 مرة ثانية',home:'🏠 الألعاب',hero:'البطل',
   ldCam:'نشغّل الكاميرا... 📷',ldModel:'نجهّز سحر تتبع اليدين... ✨ (قد يأخذ دقيقة أول مرة)',
   eCam:'تعذّر تشغيل الكاميرا 😢 تأكد من توصيلها والسماح للمتصفح باستخدامها.',eHttps:'افتح البرنامج من رابط https (مثل GitHub Pages) حتى يسمح المتصفح بالكاميرا.',eAllow:'اضغط «السماح» للكاميرا من شريط العنوان ثم حاول مجدداً.',eNone:'لم نجد كاميرا متصلة 📷',eModel:'تعذّر تحميل نموذج تتبع اليد. تأكد من الإنترنت وأعد تحميل الصفحة.',
@@ -167,8 +168,8 @@ const TXT={
   oops:'حاول مرة ثانية 😊',popN:n=>`فرقع الرقم ${AR_NUM[n]}`,sayN:n=>`فرقع الرقم ${AR_W[n]}`,wrong:'ليس هذا 🙂',
   paintHelp:'ارسم بإصبعك ☝️ · اقبض يدك ✊ للتوقف',done:'انتهيت',clear:'امسح'},
  en:{logo:'Magic Hands',tag:'Hand games in front of the camera — grab, bonk, pop and paint!',start:'▶ Let’s Play!',langBtn:'🌐 عربي',
-  setupH:'📺 TV Setup',tips:'<li>Connect the laptop to the TV and put the camera above or below it.</li><li>The child stands <b>1 – 2 m</b> away so the <b>head, shoulders and hands</b> show, with good light (not behind them).</li><li><b>✊ Close your hand</b> to grab, <b>✋ open it</b> to let go.</li><li>To pick a game: <b>hold your palm on a card</b> until the bar fills.</li><li><b>F</b> full screen · <b>Esc</b> back.</li>',
-  setH:'⚙️ Settings',nameL:'⭐ Hero name',durL:'⏱️ Game length',d45:'45 seconds',d60:'1 minute',d90:'1.5 minutes',camL:'📷 Show camera picture <small>(off = cartoon gloves)</small>',sndL:'🔊 Sound effects',vocL:'🗣️ Read instructions aloud',camSelL:'🎥 Camera',dbgL:'🔧 Show tracking indicator <small>(for testing)</small>',camDef:'Default',camN:'Camera ',
+  setupH:'📺 TV Setup',tips:'<li>Connect the laptop to the TV and put the camera above or below it.</li><li>The child stands <b>0.7 – 1.5 m</b> away and shows both palms, with light in front (not behind). If farther, raise the camera zoom in settings 🔍</li><li><b>✊ Close your hand</b> to grab, <b>✋ open it</b> to let go.</li><li>To pick a game: <b>hold your palm on a card</b> until the bar fills.</li><li><b>F</b> full screen · <b>Esc</b> back.</li>',
+  setH:'⚙️ Settings',nameL:'⭐ Hero name',durL:'⏱️ Game length',d45:'45 seconds',d60:'1 minute',d90:'1.5 minutes',camL:'📷 Show camera picture <small>(off = cartoon gloves)</small>',sndL:'🔊 Sound effects',vocL:'🗣️ Read instructions aloud',camSelL:'🎥 Camera',dbgL:'🔧 Show tracking indicator <small>(for testing)</small>',zoomL:'🔍 Camera zoom <small>(increase if the child is far)</small>',camDef:'Default',camN:'Camera ',
   menuT:'🎮 Pick a game!',back:'🏠 Menu',again:'🔁 Play again',home:'🏠 Games',hero:'Hero',
   ldCam:'Starting the camera... 📷',ldModel:'Getting the hand-magic ready... ✨',
   eCam:'Could not start the camera 😢 Check it is connected and allowed.',eHttps:'Open this page from an https link (like GitHub Pages) so the camera is allowed.',eAllow:'Click “Allow” for the camera in the address bar, then try again.',eNone:'No camera found 📷',eModel:'Could not load the hand-tracking model. Check the internet and reload.',
@@ -183,7 +184,7 @@ function applyLang(){document.documentElement.lang=S.lang;document.documentEleme
 
 $('#n0').value=S.name;$('#dur').value=String(S.dur);$('#cam').checked=S.cam;$('#snd').checked=S.sound;$('#voc').checked=S.voice;
 $('#n0').oninput=e=>{S.name=e.target.value.trim();saveS()};$('#dur').onchange=e=>{S.dur=+e.target.value;saveS()};
-$('#cam').onchange=e=>{S.cam=e.target.checked;saveS()};$('#snd').onchange=e=>{S.sound=e.target.checked;saveS()};$('#voc').onchange=e=>{S.voice=e.target.checked;saveS()};$('#mhTrackDebug').checked=S.debug;$('#mhTrackDebug').onchange=e=>{S.debug=e.target.checked;saveS()};
+$('#cam').onchange=e=>{S.cam=e.target.checked;saveS()};$('#snd').onchange=e=>{S.sound=e.target.checked;saveS()};$('#voc').onchange=e=>{S.voice=e.target.checked;saveS()};$('#zoom').value=String(S.zoom);$('#zoom').onchange=e=>{S.zoom=+e.target.value;saveS()};$('#mhTrackDebug').checked=S.debug;$('#mhTrackDebug').onchange=e=>{S.debug=e.target.checked;saveS()};
 $('#camSel').onchange=e=>{S.camId=e.target.value;saveS();if(stream)startCam().catch(showErr)};
 
 /* ===== الصوت ===== */
@@ -199,85 +200,63 @@ function pickVoice(){try{const vs=speechSynthesis.getVoices(),re=S.lang==='ar'?/
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function say(t){t=L2(t);if(!S.voice||!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.92;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
 
-/* ===== الكاميرا والنموذج ===== */
-let landmarker=null,stream=null,modelErr=null;
+/* ===== الكاميرا والنموذج (يد فقط) ===== */
+let landmarker=null,handLm=null,stream=null,modelErr=null,lastErr=null;
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-const POSE_MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-let poseLm=null,handImg=null,lastErr=null;
 function setLoad(t){const el=$('#loadTxt');if(el)el.textContent=t}
-async function getBuf(url,msg){for(let i=0;i<3;i++){try{setLoad(msg+(i?` (${i+1}/3)`:''));const r=await fetch(url,{cache:'force-cache'});if(!r.ok)throw new Error('HTTP '+r.status+' '+url.split('/').pop());return new Uint8Array(await r.arrayBuffer())}catch(e){lastErr=e;console.warn(e);await new Promise(r=>setTimeout(r,900*(i+1)))}}throw lastErr}
-async function make(cls,fs,o){for(const d of['GPU','CPU']){try{return await cls.createFromOptions(fs,{...o,baseOptions:{...o.baseOptions,delegate:d}})}catch(e){console.warn(d,e);lastErr=e}}return null}
+async function getBuf(url,msg){for(let i=0;i<3;i++){try{setLoad(msg+(i?` (${i+1}/3)`:''));const r=await fetch(url,{cache:'force-cache'});if(!r.ok)throw new Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())}catch(e){lastErr=e;console.warn(e);await new Promise(r=>setTimeout(r,900*(i+1)))}}throw lastErr}
 async function loadModel(){
   let fs=null;for(let i=0;i<3&&!fs;i++){try{setLoad(S.lang==='ar'?'نحمّل المحرّك... ⚙️':'Loading engine... ⚙️');fs=await FilesetResolver.forVisionTasks(MP+'/wasm')}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,1000))}}
   if(!fs)throw lastErr;
-  const hb=await getBuf(MODEL,S.lang==='ar'?'نحمّل نموذج اليد... ✋':'Loading hand model... ✋');
+  const buf=await getBuf(MODEL,S.lang==='ar'?'نحمّل نموذج اليد... ✋':'Loading hand model... ✋');
   setLoad(S.lang==='ar'?'نجهّز اليدين... ✨':'Preparing hands... ✨');
-  handImg=await make(HandLandmarker,fs,{baseOptions:{modelAssetBuffer:hb},runningMode:'IMAGE',numHands:2,minHandDetectionConfidence:.3,minHandPresenceConfidence:.3,minTrackingConfidence:.3});
-  if(!handImg)throw lastErr||new Error('HandLandmarker');
-  try{const pb=await getBuf(POSE_MODEL,S.lang==='ar'?'نحمّل نموذج الجسم... 🧍':'Loading body model... 🧍');setLoad(S.lang==='ar'?'لحظة... ✨':'One moment... ✨');
-    poseLm=await make(PoseLandmarker,fs,{baseOptions:{modelAssetBuffer:pb},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4})}catch(e){console.warn('pose skipped',e);poseLm=null}
-  landmarker=true}
+  for(const d of['GPU','CPU']){try{handLm=await HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.35,minHandPresenceConfidence:.35,minTrackingConfidence:.35});break}catch(e){console.warn(d,e);lastErr=e}}
+  if(!handLm)throw lastErr||new Error('HandLandmarker');landmarker=true}
 let modelP=null;
 function startLoad(){modelErr=null;modelP=loadModel().catch(e=>{modelErr=e;console.error(e)});return modelP}
 startLoad();
-async function startCam(){if(stream)stream.getTracks().forEach(t=>t.stop());const v={width:{ideal:1280},height:{ideal:720}};if(S.camId)v.deviceId={exact:S.camId};else v.facingMode='user';
+async function startCam(){if(stream)stream.getTracks().forEach(t=>t.stop());const v={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}};if(S.camId)v.deviceId={exact:S.camId};else v.facingMode='user';
   stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});video.srcObject=stream;await video.play();
   try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');$('#camSel').innerHTML=`<option value="">${tr('camDef')}</option>`+ds.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||(tr('camN')+(i+1)))}</option>`).join('');$('#camSel').value=S.camId||''}catch(e){}}
 function showErr(e){console.error(e);show('start');const b=$('#mhErr');b.style.display='block';let m=tr('eCam');
   if(!window.isSecureContext)m=tr('eHttps');else if(e&&e.name==='NotAllowedError')m=tr('eAllow');else if(e&&e.name==='NotFoundError')m=tr('eNone');else if(modelErr)m=tr('eModel')+'\n('+(modelErr.message||modelErr)+')';b.style.whiteSpace='pre-line';b.textContent=m}
 
-/* ===== تتبع اليدين ===== */
-const fit={ox:0,oy:0,dw:1,dh:1};
-function computeFit(){const vw=video.videoWidth||1280,vh=video.videoHeight||720,s=Math.max(W/vw,H/vh);fit.dw=vw*s;fit.dh=vh*s;fit.ox=(W-fit.dw)/2;fit.oy=(H-fit.dh)/2}
+/* ===== تتبع اليدين =====
+   تكبير رقمي: نقص وسط الصورة فتكبر اليد أمام النموذج، ونرسل صورة صغيرة (480px) ليكون أخف */
+const fit={ox:0,oy:0,dw:1,dh:1},roi={sx:0,sy:0,sw:1,sh:1};
+const SRC=document.createElement('canvas'),sctx=SRC.getContext('2d');
+function computeFit(){const vw=video.videoWidth||1280,vh=video.videoHeight||720,z=S.zoom||1;
+  roi.sw=vw/z;roi.sh=vh/z;roi.sx=(vw-roi.sw)/2;roi.sy=(vh-roi.sh)/2;
+  const s=Math.max(W/roi.sw,H/roi.sh);fit.dw=roi.sw*s;fit.dh=roi.sh*s;fit.ox=(W-fit.dw)/2;fit.oy=(H-fit.dh)/2;
+  const tw=480,th=Math.round(tw*roi.sh/roi.sw);if(SRC.width!==tw||SRC.height!==th){SRC.width=tw;SRC.height=th}}
 const HCOL=['#2EA8FF','#FF5FC8'];
-const hands=[0,1].map(i=>({i,active:false,lost:99,pts:null,size:60,grab:false,justGrab:false,justRelease:false,palm:{x:0,y:0},color:HCOL[i]}));
+const hands=[0,1].map(i=>({i,active:false,lost:99,pts:null,tgt:null,size:60,grab:false,justGrab:false,justRelease:false,palm:{x:0,y:0},color:HCOL[i]}));
 const TIPS=[4,8,12,16,20];
 const palmOf=P=>{let x=0,y=0;for(const k of[0,5,9,13,17]){x+=P[k].x;y+=P[k].y}return{x:x/5,y:y/5}};
 const activeH=()=>hands.filter(h=>h.active);
-let score=0;
-/* مرحلتان: الجسم يحدد مكان المعصم ← تكبير حول كل يد ← نموذج الكف */
-const CROP=256,crops=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.height=CROP;return{c,x:c.getContext('2d'),rect:null}});
-let trackMode='-';
-const lerp=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
-function fakeHand(w,th,ix,pk){const P=new Array(21);P[0]=w;
-  for(let k=1;k<=4;k++)P[k]=lerp(w,th,k/4*1.25);
-  const iM=lerp(w,ix,.75),iT=lerp(w,ix,1.6),pM=lerp(w,pk,.75),pT=lerp(w,pk,1.35);
-  [[5,iM,iT],[9,lerp(iM,pM,1/3),lerp(iT,pT,1/3)],[13,lerp(iM,pM,2/3),lerp(iT,pT,2/3)],[17,pM,pT]].forEach(([b,M,T])=>{P[b]=M;P[b+1]=lerp(M,T,1/3);P[b+2]=lerp(M,T,2/3);P[b+3]=T});
-  return P.map(q=>({x:q.x,y:q.y}))}
+let score=0,trackMs=15,trackFps=0,lastTrack=0,tCount=0,tWin=0;
 function track(now){
-  const vw=video.videoWidth,vh=video.videoHeight;if(!vw)return;
-  const toS=(px,py)=>({x:fit.ox+(1-px/vw)*fit.dw,y:fit.oy+(py/vh)*fit.dh});
-  const out=[null,null],approx=[false,false];
-  const pr=poseLm?poseLm.detectForVideo(video,now):null,P=pr&&pr.landmarks&&pr.landmarks[0];
-  crops.forEach(c=>c.rect=null);
-  if(P){trackMode='body';
-    const sw=Math.hypot((P[11].x-P[12].x)*vw,(P[11].y-P[12].y)*vh);
-    [[15,17,19,21],[16,18,20,22]].forEach(([w,pk,ix,th],side)=>{
-      const Wr=P[w];if((Wr.visibility??1)<.3||Wr.x<-.05||Wr.x>1.05||Wr.y<-.05||Wr.y>1.05)return;
-      const wx=Wr.x*vw,wy=Wr.y*vh,mx=(P[pk].x+P[ix].x)/2*vw,my=(P[pk].y+P[ix].y)/2*vh,d=Math.hypot(mx-wx,my-wy);
-      const cx=wx+(mx-wx)*.9,cy=wy+(my-wy)*.9,sz=Math.max(d*5,sw*.8,90),sx=cx-sz/2,sy=cy-sz/2;
-      const cr=crops[side];cr.x.fillStyle='#000';cr.x.fillRect(0,0,CROP,CROP);cr.x.drawImage(video,sx,sy,sz,sz,0,0,CROP,CROP);cr.rect={sx,sy,sz,toS};
-      let L=null;try{const hr=handImg.detect(cr.c);L=hr.landmarks&&hr.landmarks[0]}catch(e){console.warn(e)}
-      if(L)out[side]=L.map(q=>toS(sx+q.x*sz,sy+q.y*sz));
-      else{out[side]=fakeHand(toS(wx,wy),toS(P[th].x*vw,P[th].y*vh),toS(P[ix].x*vw,P[ix].y*vh),toS(P[pk].x*vw,P[pk].y*vh));approx[side]=true}});
-  }else{trackMode='near';
-    const hr=handImg.detect(video),m=((hr&&hr.landmarks)||[]).map(l=>l.map(q=>toS(q.x*vw,q.y*vh)));
-    const prev=hands.map(h=>h.active?h.palm:null),cost=(s,Q)=>{const p=palmOf(Q);return prev[s]?dist(prev[s],p):(s===0?p.x:W-p.x)+W};
-    if(m.length===1)out[cost(0,m[0])<=cost(1,m[0])?0:1]=m[0];
-    else if(m.length>=2){if(cost(0,m[0])+cost(1,m[1])<=cost(0,m[1])+cost(1,m[0])){out[0]=m[0];out[1]=m[1]}else{out[0]=m[1];out[1]=m[0]}}}
+  computeFit();sctx.drawImage(video,roi.sx,roi.sy,roi.sw,roi.sh,0,0,SRC.width,SRC.height);
+  const t0=performance.now(),hr=handLm.detectForVideo(SRC,now);trackMs+=(performance.now()-t0-trackMs)*.1;
+  tCount++;if(now-tWin>1000){trackFps=tCount;tCount=0;tWin=now}
+  const m=((hr&&hr.landmarks)||[]).map(l=>l.map(q=>({x:fit.ox+(1-q.x)*fit.dw,y:fit.oy+q.y*fit.dh})));
+  const out=[null,null],prev=hands.map(h=>h.active?palmOf(h.tgt):null),cost=(s,Q)=>{const p=palmOf(Q);return prev[s]?dist(prev[s],p):(s===0?p.x:W-p.x)+W};
+  if(m.length===1)out[cost(0,m[0])<=cost(1,m[0])?0:1]=m[0];
+  else if(m.length>=2){if(cost(0,m[0])+cost(1,m[1])<=cost(0,m[1])+cost(1,m[0])){out[0]=m[0];out[1]=m[1]}else{out[0]=m[1];out[1]=m[0]}}
   hands.forEach((h,i)=>{const n=out[i];
-    if(n){if(!h.active||!h.pts){h.pts=n.map(o=>({...o}));h.size=Math.max(25,dist(n[0],n[9]));h.grab=false;h.apx=0}
-      else{for(let k=0;k<21;k++){h.pts[k].x+=(n[k].x-h.pts[k].x)*.6;h.pts[k].y+=(n[k].y-h.pts[k].y)*.6}h.size+=(Math.max(25,dist(h.pts[0],h.pts[9]))-h.size)*.3}
-      h.palm=palmOf(h.pts);h.approx=approx[i];const was=h.grab;
-      if(approx[i]){h.apx=(h.apx||0)+1;if(h.apx>12)h.grab=false}
-      else{h.apx=0;const curl=[8,12,16,20].reduce((s,k)=>s+dist(h.pts[k],h.palm),0)/4/h.size,pinch=dist(h.pts[4],h.pts[8])/h.size;
-        if(!h.grab&&(curl<1.0||pinch<.25))h.grab=true;else if(h.grab&&curl>1.2&&pinch>.45)h.grab=false}
+    if(n){if(!h.active||!h.pts){h.pts=n.map(o=>({...o}));h.size=Math.max(25,dist(n[0],n[9]));h.grab=false}
+      h.tgt=n;const pc=palmOf(n),sz=Math.max(25,dist(n[0],n[9]));
+      const curl=[8,12,16,20].reduce((s,k)=>s+dist(n[k],pc),0)/4/sz,pinch=dist(n[4],n[8])/sz,was=h.grab;
+      if(!h.grab&&(curl<1.0||pinch<.25))h.grab=true;else if(h.grab&&curl>1.2&&pinch>.45)h.grab=false;
       if(h.grab&&!was)h.justGrab=true;if(!h.grab&&was)h.justRelease=true;h.active=true;h.lost=0}
-    else{h.lost++;if(h.lost>8){if(h.active&&h.grab)h.justRelease=true;h.active=false;h.grab=false}}});
+    else{h.lost++;if(h.lost>6){if(h.active&&h.grab)h.justRelease=true;h.active=false;h.grab=false}}});
 }
-function drawDebug(){ctx2.save();ctx2.lineWidth=3;ctx2.setLineDash([10,8]);crops.forEach((c,i)=>{if(!c.rect)return;const r=c.rect,a=r.toS(r.sx,r.sy),b=r.toS(r.sx+r.sz,r.sy+r.sz);ctx2.strokeStyle=HCOL[i];ctx2.strokeRect(Math.min(a.x,b.x),a.y,Math.abs(b.x-a.x),b.y-a.y)});ctx2.restore();
-  const st=hands.map(h=>!h.active?'❌':h.approx?'〰️':(h.grab?'✊':'✋')).join(' ');label(`${trackMode} · ${st}`,W/2,H-30,22,'#fff',ctx2,'rgba(0,0,0,.6)')}
+/* تنعيم الحركة بين قراءات النموذج */
+function smoothHands(dt){const k=1-Math.exp(-dt*28);for(const h of hands){if(!h.active||!h.tgt)continue;
+  for(let i=0;i<21;i++){h.pts[i].x+=(h.tgt[i].x-h.pts[i].x)*k;h.pts[i].y+=(h.tgt[i].y-h.pts[i].y)*k}
+  h.size+=(Math.max(25,dist(h.pts[0],h.pts[9]))-h.size)*k;h.palm=palmOf(h.pts)}}
+function drawDebug(){const st=hands.map(h=>!h.active?'❌':(h.grab?'✊':'✋')).join(' ');label('\u202A'+`${st} · ${trackFps} fps · ${trackMs.toFixed(0)} ms · zoom ${S.zoom}x`+'\u202C',W/2,H-30,22,'#fff',ctx2,'rgba(0,0,0,.6)')}
 const tip=h=>h.pts[8];
 function touches(h,x,y,r,palmToo=true){if(palmToo&&dist(h.palm,{x,y})<r+h.size*.7)return true;for(const k of TIPS)if(dist(h.pts[k],{x,y})<r+h.size*.15)return true;return false}
 
@@ -295,17 +274,17 @@ function updParts(dt){for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life
 function drawParts(){for(const q of parts){ctx2.globalAlpha=clamp(q.life/q.max*1.6,0,1);if(q.text)label(q.text,q.x,q.y,q.size,q.color);else if(q.star)star(ctx2,q.x,q.y,q.size,q.color,q.rot);else{ctx2.fillStyle=q.color;ctx2.beginPath();ctx2.arc(q.x,q.y,q.size/2,0,7);ctx2.fill()}}ctx2.globalAlpha=1}
 function addStar(x,y,n=1,txt){score+=n;SFX.ding();burst(x,y,'mix',22);floatText(x,y-30,txt||('+'+n+' ⭐'),'#FFD23F');updHUD();const el=$('#s0');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 const bgDots=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:rand(2,6),s:rand(.2,1)}));
-function drawBG(t){if(S.cam&&stream&&video.readyState>=2){ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(video,fit.ox,fit.oy,fit.dw,fit.dh);ctx.restore();ctx.fillStyle='rgba(15,20,80,.3)';ctx.fillRect(0,0,W,H)}
+function drawBG(t){if(stream&&video.readyState>=2)computeFit();if(S.cam&&stream&&video.readyState>=2){ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(video,roi.sx,roi.sy,roi.sw,roi.sh,fit.ox,fit.oy,fit.dw,fit.dh);ctx.restore();ctx.fillStyle='rgba(15,20,80,.3)';ctx.fillRect(0,0,W,H)}
   else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#14306e');g.addColorStop(1,'#3a1670');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(const d of bgDots){ctx.globalAlpha=.3+.3*Math.sin(t*d.s*3+d.x*9);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(d.x*W,d.y*H,d.r,0,7);ctx.fill()}ctx.globalAlpha=1}}
 const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-function drawHand(h,c=ctx2){const P=h.pts,s=h.size;c.save();if(h.approx)c.globalAlpha=.55;c.lineCap='round';c.lineJoin='round';
+function drawHand(h,c=ctx2){const P=h.pts,s=h.size;c.save();c.lineCap='round';c.lineJoin='round';
   const palmPoly=()=>{c.beginPath();for(const k of[0,1,5,9,13,17])c.lineTo(P[k].x,P[k].y);c.closePath()};
   const bones=(w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(const[a,b]of BONES){c.moveTo(P[a].x,P[a].y);c.lineTo(P[b].x,P[b].y)}c.stroke()};
   if(!S.cam){palmPoly();c.fillStyle='#222';c.lineWidth=s*.5;c.strokeStyle='#222';c.fill();c.stroke();bones(s*.46,'#222');palmPoly();c.fillStyle='#fff';c.lineWidth=s*.36;c.strokeStyle='#fff';c.fill();c.stroke();bones(s*.36,'#fff');
     c.fillStyle=h.color;c.beginPath();c.ellipse(P[0].x,P[0].y,s*.45,s*.3,Math.atan2(P[9].y-P[0].y,P[9].x-P[0].x)+Math.PI/2,0,7);c.fill()}
   else{palmPoly();c.fillStyle=h.color+'55';c.fill();bones(s*.14,h.color);for(const p of P){c.fillStyle='#fff';c.beginPath();c.arc(p.x,p.y,s*.06,0,7);c.fill()}}
-  for(const k of TIPS){c.shadowColor=h.color;c.shadowBlur=18;c.fillStyle=k===8?'#FFD23F':h.color;c.beginPath();c.arc(P[k].x,P[k].y,s*(k===8?.17:.12),0,7);c.fill()}
-  c.shadowBlur=0;if(h.grab){c.strokeStyle='#FFD23F';c.lineWidth=s*.12;c.setLineDash([s*.25,s*.15]);c.beginPath();c.arc(h.palm.x,h.palm.y,s*1.05,0,7);c.stroke();c.setLineDash([]);emoji('✊',h.palm.x+s*.9,h.palm.y-s*.9,s*.7,c)}c.restore()}
+  for(const k of TIPS){c.fillStyle=k===8?'#FFD23F':h.color;c.beginPath();c.arc(P[k].x,P[k].y,s*(k===8?.17:.12),0,7);c.fill()}
+  if(h.grab){c.strokeStyle='#FFD23F';c.lineWidth=s*.12;c.setLineDash([s*.25,s*.15]);c.beginPath();c.arc(h.palm.x,h.palm.y,s*1.05,0,7);c.stroke();c.setLineDash([]);emoji('✊',h.palm.x+s*.9,h.palm.y-s*.9,s*.7,c)}c.restore()}
 
 /* ===== الألعاب ===== */
 // 1) اضرب الخلد
@@ -354,7 +333,7 @@ const G_SORT={name:{ar:'رتّب الألوان',en:'Color Sort'},emoji:'🧺',s
         else{if(b){SFX.oops();floatText(it.x,it.y-it.r,tr('oops'),'#fff')}else SFX.drop();it.st='back'}}}
     else if(it.st==='back'){it.x+=(it.x0-it.x)*Math.min(1,dt*5);it.y+=(it.y0-it.y)*Math.min(1,dt*5);if(dist(it,{x:it.x0,y:it.y0})<5)it.st='idle'}},
   draw(t){for(const b of this.baskets){const hot=this.item&&this.item.st==='held'&&this.over(this.item)===b;
-      ctx.save();if(hot){ctx.shadowColor='#fff';ctx.shadowBlur=40}const g=ctx.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,b.c.hex);g.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=g;roundRect(ctx,b.x,b.y,b.w,b.h,b.w*.12);ctx.fill();ctx.restore();
+      ctx.save();const g=ctx.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,b.c.hex);g.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=g;roundRect(ctx,b.x,b.y,b.w,b.h,b.w*.12);ctx.fill();ctx.restore();
       ctx.lineWidth=6;ctx.strokeStyle=hot?'#fff':'rgba(255,255,255,.6)';roundRect(ctx,b.x,b.y,b.w,b.h,b.w*.12);ctx.stroke();
       label(b.c.n.ar+' · '+b.c.n.en,b.x+b.w/2,b.y+b.h*.28,Math.min(b.w*.13,H*.05),'#fff',ctx);
       b.got.slice(-6).forEach((e,i)=>emoji(e,b.x+b.w*(.15+.14*i),b.y+b.h*.7,b.h*.25))}
@@ -373,7 +352,7 @@ const G_DRUMS={name:{ar:'الطبول الملوّنة',en:'Magic Drums'},emoji:
           if(pi===this.target&&this.wait<=0){this.cnt++;addStar(p.x,p.y-p.r,1);let n;do{n=Math.floor(Math.random()*6)}while(n===this.target);this.target=n;this.wait=.35;if(this.cnt>=this.total)this.done=true}}
         p.inside[h.i]=inn}}},
   draw(t){this.pads.forEach((p,i)=>{const lit=i===this.target&&!this.done&&this.wait<=0,s=1+p.bump*.12+(lit?.06*Math.sin(t*10):0),r=p.r*s;
-    ctx.save();if(lit){ctx.shadowColor=p.c;ctx.shadowBlur=60}ctx.fillStyle='#5a3a1a';ctx.beginPath();ctx.ellipse(p.x,p.y+r*.35,r,r*.55,0,0,7);ctx.fill();
+    ctx.save();ctx.fillStyle='#5a3a1a';ctx.beginPath();ctx.ellipse(p.x,p.y+r*.35,r,r*.55,0,0,7);ctx.fill();
     const g=ctx.createRadialGradient(p.x-r*.3,p.y-r*.3,r*.1,p.x,p.y,r);g.addColorStop(0,'#fff');g.addColorStop(.3,p.c);g.addColorStop(1,p.c);ctx.globalAlpha=lit?1:.6;ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.6,0,0,7);ctx.fill();ctx.restore();
     ctx.lineWidth=lit?8:4;ctx.strokeStyle=lit?'#fff':'rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.6,0,0,7);ctx.stroke();emoji(p.e,p.x,p.y,r*.6);
     if(lit)emoji('👇',p.x,p.y-r*1.2+Math.sin(t*8)*8,r*.7)})},
@@ -465,7 +444,8 @@ addEventListener('keydown',e=>{const inInput=e.target.tagName==='INPUT'||e.targe
 /* ===== الحلقة ===== */
 let last=performance.now(),lastVT=-1;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
-  if(landmarker&&stream&&video.readyState>=2&&video.currentTime!==lastVT){lastVT=video.currentTime;computeFit();try{track(now)}catch(e){console.warn(e)}}
+  if(landmarker&&stream&&video.readyState>=2&&video.currentTime!==lastVT&&now-lastTrack>=Math.max(30,trackMs*1.2)){lastVT=video.currentTime;lastTrack=now;try{track(now)}catch(e){console.warn(e)}}
+  smoothHands(dt);
   drawBG(t);const ah=activeH();
   if(screen==='game'&&game){
     if(gstate==='count')countUpdate(dt);
