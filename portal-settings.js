@@ -16,14 +16,25 @@ window.AIT_SETTINGS = {
  ],
  "activities": [
   {
+   "id": "mind56",
+   "icon": "🎯",
+   "title": "Mind Challenge",
+   "desc": "Fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.",
+   "url": "mind-challenge-56.html",
+   "grades": [
+    5,
+    6
+   ],
+   "status": "open",
+   "pin": ""
+  },
+  {
    "id": "mind",
    "icon": "🎯",
    "title": "Mind Challenge",
    "desc": "31 fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.",
    "url": "mind-challenge.html",
    "grades": [
-    5,
-    6,
     7,
     8
    ],
@@ -34,12 +45,60 @@ window.AIT_SETTINGS = {
    "id": "brainlab",
    "icon": "🧠",
    "title": "Brain Lab",
-   "desc": "Make your own data and train a real AI to read A B C D and 1 2 3 4. Pass the mission to earn your certificate.",
+   "desc": "Make your own data and train a real AI to read the letters of your name. Test it, then submit your work to earn your certificate.",
    "url": "brain-lab.html",
    "grades": [
     5,
     6,
     7,
+    8
+   ],
+   "status": "open",
+   "pin": ""
+  },
+  {
+   "id": "td5",
+   "icon": "📐",
+   "title": "Technical Drawing Lab",
+   "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.",
+   "url": "technical-drawing-g5.html",
+   "grades": [
+    5
+   ],
+   "status": "open",
+   "pin": ""
+  },
+  {
+   "id": "td6",
+   "icon": "📐",
+   "title": "Technical Drawing Lab",
+   "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.",
+   "url": "technical-drawing-g6.html",
+   "grades": [
+    6
+   ],
+   "status": "open",
+   "pin": ""
+  },
+  {
+   "id": "td7",
+   "icon": "📐",
+   "title": "Technical Drawing Lab",
+   "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.",
+   "url": "technical-drawing-g7.html",
+   "grades": [
+    7
+   ],
+   "status": "open",
+   "pin": ""
+  },
+  {
+   "id": "td8",
+   "icon": "📐",
+   "title": "Technical Drawing Lab",
+   "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.",
+   "url": "technical-drawing-g8.html",
+   "grades": [
     8
    ],
    "status": "open",
@@ -177,6 +236,42 @@ window.AIT_SETTINGS = {
     8
    ],
    "status": "open",
+   "pin": ""
+  },
+  {
+   "id": "python-g7",
+   "icon": "🤖",
+   "title": "Python Quest",
+   "desc": "Learn Python step by step with the robot Byte. 7 missions, quizzes and certificates.",
+   "url": "python-quest.html",
+   "grades": [
+    7
+   ],
+   "status": "hidden",
+   "pin": ""
+  },
+  {
+   "id": "etp8-g7",
+   "icon": "🏆",
+   "title": "End of Term Project",
+   "desc": "Build a report card program in Python, step by step.",
+   "url": "end-of-term-project-g8.html",
+   "grades": [
+    7
+   ],
+   "status": "hidden",
+   "pin": ""
+  },
+  {
+   "id": "rlp8-g7",
+   "icon": "🌍",
+   "title": "Real-Life Projects",
+   "desc": "Four Python projects with drag and drop: bill, taxi, weather and passwords.",
+   "url": "real-life-projects-g8.html",
+   "grades": [
+    7
+   ],
+   "status": "hidden",
    "pin": ""
   }
  ]

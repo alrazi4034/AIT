@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mind Challenge (Grades 5-6) · AI &amp; Technology Portal</title>
+<style>
+@font-face{font-family:'Taj';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/tajawal/files/tajawal-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Taj';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Taj';font-weight:900;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Fre';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/fredoka/files/fredoka-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Fre';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#f2f4fb;--card:#fff;--ink:#1e2240;--mu:#6a7090;--ln:#e2e5f3;--pr:#5b4bdb;--pr2:#8f84ff;--ac:#ff8a3d;--gr:#17b890;--rd:#ef4d68;--yl:#ffc93c;--bl:#2f8cff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:'Taj','Fre',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6}
+body{min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 0 0,#e5e1ff 0,transparent 40%),radial-gradient(circle at 100% 100%,#dff6ef 0,transparent 40%)}
+.wrap{max-width:820px;margin:0 auto;padding:12px 14px 60px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:18px 16px;box-shadow:0 12px 30px -20px rgba(50,50,120,.4);margin-top:12px}
+h1{font-size:clamp(24px,6.5vw,36px);font-weight:900;line-height:1.25}
+h2{font-size:20px;font-weight:900;margin-bottom:6px}
+h3{font-size:16px;font-weight:700;margin:10px 0 6px}
+.mu{color:var(--mu);font-size:14.5px}
+.btn{font-family:inherit;font-weight:700;font-size:16px;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;color:#fff;background:var(--pr);box-shadow:0 8px 18px -10px var(--pr);transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default}
+.btn.ac{background:var(--ac);box-shadow:0 8px 18px -10px var(--ac)}
+.btn.gr{background:var(--gr);box-shadow:0 8px 18px -10px var(--gr)}
+.btn.lt{background:#eef0fa;color:var(--ink);box-shadow:none}
+.btn.sm{font-size:14px;padding:8px 12px;border-radius:11px}
+.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input[type=text],input[type=password],input[type=number],textarea{font-family:inherit;font-size:16px;border:2px solid var(--ln);border-radius:12px;padding:10px 12px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:160px;direction:ltr;font-family:ui-monospace,monospace;font-size:12px}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
+.hide{display:none!important}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.hero{text-align:center;padding:16px 4px 4px}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;color:var(--pr);background:#ece9ff;padding:4px 12px;border-radius:99px}
+.langs{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.langs button{font-family:inherit;font-weight:700;border:2px solid var(--ln);background:#fff;border-radius:12px;padding:7px 16px;cursor:pointer;color:var(--ink)}
+.langs button.on{border-color:var(--pr);color:var(--pr);background:#f3f1ff}
+.domgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.domgrid div{background:#f7f8fd;border-radius:14px;padding:8px 4px;text-align:center;font-size:12px;color:var(--mu)}
+.domgrid b{display:block;font-size:22px}
+.rules{margin-top:10px;padding-inline-start:20px;font-size:14.5px;color:var(--mu)}
+/* test header */
+.top{position:sticky;top:0;z-index:5;background:rgba(242,244,251,.92);backdrop-filter:blur(8px);padding:8px 0 6px}
+.topin{display:flex;align-items:center;gap:10px}
+.secname{flex:1;font-weight:700;font-size:14px;color:var(--pr);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qn{font-size:13px;color:var(--mu)}
+.timer{min-width:56px;text-align:center;font-weight:900;font-size:15px;border-radius:99px;padding:3px 10px;background:#fff;border:2px solid var(--ln)}
+.timer.low{color:#fff;background:var(--rd);border-color:var(--rd);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.pbar{height:8px;background:#e5e7f4;border-radius:99px;overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pr),var(--bl));border-radius:99px;transition:width .4s}
+.q{font-size:18px;font-weight:700;margin-bottom:12px;line-height:1.7}
+.q small{display:block;font-size:14px;font-weight:400;color:var(--mu)}
+.stage{animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font-family:inherit;font-size:17px;font-weight:700;border:2px solid var(--ln);background:#fff;border-radius:16px;padding:12px 8px;cursor:pointer;color:var(--ink);min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center}
+.opt.on{border-color:var(--pr);background:#f2f0ff;box-shadow:0 0 0 4px #e3dfff}
+.opt svg{width:100%;max-width:92px;height:auto}
+.opts.six{grid-template-columns:repeat(3,1fr)}
+.next{margin-top:16px}
+.mtx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:300px;margin:0 auto 14px;background:#f2f3fa;padding:6px;border-radius:16px}
+.mtx div{background:#fff;border-radius:10px;aspect-ratio:1;display:grid;place-items:center}
+.mtx div.qm{background:#efeaff;font-size:36px;font-weight:900;color:var(--pr)}
+.mtx svg{width:90%;height:90%}
+.center{text-align:center}
+.svgbox{display:flex;justify-content:center;margin:6px 0 12px}
+.svgbox svg{max-width:100%;height:auto}
+.intro{text-align:center;padding:26px 10px}
+.intro .ic{font-size:64px;line-height:1}
+.intro h2{font-size:24px;margin:10px 0}
+/* seats */
+.tokens{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;min-height:48px}
+.tok{font-family:inherit;font-weight:700;font-size:16px;border:2px solid #c9c2ff;background:#f3f1ff;color:var(--pr);border-radius:12px;padding:8px 14px;cursor:pointer}
+.tok.on{background:var(--pr);color:#fff}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+.seat{font-family:inherit;border:2px dashed #c9cbe0;background:#fafbff;border-radius:14px;min-height:78px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:var(--ink);font-size:15px}
+.seat small{color:var(--mu);font-size:12px}
+.seat.full{border-style:solid;border-color:var(--pr);background:#f3f1ff}
+.clues{background:#fff8e6;border:2px solid #ffe6a6;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:15px}
+.clues li{margin-inline-start:18px}
+/* keypad / inputs */
+.numin{max-width:200px;margin:0 auto;display:block;text-align:center;font-size:26px;font-weight:900;direction:ltr}
+.eq{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;direction:ltr;font-size:30px;font-weight:900;margin:14px 0}
+.opbtn{font-family:inherit;width:54px;height:54px;border-radius:14px;border:2px dashed var(--pr2);background:#f3f1ff;color:var(--pr);font-size:28px;font-weight:900;cursor:pointer}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;direction:ltr;margin:10px 0}
+.pyr div{display:flex;gap:6px}
+.pyr span,.pyr input{width:58px;height:46px;border-radius:10px;background:#eef0fa;display:grid;place-items:center;font-weight:900;font-size:19px;border:2px solid transparent;text-align:center;padding:0}
+.pyr input{border-color:var(--pr);background:#fff}
+.pyr span.e{background:#f7f8fc;color:#c0c4d8}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.tile{font-family:inherit;font-size:19px;font-weight:700;border:2px solid var(--ln);background:#fff;border-radius:12px;padding:8px 13px;cursor:pointer;color:var(--ink);min-width:48px}
+.tile.used{opacity:.25;pointer-events:none}
+.answer{min-height:56px;border-radius:14px;background:#f3f1ff;border:2px dashed var(--pr2);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:6px;font-size:20px;font-weight:700}
+.answer .tile{border-color:var(--pr2)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;margin-top:8px}
+.legend div{background:#f7f8fd;border-radius:10px;padding:6px 8px}
+/* tasks */
+.big{font-size:52px;font-weight:900;text-align:center;margin:10px 0}
+.taskbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sympair{display:flex;justify-content:center;gap:30px;font-size:64px;line-height:1.2;margin:16px 0;direction:ltr;font-family:'Segoe UI Symbol','Noto Sans Symbols 2',sans-serif}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw{height:64px;border-radius:16px;border:3px solid #fff;box-shadow:0 0 0 2px var(--ln);cursor:pointer}
+.status{text-align:center;font-weight:700;color:var(--mu);min-height:28px}
+.corsi{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto;background:#1d2145;border-radius:20px}
+.corsi button{position:absolute;width:20%;height:20%;border-radius:12px;border:0;background:#4c5aa8;cursor:pointer;transition:background .15s}
+.corsi button.lit{background:var(--yl);box-shadow:0 0 22px var(--yl)}
+.corsi button.tap{background:#9fd8ff}
+.gmem{display:grid;gap:6px;max-width:300px;margin:0 auto;direction:ltr}
+.gmem button{aspect-ratio:1;border-radius:10px;border:0;background:#e5e7f4;cursor:pointer}
+.gmem button.lit{background:var(--pr)}
+.gmem button.sel{background:var(--ac)}
+.canvasbox{display:flex;justify-content:center}
+.canvasbox svg{touch-action:none;max-width:100%;background:#fafbff;border-radius:18px;border:2px solid var(--ln)}
+/* end */
+.codebox{direction:ltr;font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:#f6f7fc;border:2px dashed var(--pr2);border-radius:14px;padding:12px;max-height:150px;overflow:auto;user-select:all;-webkit-user-select:all}
+.done{font-size:70px;text-align:center}
+.foot{text-align:center;font-size:12.5px;color:var(--mu);margin-top:22px}
+.foot a{color:var(--mu);cursor:pointer;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:30;transition:transform .35s;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+/* teacher */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.stats div{background:#f7f8fd;border-radius:14px;padding:10px 6px;text-align:center}
+.stats b{display:block;font-size:24px;font-weight:900;color:var(--pr)}
+.stats span{font-size:12px;color:var(--mu)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th,.tbl td{padding:7px 5px;border-bottom:1px solid var(--ln);text-align:center;white-space:nowrap}
+.tbl th{font-size:12px;color:var(--mu);position:sticky;top:0;background:#fff;cursor:pointer}
+.tbl td.nm{text-align:start;font-weight:700;white-space:normal;min-width:120px}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover{background:#f7f6ff}
+.cell{display:inline-block;min-width:34px;border-radius:8px;padding:2px 4px;font-weight:700;color:#fff;font-size:12px}
+.tscroll{overflow:auto;max-height:70vh;margin-top:10px;border-radius:12px}
+.modal{position:fixed;inset:0;background:rgba(20,20,50,.55);z-index:20;overflow:auto;padding:14px}
+.report{max-width:820px;margin:0 auto;background:#fff;border-radius:22px;padding:20px 18px}
+.rhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;border-bottom:2px solid var(--ln);padding-bottom:12px}
+.iqbig{text-align:center;background:linear-gradient(135deg,var(--pr),var(--bl));color:#fff;border-radius:18px;padding:10px 18px}
+.iqbig b{font-size:44px;font-weight:900;display:block;line-height:1.1}
+.iqbig span{font-size:13px;opacity:.9}
+.dbar{display:grid;grid-template-columns:150px 1fr 48px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.dbar .t{height:14px;background:#eef0fa;border-radius:99px;overflow:hidden;position:relative}
+.dbar .t i{display:block;height:100%;border-radius:99px}
+.dbar .t::after{content:"";position:absolute;top:-2px;bottom:-2px;left:50%;width:2px;background:#b5b9d3}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+.box{background:#f7f8fd;border-radius:16px;padding:12px}
+.box.g{background:#e8f8f2}.box.o{background:#fff4ea}
+.box li{margin-inline-start:18px;margin-top:4px;font-size:14.5px}
+.disc{font-size:12px;color:var(--mu);margin-top:12px;border-top:1px dashed var(--ln);padding-top:8px}
+@media(min-width:720px){.two{grid-template-columns:1fr 1fr}}
+@media print{body::before,.noprint{display:none!important}.modal{position:static;background:none;padding:0}.report{box-shadow:none;padding:0}body>*:not(.modal){display:none!important}.modal{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ملف الطلاب: ضعه بجانب هذه الصفحة بنفس الاسم -->
+<script src="students.js" charset="utf-8"></script>
+<script>document.write('<script src="portal-settings.js?v='+Date.now()+'" charset="utf-8"><\/script>');</script>
+<script>window.AIT_PAGE_ID='mind56';window.AIT_PAGE_TITLE='Mind Challenge · Grades 5-6';</script>
+<script>
+/* ================= AIT PORTAL · SHARED MODULE =================
+   Settings live in portal-settings.js (made in Teacher Results → ⚙️ Settings).
+   students.js stays exactly as it is.
+   1) Reads the school data file (window.RAZI_SCHOOL_DATA).
+   2) Locks activities with a 4-digit PIN (status "locked" / "closed").
+   3) Builds the result code:  AIT|Activity|Class|Student|<encrypted result>|check
+   4) Steps: 1 Copy → 2 Send in the form → 3 Show certificate. */
+window.AIT_DEFAULT_SETTINGS = {"version": 1, "updated": "2026-12-04T11:34:48.947Z", "formUrl": "", "portal": {"title": "AI & Technology Portal", "school": "Alrazi School", "subtitle": "Choose your grade to start."}, "grades": [5, 6, 7, 8], "activities": [{"id": "mind56", "icon": "🎯", "title": "Mind Challenge", "desc": "Fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.", "url": "mind-challenge-56.html", "grades": [5, 6], "status": "open", "pin": ""}, {"id": "mind", "icon": "🎯", "title": "Mind Challenge", "desc": "31 fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.", "url": "mind-challenge.html", "grades": [7, 8], "status": "open", "pin": ""}, {"id": "brainlab", "icon": "🧠", "title": "Brain Lab", "desc": "Make your own data and train a real AI to read the letters of your name. Test it, then submit your work to earn your certificate.", "url": "brain-lab.html", "grades": [5, 6, 7, 8], "status": "open", "pin": ""}, {"id": "td5", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "td6", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "td7", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g7.html", "grades": [7], "status": "open", "pin": ""}, {"id": "td8", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "makecode", "icon": "🧩", "title": "MakeCode Quest", "desc": "Learn algorithms and block coding with the robot Byte. 8 missions, quizzes and certificates.", "url": "makecode-quest.html", "grades": [5], "status": "open", "pin": ""}, {"id": "baseline56", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Easy AI practice: 6 stages, 10 questions each. Get 7 or more to open the next stage, then earn your certificate.", "url": "ai-baseline-practice-56.html", "grades": [5, 6], "status": "open", "pin": ""}, {"id": "etp5", "icon": "🏆", "title": "End of Term Project", "desc": "Build a multiplication calculator with micro:bit blocks, step by step.", "url": "end-of-term-project-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "rlp5", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four useful micro:bit projects for home and school. Do them in any order.", "url": "real-life-projects-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "microbit", "icon": "📟", "title": "Microbit Quest", "desc": "Build smart devices with the micro:bit: sensors, a servo motor and a smart gate. 8 missions, quizzes and certificates.", "url": "microbit-quest.html", "grades": [6], "status": "open", "pin": ""}, {"id": "etp6", "icon": "🏆", "title": "End of Term Project", "desc": "Build a smart gate with a motion sensor and a servo motor, step by step.", "url": "end-of-term-project-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "rlp6", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four smart sensor projects: street light, window, library and steps. Any order.", "url": "real-life-projects-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "baseline78", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Practice AI in 6 stages of 10 questions. Score 7 or more to unlock the next stage, then earn your certificate.", "url": "ai-baseline-practice.html", "grades": [7, 8], "status": "open", "pin": ""}, {"id": "python", "icon": "🤖", "title": "Python Quest", "desc": "Learn Python step by step with the robot Byte. 7 missions, quizzes and certificates.", "url": "python-quest.html", "grades": [8], "status": "open", "pin": ""}, {"id": "etp8", "icon": "🏆", "title": "End of Term Project", "desc": "Build a report card program in Python, step by step.", "url": "end-of-term-project-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "rlp8", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four Python projects with drag and drop: bill, taxi, weather and passwords.", "url": "real-life-projects-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "python-g7", "icon": "🤖", "title": "Python Quest", "desc": "Learn Python step by step with the robot Byte. 7 missions, quizzes and certificates.", "url": "python-quest.html", "grades": [7], "status": "hidden", "pin": ""}, {"id": "etp8-g7", "icon": "🏆", "title": "End of Term Project", "desc": "Build a report card program in Python, step by step.", "url": "end-of-term-project-g8.html", "grades": [7], "status": "hidden", "pin": ""}, {"id": "rlp8-g7", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four Python projects with drag and drop: bill, taxi, weather and passwords.", "url": "real-life-projects-g8.html", "grades": [7], "status": "hidden", "pin": ""}]};
+(function () {
+  var S = window.AIT_SETTINGS && Array.isArray(window.AIT_SETTINGS.activities) ? window.AIT_SETTINGS : window.AIT_DEFAULT_SETTINGS;
+  window.AIT_SETTINGS_IN_USE = S;
+  if (!window.AIT_FORM_URL) window.AIT_FORM_URL = S.formUrl || '';
+  if (!window.AIT_ACTIVITIES) { var A = {}; (S.activities || []).forEach(function (a) { A[a.id] = { status: a.status || 'open', pin: String(a.pin || '') }; }); window.AIT_ACTIVITIES = A; }
+})();
+(function () {
+  var D = window.RAZI_SCHOOL_DATA;
+  if (!D || !Array.isArray(D.students)) return;
+  if (window.PQ_CLASSES && Object.keys(window.PQ_CLASSES).length) return;
+  var C = {};
+  D.students.forEach(function (s) {
+    if (s['معتمد'] !== undefined && String(s['معتمد']) === '0') return;
+    var c = String(s['الشعبة'] || s['class'] || '').trim().replace(/\s*[\/_.]\s*/, '-');
+    var n = String(s['NAME IN ARABIC'] || s['اسم الطالب'] || s['name'] || '').trim();
+    if (!c || !n) return;
+    (C[c] = C[c] || []).push({ n: n, full: String(s['اسم الطالب'] || n).trim(), no: s['م'] || 0, en: String(s['NAME IN ENGLISH'] || '').trim() });
+  });
+  var out = {}, EN = {};
+  Object.keys(C).forEach(function (c) {
+    var cnt = {}; C[c].sort(function (a, b) { return a.no - b.no; });
+    C[c].forEach(function (x) { cnt[x.n] = (cnt[x.n] || 0) + 1; });
+    out[c] = C[c].map(function (x) { var nm = cnt[x.n] > 1 ? x.full : x.n; if (x.en) EN[c + '|' + nm] = x.en; return nm; });
+  });
+  window.PQ_CLASSES = out; window.PQ_EN = EN;
+})();
+window.AIT = (function () {
+  var K = 'AlraziAIT#4034';
+  function h(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0; i < str.length; i++) { var ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'); }
+  function b64u(bytes) { var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function enc(obj) { var b = new TextEncoder().encode(JSON.stringify(obj)); var x = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) x[i] = b[i] ^ K.charCodeAt(i % K.length) ^ ((i * 13) & 255); return b64u(x); }
+  var clean = function (s) { return String(s == null ? '' : s).replace(/[|\r\n\t]+/g, ' ').trim(); };
+  function code(act, cls, name, data) { var body = ['AIT', clean(act), clean(cls), clean(name), enc(data)].join('|'); return body + '|' + h(body).slice(0, 6); }
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return fallback(t); });
+    return Promise.resolve(fallback(t));
+  }
+  function fallback(t) { var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.focus(); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { } ta.remove(); return ok; }
+  var CSS = '.aitc{max-width:760px;margin:10px auto;background:#fffdf6;border:10px double #d9a521;border-radius:18px;padding:26px 22px;text-align:center;font-family:Georgia,"Times New Roman",Tahoma,serif;color:#2b2d42;position:relative;box-shadow:0 10px 30px -12px rgba(120,80,0,.35);direction:ltr}'
+    + '.aitc .lg{height:64px}.aitc .sc{letter-spacing:4px;font-weight:700;color:#7a5b00;font-size:14px;margin-top:4px}'
+    + '.aitc .br{display:inline-block;margin:10px 0 4px;background:linear-gradient(90deg,#7b5cff,#2ec4b6);color:#fff;border-radius:99px;padding:4px 16px;font:700 14px Tahoma,sans-serif;letter-spacing:1px}'
+    + '.aitc h1{font-size:34px;margin:8px 0 4px;color:#7a5b00;font-weight:700}.aitc p{margin:4px 0;font-size:16px}'
+    + '.aitc .nm{font-size:30px;font-weight:700;color:#3d2a8a;border-bottom:2px solid #e8c766;display:inline-block;padding:0 18px 4px;margin:6px 0;font-family:Tahoma,"Segoe UI",sans-serif}'
+    + '.aitc .ach{font:700 18px Tahoma,"Segoe UI",sans-serif;color:#2b2d42;margin:8px 0}.aitc .st{font-size:30px;color:#f5a623;letter-spacing:4px;min-height:8px}'
+    + '.aitc .ft{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px;font:14px Tahoma,sans-serif;color:#6b6f8a}.aitc .ft div{background:#fff6dc;border-radius:12px;padding:8px}.aitc .ft b{display:block;color:#2b2d42;font-size:16px}'
+    + '.aitc .by{font:12px Tahoma,sans-serif;color:#9a8f6a;margin-top:12px}.aitc .rc{font:12px ui-monospace,monospace;color:#9a8f6a;margin-top:4px}'
+    + '.aitr{max-width:760px;margin:14px auto;background:#fff;border:3px solid #7b5cff;border-radius:18px;padding:16px;font-family:Tahoma,"Segoe UI",sans-serif;direction:ltr;text-align:left}'
+    + '.aitr h3{margin:0 0 10px;font-size:21px;color:#3d2a8a;text-align:center}'
+    + '.aitr .step{display:flex;gap:12px;align-items:flex-start;border:2px solid #ece8ff;border-radius:16px;padding:12px;margin:10px 0;background:#fbfaff;transition:.3s}'
+    + '.aitr .step.done{border-color:#9be3c6;background:#eefbf5}.aitr .step.wait{opacity:.5}'
+    + '.aitr .num{flex:none;width:44px;height:44px;border-radius:50%;background:#7b5cff;color:#fff;font:900 22px Tahoma,sans-serif;display:grid;place-items:center}'
+    + '.aitr .step.done .num{background:#17b890}.aitr .body{flex:1;min-width:0}.aitr .body b.t{display:block;font-size:17px;color:#2b2d42;margin-bottom:6px}'
+    + '.aitr .bt{font:700 17px Tahoma,sans-serif;border:0;border-radius:14px;padding:13px 20px;cursor:pointer;color:#fff;background:#7b5cff;box-shadow:0 5px 0 #4b33c9;min-height:50px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}'
+    + '.aitr .bt.go{background:#ff8a3d;box-shadow:0 5px 0 #c95f17}.aitr .bt.gr{background:#17b890;box-shadow:0 5px 0 #0f8a6a}.aitr .bt.off{opacity:.4;cursor:not-allowed;pointer-events:none}.aitr .bt.pulse{animation:aitp 1.1s infinite}'
+    + '@keyframes aitp{50%{transform:scale(1.05)}}.aitr .cd{direction:ltr;text-align:left;font:12px ui-monospace,monospace;background:#f6f4ff;border:2px dashed #b9abff;border-radius:12px;padding:10px;word-break:break-all;max-height:110px;overflow:auto;user-select:all;-webkit-user-select:all;margin-top:8px}'
+    + '.aitr .ok{color:#139c6e;font-weight:700;font-size:14px;margin-top:6px;min-height:18px}.aitr .hint{color:#6b6f8a;font-size:14px}'
+    + '#aitPrint:not(.p),#aitBack:not(.p){font:700 15px Tahoma,sans-serif;border:2px solid #e0dcf5;border-radius:12px;padding:10px 16px;background:#fff;color:#2b2d42;cursor:pointer}'
+    + '.aitgate{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 20% 0,#3b2b8f,#120d33);display:grid;place-items:center;padding:16px;font-family:Tahoma,"Segoe UI",sans-serif;direction:ltr}'
+    + '.aitgate .bx{background:#fff;border-radius:24px;padding:26px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}'
+    + '.aitgate .ic{font-size:60px}.aitgate h2{margin:6px 0;color:#2b2d42;font-size:24px}.aitgate p{color:#5d6080;margin:6px 0 14px}'
+    + '.aitgate input{font:900 30px ui-monospace,monospace;letter-spacing:12px;text-align:center;width:220px;max-width:100%;padding:10px;border:3px solid #d9d4ff;border-radius:16px;outline:none}'
+    + '.aitgate input:focus{border-color:#7b5cff}.aitgate button{display:block;margin:14px auto 0;font:700 18px Tahoma,sans-serif;border:0;border-radius:14px;padding:13px 30px;background:#7b5cff;color:#fff;cursor:pointer;box-shadow:0 5px 0 #4b33c9}'
+    + '.aitgate .er{color:#e0445f;font-weight:700;min-height:22px;margin-top:8px}.aitgate a{display:inline-block;margin-top:14px;color:#7b5cff}.aitgate .shake{animation:aits .4s}'
+    + '@keyframes aits{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}'
+    + '@media print{.aitr,.noprint{display:none!important}.aitc{box-shadow:none;margin:0 auto}}';
+  function addCss() { if (document.getElementById('ait-css')) return; var st = document.createElement('style'); st.id = 'ait-css'; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
+
+  /* ---------- activity lock (PIN) ---------- */
+  function setting(id) { var A = window.AIT_ACTIVITIES || {}; return A[id] || null; }
+  function isOpen(id) {
+    var s = setting(id); if (!s || !s.status || s.status === 'open') return true; if (!s.pin) return false;
+    try { return localStorage.getItem('ait-pin:' + id) === h('pin|' + id + '|' + s.pin).slice(0, 12); } catch (e) { return false; }
+  }
+  function askPin(id, title, onOk, cancelable) {
+    var s = setting(id) || {}, st = s.status;
+    var show = function () {
+      addCss();
+      var g = document.createElement('div'); g.className = 'aitgate';
+      g.innerHTML = '<div class="bx"><div class="ic">' + (st === 'closed' ? '⛔' : st === 'hidden' ? '🚫' : '🔒') + '</div><h2>' + esc(title || 'Activity') + '</h2>'
+        + '<p>' + (st === 'closed' ? 'This activity is closed. Your teacher can open it again with the code.' : st === 'hidden' ? 'This activity is not available now.' : 'This activity is locked. Your teacher will give you the 4-digit code in class.') + '</p>'
+        + '<input id="aitPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><button id="aitPinGo">🔓 Unlock</button><div class="er" id="aitPinEr"></div>'
+        + (cancelable ? '<a href="#" id="aitPinX">Cancel</a>' : '<a href="index.html">← Back to the portal</a>') + '</div>';
+      document.body.appendChild(g); document.documentElement.style.overflow = 'hidden';
+      var inp = g.querySelector('#aitPin'), er = g.querySelector('#aitPinEr');
+      var close = function () { g.remove(); document.documentElement.style.overflow = ''; };
+      var tryIt = function () {
+        if (s.pin && String(inp.value).trim() === String(s.pin)) { try { localStorage.setItem('ait-pin:' + id, h('pin|' + id + '|' + s.pin).slice(0, 12)); } catch (e) { } close(); if (onOk) onOk(); }
+        else { er.textContent = '✖ Wrong code. Try again.'; inp.value = ''; var b = g.querySelector('.bx'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+      };
+      g.querySelector('#aitPinGo').onclick = tryIt; inp.onkeydown = function (e) { if (e.key === 'Enter') tryIt(); };
+      if (cancelable) g.querySelector('#aitPinX').onclick = function (e) { e.preventDefault(); close(); };
+      setTimeout(function () { inp.focus(); }, 100);
+    };
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  }
+  function gate(id, title) { if (!isOpen(id)) askPin(id, title, null, false); }
+  function settings() { return window.AIT_SETTINGS_IN_USE; }
+
+  /* ---------- certificate ---------- */
+  function certHTML(o) {
+    var date = o.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    var boxes = [['Date', date]].concat(o.boxes || []);
+    return '<div class="aitc">' + (o.logo ? '<img class="lg" src="' + o.logo + '" alt="Alrazi School logo">' : '') + '<div class="sc">ALRAZI SCHOOL · AI &amp; TECHNOLOGY</div>'
+      + '<div class="br">' + (o.icon || '🏅') + ' ' + esc(o.brand) + '</div><h1>Certificate of Achievement</h1><p>This certificate is proudly presented to</p>'
+      + '<div class="nm" dir="auto">' + esc(o.name) + '</div><p>of class <b>' + esc(o.cls) + '</b></p><p>for successfully completing</p>'
+      + '<div class="ach">' + o.achievement + '</div><div class="st">' + (o.stars ? '★'.repeat(o.stars) : '') + '</div>'
+      + '<div class="ft">' + boxes.map(function (b) { return '<div>' + b[0] + '<b>' + b[1] + '</b></div>'; }).join('') + '</div>'
+      + (o.restore ? '<div class="rc">Restore code: ' + esc(o.restore) + '</div>' : '')
+      + '<div class="by">' + esc(o.by || 'AI & Technology Portal by Mahmoud Shehada · Alrazi School') + '</div></div>';
+  }
+  /* o = {logo, icon, brand, name, cls, achievement, stars, boxes, code, restore, by, back:[label, fn], after:html} */
+  function cert(A, o) {
+    addCss();
+    var f = window.AIT_FORM_URL, codeHTML = String(o.code).split('|').map(function (p) { return '<bdi>' + esc(p) + '</bdi>'; }).join('|');
+    A.innerHTML = '<div class="aitr noprint"><h3>📨 Send your result to your teacher</h3>'
+      + '<div class="step" id="s1"><div class="num">1</div><div class="body"><b class="t">Copy your result</b><button class="bt" id="aitCopy">📋 Copy result</button><div class="cd" id="aitCode">' + codeHTML + '</div><div class="ok" id="m1"></div></div></div>'
+      + '<div class="step wait" id="s2"><div class="num">2</div><div class="body"><b class="t">Send it: open the form, paste and press Submit</b>'
+      + (f ? '<a class="bt go off" id="aitGo" href="' + esc(f) + '" target="_blank" rel="noopener">📨 Paste your result here</a>' : '<span class="bt go off">📨 Paste your result here</span><div class="hint">The form link has not been added yet. Ask your teacher.</div>')
+      + '<div class="ok" id="m2"></div></div></div>'
+      + '<div class="step wait" id="s3"><div class="num">3</div><div class="body"><b class="t">Show my certificate</b><button class="bt gr off" id="aitShow">🏅 Show my certificate</button><div class="ok" id="m3"></div></div></div></div>'
+      + '<div id="aitCertBox" style="display:none">' + certHTML(o) + (o.after || '') + '</div>'
+      + '<div class="noprint" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0"><button class="p" id="aitPrint" style="display:none">🖨️ Print / Save as PDF</button>' + (o.back ? '<button id="aitBack">' + o.back[0] + '</button>' : '') + '</div>'
+      + (o.restore ? '<p class="note noprint" style="text-align:center;font-size:13px">Keep the restore code on your certificate: it unlocks your work if you change device.</p>' : '');
+    var $ = function (s) { return A.querySelector(s); };
+    var startTimer = function () {
+      var s3 = $('#s3'), b = $('#aitShow'), m = $('#m3'), n = 5; s3.classList.remove('wait');
+      m.textContent = 'Available in ' + n + ' seconds…';
+      var t = setInterval(function () { n--; if (n > 0) m.textContent = 'Available in ' + n + ' seconds…'; else { clearInterval(t); m.textContent = ''; b.classList.remove('off'); b.classList.add('pulse'); } }, 1000);
+    };
+    var started = false;
+    $('#aitCopy').onclick = function () {
+      copyText(o.code).then(function (ok) {
+        if (!ok) { var r = document.createRange(); r.selectNodeContents($('#aitCode')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+        $('#m1').textContent = ok ? '✔ Copied!' : 'Select the text in the box and copy it.';
+        $('#s1').classList.add('done'); $('#s2').classList.remove('wait');
+        var g = $('#aitGo'); if (g) { g.classList.remove('off'); g.classList.add('pulse'); }
+        else if (!started) { started = true; startTimer(); }
+      });
+    };
+    var g = $('#aitGo'); if (g) g.addEventListener('click', function () { g.classList.remove('pulse'); $('#s2').classList.add('done'); $('#m2').textContent = '✔ Paste the result in the form and press Submit.'; if (!started) { started = true; startTimer(); } });
+    $('#aitShow').onclick = function () { $('#s3').classList.add('done'); $('#aitShow').classList.remove('pulse'); $('#aitCertBox').style.display = ''; $('#aitPrint').style.display = ''; try { $('#aitCertBox').scrollIntoView({ behavior: 'smooth' }); } catch (e) { } };
+    $('#aitPrint').onclick = function () { window.print(); };
+    if (o.back) $('#aitBack').onclick = o.back[1];
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
+  }
+  var api = { askPin: askPin, settings: settings, code: code, cert: cert, certHTML: certHTML, addCss: addCss, hash: h, copy: copyText, gate: gate, isOpen: isOpen, setting: setting };
+  if (window.AIT_PAGE_ID) gate(window.AIT_PAGE_ID, window.AIT_PAGE_TITLE);
+  return api;
+})();
+
+</script>
+<script>
+'use strict';
+/* =========================================================
+   إعدادات المعلم
+   ========================================================= */
+const FORM_URL = '';            // ← ضع هنا رابط النموذج (Microsoft Forms / Google Forms)
+const SCHOOL_AR = 'مدرسة الرازي للبنين', SCHOOL_EN = 'Al Razi Boys School';
+const TEACHER_HASH = '773f6a2a';   // رمز المعلم (مُخزَّن مُشفَّراً)
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+let LANG = 'en';
+const tr = (a, e) => (LANG === 'ar' ? a : e);
+const T = o => (o == null ? '' : typeof o === 'string' ? o : (LANG === 'ar' ? o.ar : o.en));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rand = (a, b) => a + Math.random() * (b - a);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(m, ms = 2600) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms); }
+function hash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return ((h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0')); }
+const isTeacher = c => hash('razi-iq|' + c).slice(0, 8) === TEACHER_HASH;
+
+/* ================= students roster (students.js) ================= */
+function readGlobal(n) { try { return Function('return typeof ' + n + '!=="undefined"?' + n + ':undefined')(); } catch (e) { return undefined; } }
+function normRoster(o, strict) {
+  const out = {};
+  const pickName = x => { if (typeof x === 'string') return x; if (x && typeof x === 'object' && !Array.isArray(x)) { const v = x.name ?? x.n ?? x.Name ?? x['الاسم'] ?? x.student ?? x.fullName ?? x.studentName; return typeof v === 'string' ? v : null; } return null; };
+  if (Array.isArray(o)) {
+    o.forEach(x => { if (!x || typeof x !== 'object') return; const c = x.class ?? x.section ?? x.cls ?? x.Class ?? x['الشعبة'] ?? x['الصف'] ?? x.grade; const n = pickName(x); if ((typeof c === 'string' || typeof c === 'number') && n) (out[String(c).trim()] = out[String(c).trim()] || []).push(n.trim()); });
+  } else if (o && typeof o === 'object') {
+    for (const k of Object.keys(o)) {
+      if (strict && !/\d/.test(k)) continue;
+      let v = o[k];
+      if (v && !Array.isArray(v) && typeof v === 'object') v = v.students || v.names || v.list || (strict ? null : Object.values(v));
+      if (Array.isArray(v)) { const ns = v.map(pickName).filter(Boolean).map(s => s.trim()); if (ns.length && ns.length >= v.length * .8) out[String(k).trim()] = ns; }
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+function loadRoster() {
+  const names = ['PQ_CLASSES', 'CLASSES', 'STUDENTS', 'students', 'classes', 'ROSTER', 'roster', 'studentsData', 'STUDENTS_DATA', 'DATA', 'SCHOOL_DATA', 'classList', 'CLASS_LIST', 'STUDENTS_BY_CLASS', 'studentsByClass', 'SECTIONS', 'sections', 'CLASS_STUDENTS', 'classStudents', 'school', 'SCHOOL'];
+  for (const n of names) { const r = normRoster(readGlobal(n), false); if (r) return r; }
+  for (const k of Object.keys(window)) {
+    try { const v = window[k]; if (!v || typeof v !== 'object' || v === window || v.window === v || v instanceof Node || typeof v.length === 'number' && !Array.isArray(v)) continue;
+      const r = normRoster(v, true); if (r && Object.values(r).some(a => a.length > 2)) return r; } catch (e) { }
+  }
+  return null;
+}
+let ROSTER = loadRoster(), DEMO = false;
+if (!ROSTER) { DEMO = true; ROSTER = { '5-1': ['طالب تجريبي 1', 'طالب تجريبي 2'], '6-1': ['طالب تجريبي 3'], '7-1': ['طالب تجريبي 4'], '8-1': ['طالب تجريبي 5'] }; }
+const CLASS_KEYS = (() => { const all = Object.keys(ROSTER).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })); const st = window.AIT && ((AIT.settings() || {}).activities || []).find(a => a.id === window.AIT_PAGE_ID); const g = st && st.grades && st.grades.length ? st.grades.map(String) : null; const f = g ? all.filter(c => g.includes(String(c).split(/[-\/]/)[0])) : all; return f.length ? f : all; })();
+const gradeOf = c => { const m = String(c).match(/(\d+)/); let g = m ? +m[1] : 6; if (g > 12) g = +String(g)[0]; return Math.min(12, Math.max(4, g)); };
+
+/* ================= domains ================= */
+const DOMS = {
+  analytic: { ic: '🧩', ar: 'التفكير التحليلي', en: 'Analytical Thinking', base: .55 },
+  logic: { ic: '🧠', ar: 'التفكير المنطقي', en: 'Logical Reasoning', base: .45 },
+  spatial: { ic: '🧊', ar: 'الذكاء المكاني البصري', en: 'Visual-Spatial', base: .55 },
+  memory: { ic: '💡', ar: 'الذاكرة العاملة', en: 'Working Memory', base: .5 },
+  speed: { ic: '⚡', ar: 'سرعة المعالجة', en: 'Processing Speed', base: .5 },
+  numeric: { ic: '🔢', ar: 'الذكاء العددي', en: 'Numerical Reasoning', base: .5 },
+  verbal: { ic: '📖', ar: 'الذكاء اللغوي', en: 'Verbal Reasoning', base: .6 },
+  creative: { ic: '🎨', ar: 'التفكير الإبداعي', en: 'Creative & Lateral Thinking', base: .35 }
+};
+const DOM_ORDER = ['analytic', 'logic', 'spatial', 'memory', 'speed', 'numeric', 'verbal', 'creative'];
+const SECTION_INTRO = {
+  analytic: { ar: 'اكتشف القاعدة المخفية في كل لوحة، واختر القطعة الناقصة.', en: 'Find the hidden rule in each grid and pick the missing piece.' },
+  logic: { ar: 'ألغاز تحتاج تفكيراً خطوة بخطوة. اقرأ كل شرط بعناية.', en: 'Puzzles that need step-by-step thinking. Read every clue carefully.' },
+  spatial: { ar: 'دوّر الأشكال في عقلك، وعُدّ المكعبات، وتخيّل من الأعلى.', en: 'Rotate shapes in your mind, count cubes and imagine the view from above.' },
+  memory: { ar: 'ركّز جيداً: ستظهر أشياء لثوانٍ ثم تختفي. لا تكتب على ورقة!', en: 'Focus: things appear for a moment and then disappear. No writing!' },
+  speed: { ar: 'تحديات سريعة على الوقت. كن سريعاً ودقيقاً معاً.', en: 'Fast challenges against the clock. Be quick AND accurate.' },
+  numeric: { ar: 'ألغاز أرقام وموازين. ممنوع استخدام الآلة الحاسبة.', en: 'Number puzzles and balances. No calculator!' },
+  verbal: { ar: 'علاقات بين الكلمات والمعاني.', en: 'Relationships between words and meanings.' },
+  creative: { ar: 'هنا لا تكفي الطريقة العادية… فكّر بشكل مختلف!', en: 'The usual way won\'t work here… think differently!' }
+};
+
+/* ================= SVG drawing helpers ================= */
+function shapeSVG(sh, cx, cy, r, fill, rot, id) {
+  const col = '#3b3f8f', fl = fill === 2 ? col : fill === 1 ? `url(#h${id})` : 'none';
+  let s;
+  if (sh === 'circle') s = `<circle cx="${cx}" cy="${cy}" r="${r}"/>`;
+  else if (sh === 'square') s = `<rect x="${cx - r * .85}" y="${cy - r * .85}" width="${r * 1.7}" height="${r * 1.7}"/>`;
+  else if (sh === 'tri') s = `<polygon points="${cx},${cy - r} ${cx + r * .95},${cy + r * .75} ${cx - r * .95},${cy + r * .75}"/>`;
+  else if (sh === 'diamond') s = `<polygon points="${cx},${cy - r} ${cx + r * .8},${cy} ${cx},${cy + r} ${cx - r * .8},${cy}"/>`;
+  else if (sh === 'star') { let p = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; p += `${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr} `; } s = `<polygon points="${p}"/>`; }
+  else if (sh === 'arrow') s = `<polygon points="${cx},${cy - r} ${cx + r * .75},${cy - r * .1} ${cx + r * .3},${cy - r * .1} ${cx + r * .3},${cy + r} ${cx - r * .3},${cy + r} ${cx - r * .3},${cy - r * .1} ${cx - r * .75},${cy - r * .1}"/>`;
+  return `<g fill="${fl}" stroke="${col}" stroke-width="3.2" stroke-linejoin="round" transform="rotate(${rot || 0} ${cx} ${cy})">${s}</g>`;
+}
+let _sid = 0;
+function cellSVG(c) {
+  const id = ++_sid;
+  let inner = `<defs><pattern id="h${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" fill="#3b3f8f"/></pattern></defs>`;
+  if (c.lines) {
+    const L = [[15, 15, 85, 15], [85, 15, 85, 85], [15, 85, 85, 85], [15, 15, 15, 85], [15, 15, 85, 85], [85, 15, 15, 85], [50, 15, 50, 85], [15, 50, 85, 50]];
+    inner += `<rect x="15" y="15" width="70" height="70" fill="none" stroke="#e3e5f2" stroke-width="2"/>` + c.lines.map(i => `<line x1="${L[i][0]}" y1="${L[i][1]}" x2="${L[i][2]}" y2="${L[i][3]}" stroke="#3b3f8f" stroke-width="5" stroke-linecap="round"/>`).join('');
+  } else {
+    const pos = c.n === 1 ? [[50, 50]] : c.n === 2 ? [[30, 50], [70, 50]] : [[50, 28], [28, 70], [72, 70]];
+    const r = c.n === 1 ? 30 : 17;
+    inner += pos.map(([x, y]) => shapeSVG(c.sh, x, y, r, c.fill, c.rot, id)).join('');
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+}
+/* polyomino helpers */
+const pNorm = cs => { const mx = Math.min(...cs.map(c => c[0])), my = Math.min(...cs.map(c => c[1])); return cs.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
+const pKey = cs => pNorm(cs).map(c => c.join(',')).join(';');
+const pRot = cs => pNorm(cs.map(([x, y]) => [-y, x]));
+const pRotN = (cs, n) => { let r = cs; for (let i = 0; i < n; i++) r = pRot(r); return pNorm(r); };
+const pFlip = cs => pNorm(cs.map(([x, y]) => [-x, y]));
+function polySVG(cs, size = 22, color = '#5b4bdb', ghost) {
+  const n = pNorm(cs), w = Math.max(...n.map(c => c[0])) + 1, h = Math.max(...n.map(c => c[1])) + 1, pad = 4;
+  return `<svg viewBox="0 0 ${w * size + pad * 2} ${h * size + pad * 2}" width="${w * size + pad * 2}" height="${h * size + pad * 2}">${n.map(([x, y]) => `<rect x="${pad + x * size}" y="${pad + y * size}" width="${size - 2}" height="${size - 2}" rx="4" fill="${ghost ? '#d9dcef' : color}" stroke="${ghost ? '#b8bcd8' : '#2c2380'}" stroke-width="1.5" ${ghost ? 'stroke-dasharray="4 3"' : ''}/>`).join('')}</svg>`;
+}
+/* isometric cubes */
+function isoSVG(hm, opts = {}) {
+  const n = hm.length, S = 26, cx = 150, cy = 70; let out = '';
+  const P = (x, y, z) => [cx + (x - y) * S * .87, cy + (x + y) * S * .5 - z * S];
+  const cells = []; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < hm[x][y]; z++) cells.push([x, y, z]);
+  cells.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[2] - b[2]);
+  for (const [x, y, z] of cells) {
+    const red = opts.red && opts.red[0] === x && opts.red[1] === y && z === hm[x][y] - 1;
+    const top = [P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)];
+    const left = [P(x, y + 1, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y + 1, z), P(x, y + 1, z)];
+    const right = [P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y + 1, z), P(x + 1, y, z)];
+    const pp = a => a.map(p => p.join(',')).join(' ');
+    out += `<polygon points="${pp(top)}" fill="${red ? '#ff6b6b' : '#b9b2ff'}" stroke="#2c2380" stroke-width="1.3"/>`;
+    out += `<polygon points="${pp(left)}" fill="${red ? '#d94848' : '#7d70e8'}" stroke="#2c2380" stroke-width="1.3"/>`;
+    out += `<polygon points="${pp(right)}" fill="${red ? '#b83636' : '#5b4bdb'}" stroke="#2c2380" stroke-width="1.3"/>`;
+  }
+  return `<svg viewBox="0 0 300 230" width="300" height="230">${out}</svg>`;
+}
+function footSVG(cells, red) {
+  const n = 3, S = 22, cx = 60, cy = 12; const P = (x, y) => [cx + (x - y) * S * .87, cy + (x + y) * S * .5];
+  let o = '';
+  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) {
+    const on = cells.some(c => c[0] === x && c[1] === y), isRed = red && red[0] === x && red[1] === y && on;
+    const pts = [P(x, y), P(x + 1, y), P(x + 1, y + 1), P(x, y + 1)].map(p => p.join(',')).join(' ');
+    o += `<polygon points="${pts}" fill="${isRed ? '#ff6b6b' : on ? '#7d70e8' : '#f1f2f9'}" stroke="#2c2380" stroke-width="1" ${on ? '' : 'stroke-opacity=".25"'}/>`;
+  }
+  return `<svg viewBox="0 0 120 90" width="120" height="90">${o}</svg>`;
+}
+
+/* =========================================================
+   ITEMS  (31)  — id, dom, type, t = time limit (s)
+   ========================================================= */
+const SH3 = ['circle', 'square', 'tri'];
+const ITEMS = [
+  /* analytic */
+  { id: 'm1', dom: 'analytic', type: 'matrix', t: 90, cell: (r, c) => ({ sh: SH3[c], n: r + 1, fill: 2 }),
+    dis: [{ sh: 'tri', n: 2, fill: 2 }, { sh: 'square', n: 3, fill: 2 }, { sh: 'tri', n: 3, fill: 0 }, { sh: 'circle', n: 3, fill: 2 }, { sh: 'tri', n: 1, fill: 2 }] },
+  { id: 'm2', dom: 'analytic', type: 'matrix', t: 90, cell: (r, c) => ({ sh: ['diamond', 'circle', 'star'][r], n: 1, fill: c }),
+    dis: [{ sh: 'star', n: 1, fill: 1 }, { sh: 'star', n: 1, fill: 0 }, { sh: 'circle', n: 1, fill: 2 }, { sh: 'star', n: 2, fill: 2 }, { sh: 'diamond', n: 1, fill: 2 }] },
+  { id: 'm3', dom: 'analytic', type: 'matrix', t: 90, cell: (r, c) => ({ sh: ['star', 'circle', 'square'][r], n: c + 1, fill: 2 }),
+    dis: [{ sh: 'square', n: 2, fill: 2 }, { sh: 'circle', n: 3, fill: 2 }, { sh: 'square', n: 3, fill: 0 }, { sh: 'star', n: 3, fill: 2 }, { sh: 'square', n: 1, fill: 2 }] },
+  { id: 'm4', dom: 'analytic', type: 'matrix', t: 90, cell: (r, c) => ({ sh: SH3[c], n: 1, fill: r }),
+    dis: [{ sh: 'tri', n: 1, fill: 0 }, { sh: 'tri', n: 1, fill: 1 }, { sh: 'square', n: 1, fill: 2 }, { sh: 'circle', n: 1, fill: 2 }, { sh: 'tri', n: 2, fill: 2 }] },
+  { id: 'm5', dom: 'analytic', type: 'matrix', t: 100, cell: (r, c) => ({ sh: ['circle', 'square', 'tri'][(r + c) % 3], n: 1, fill: 2 }),
+    dis: [{ sh: 'circle', n: 1, fill: 2 }, { sh: 'tri', n: 1, fill: 2 }, { sh: 'square', n: 1, fill: 0 }, { sh: 'square', n: 2, fill: 2 }, { sh: 'diamond', n: 1, fill: 2 }] },
+  /* logic */
+  { id: 'seat', dom: 'logic', type: 'seat', t: 150, names: { ar: ['علي', 'عمر', 'سعيد'], en: ['Ali', 'Omar', 'Saeed'] }, sol: [0, 2, 1],
+    clues: { ar: ['عمر يجلس في المقعد 3.', 'علي لا يجلس في المقعد 2.'], en: ['Omar sits in seat 3.', 'Ali does NOT sit in seat 2.'] } },
+  { id: 'syl', dom: 'logic', type: 'mc', t: 75,
+    q: { ar: 'كل القطط حيوانات. «ميمي» قطة.<small>إذن…</small>', en: 'All cats are animals. "Mimi" is a cat.<small>So…</small>' }, big: '🐱',
+    opts: [{ ar: 'ميمي حيوان', en: 'Mimi is an animal' }, { ar: 'كل الحيوانات قطط', en: 'All animals are cats' }, { ar: 'ميمي ليست حيواناً', en: 'Mimi is not an animal' }, { ar: 'لا نعرف', en: 'We can\'t know' }], ans: 0 },
+  { id: 'circuit', dom: 'logic', type: 'circuit2', t: 150 },
+  { id: 'tall', dom: 'logic', type: 'mc', t: 75,
+    q: { ar: 'أحمد أطول من سعيد. وسعيد أطول من علي.<small>من الأقصر؟</small>', en: 'Ahmed is taller than Saeed. Saeed is taller than Ali.<small>Who is the SHORTEST?</small>' }, big: '📏',
+    opts: [{ ar: 'علي', en: 'Ali' }, { ar: 'سعيد', en: 'Saeed' }, { ar: 'أحمد', en: 'Ahmed' }, { ar: 'كلهم بنفس الطول', en: 'They are all the same' }], ans: 0 },
+  /* spatial */
+  { id: 'rot1', dom: 'spatial', type: 'rotq', t: 75, shape: [[0, 0], [0, 1], [0, 2], [1, 2]] },
+  { id: 'rot2', dom: 'spatial', type: 'rotq', t: 75, shape: [[0, 0], [1, 0], [1, 1], [2, 1]] },
+  { id: 'fit', dom: 'spatial', type: 'fit', t: 100, shape: [[0, 0], [0, 1], [0, 2], [1, 2]], noflip: true },
+  { id: 'cubes', dom: 'spatial', type: 'cubes', t: 90, hm: [[2, 1, 0], [1, 0, 0], [0, 0, 0]] },
+  { id: 'top', dom: 'spatial', type: 'topview', t: 90, hm: [[2, 1, 0], [0, 1, 0], [0, 0, 0]], red: [1, 1] },
+  /* memory */
+  { id: 'corsi', dom: 'memory', type: 'corsi', start: 2 },
+  { id: 'grid', dom: 'memory', type: 'gridmem', trials: [{ n: 3, k: 3, ms: 3000 }, { n: 3, k: 4, ms: 3000 }] },
+  /* speed */
+  { id: 'sym', dom: 'speed', type: 'symbols', dur: 40 },
+  { id: 'stroop', dom: 'speed', type: 'stroop', dur: 30 },
+  /* numeric */
+  { id: 'bal', dom: 'numeric', type: 'balance', t: 100, s1: ['🟦', '🔺🔺'], s2: ['⚪', '🟦'], ask: '⚪⚪', opts: [2, 3, 4, 6], ans: 2 },
+  { id: 'seq', dom: 'numeric', type: 'num', t: 80, ans: 15, q: { ar: 'ما العدد التالي في السلسلة؟', en: 'What number comes next?' }, big: '3 , 6 , 9 , 12 , ?' },
+  { id: 'ops', dom: 'numeric', type: 'ops', t: 110, nums: [7, 2, 3], target: 8 },
+  { id: 'pyr', dom: 'numeric', type: 'pyramid3', t: 110 },
+  /* verbal */
+  { id: 'ana', dom: 'verbal', type: 'mc', t: 60, q: { ar: 'قطة ⟵ هُرَيرة (قطة صغيرة)<br>كلب ⟵ ؟', en: 'Cat → kitten<br>Dog → ?' },
+    opts: [{ ar: 'جرو', en: 'puppy' }, { ar: 'عظمة', en: 'bone' }, { ar: 'نباح', en: 'bark' }, { ar: 'قطة', en: 'cat' }], ans: 0 },
+  { id: 'odd', dom: 'verbal', type: 'mc', t: 60, q: { ar: 'أيّ كلمة لا تنتمي إلى المجموعة؟', en: 'Which word does NOT belong?' },
+    opts: [{ ar: 'أحمر', en: 'Red' }, { ar: 'أزرق', en: 'Blue' }, { ar: 'تفاحة', en: 'Apple' }, { ar: 'أخضر', en: 'Green' }], ans: 2 },
+  { id: 'word', dom: 'verbal', type: 'letters', t: 80, hint: { ar: 'شيء نكتب به ✏️', en: 'It shines in the sky ☀️' }, ar: { letters: ['م', 'ل', 'ق'], words: ['قلم'] }, en: { letters: ['N', 'U', 'S'], words: ['SUN'] } },
+  { id: 'sent', dom: 'verbal', type: 'order', t: 80,
+    ar: { tiles: ['مدرستي', 'أحب', 'أنا'], ok: ['أنا أحب مدرستي'] },
+    en: { tiles: ['school', 'I', 'love'], ok: ['I love school'] } },
+  /* creative */
+  { id: 'match', dom: 'creative', type: 'matches', t: 180, init: { d1: 'abcdg', op: 'hv', d2: 'abcdg', d3: 'abcdefg' } },
+  { id: 'link', dom: 'creative', type: 'mc', t: 60, q: { ar: 'ما الشيء المشترك بين هذه الثلاثة؟', en: 'What do these three have in common?' }, big: '🚪 🎹 ⌨️',
+    opts: [{ ar: 'كلها لها مفاتيح', en: 'They all have keys' }, { ar: 'كلها من الخشب', en: 'They are all wooden' }, { ar: 'كلها تُصدر موسيقى', en: 'They all make music' }, { ar: 'كلها تحتاج كهرباء', en: 'They all need electricity' }], ans: 0 },
+  { id: 'sky', dom: 'creative', type: 'mc', t: 60, q: { ar: 'ما الشيء المشترك بين هذه الثلاثة؟', en: 'What do these three have in common?' }, big: '🌙 ⭐ ☀️',
+    opts: [{ ar: 'نراها في السماء', en: 'We see them in the sky' }, { ar: 'كلها تظهر في الليل', en: 'They all appear at night' }, { ar: 'كلها صفراء', en: 'They are all yellow' }, { ar: 'كلها كواكب', en: 'They are all planets' }], ans: 0 },
+  { id: 'kg', dom: 'creative', type: 'mc', t: 60, q: { ar: 'أيّهما أثقل: كيلو من القطن أم كيلو من الحديد؟', en: 'Which is heavier: 1 kg of cotton or 1 kg of iron?' }, big: '☁️ ⚖️ 🔩',
+    opts: [{ ar: 'الحديد', en: 'The iron' }, { ar: 'القطن', en: 'The cotton' }, { ar: 'وزنهما متساوٍ', en: 'They weigh the same' }, { ar: 'لا يمكن معرفة ذلك', en: 'We cannot know' }], ans: 2 },
+  { id: 'apple', dom: 'creative', type: 'num', t: 75, ans: 2, q: { ar: 'في السلة 3 تفاحات. أخذتَ منها تفاحتين.<small>كم تفاحة معك أنت؟</small>', en: 'There are 3 apples in a basket. You take 2.<small>How many apples do YOU have?</small>' }, big: '🍎🍎🍎' }
+];
+const ITEM_NAMES = {
+  m1: ['مصفوفة 1', 'Matrix 1'], m2: ['مصفوفة 2', 'Matrix 2'], m3: ['مصفوفة 3', 'Matrix 3'], m4: ['مصفوفة 4 (دوران)', 'Matrix 4 (rotation)'], m5: ['مصفوفة 5', 'Matrix 5'],
+  seat: ['لغز المقاعد', 'Seating puzzle'], syl: ['الاستنتاج', 'Deduction'], circuit: ['الدائرة المنطقية', 'Logic circuit'], tall: ['الترتيب بالطول', 'Ordering by height'],
+  rot1: ['التدوير الذهني 1', 'Mental rotation 1'], rot2: ['التدوير الذهني 2', 'Mental rotation 2'], fit: ['تدوير القطعة', 'Rotate the piece'], cubes: ['عدّ المكعبات', 'Count cubes'], top: ['المنظر العلوي', 'Top view'],
+  corsi: ['مدى الذاكرة (كورسي)', 'Memory span (Corsi)'], grid: ['ذاكرة الشبكة', 'Grid memory'], sym: ['مطابقة الرموز', 'Symbol match'], stroop: ['تحدّي الألوان', 'Colour challenge'],
+  bal: ['الموازين', 'Balance scales'], seq: ['السلسلة العددية', 'Number sequence'], ops: ['العمليات المفقودة', 'Missing operators'], pyr: ['هرم الأرقام', 'Number pyramid'],
+  ana: ['التناظر', 'Analogy'], odd: ['الكلمة المختلفة', 'Odd one out'], word: ['تكوين كلمة', 'Make a word'], sent: ['ترتيب الجملة', 'Build the sentence'],
+  match: ['أعواد الثقاب', 'Matchsticks'], link: ['الرابط الخفي 1', 'Hidden link 1'], sky: ['الرابط الخفي 2', 'Hidden link 2'], kg: ['سؤال خادع: الوزن', 'Trick question: weight'], apple: ['سؤال خادع: التفاح', 'Trick question: apples']
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const KEY = 'razi-jr56-v1';
+let ST = null; // {lang, cls, name, idx, res:{}, start, introShown:{}, done, code}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+
+/* ================= encode / decode result code ================= */
+const XK = 'RaziJuniorMind#4034';
+function b64u(bytes) { let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function ub64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+function encodeResult(o) {
+  const bytes = new TextEncoder().encode(JSON.stringify(o));
+  const x = bytes.map((b, i) => b ^ XK.charCodeAt(i % XK.length) ^ ((i * 7) & 255));
+  const body = b64u(x);
+  return 'RZJ-' + body + '-' + hash(body).slice(0, 6);
+}
+function decodeResult(code) {
+  const m = code.match(/^RZJ-([A-Za-z0-9_-]+)-([0-9a-f]{6})$/); if (!m) return null;
+  if (hash(m[1]).slice(0, 6) !== m[2]) return { bad: true };
+  const x = ub64(m[1]).map((b, i) => b ^ XK.charCodeAt(i % XK.length) ^ ((i * 7) & 255));
+  try { return JSON.parse(new TextDecoder().decode(x)); } catch (e) { return { bad: true }; }
+}
+
+/* =========================================================
+   SCREENS
+   ========================================================= */
+const app = $('#app');
+function setLang(l) { LANG = l; window.AIT_LANG = 'en'; document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; }
+
+function screenStart() {
+  setLang('en');
+  app.innerHTML = `
+  <div class="hero">
+    <span class="badge">${SCHOOL_EN}</span>
+    <h1 style="margin-top:10px">🧠 Mind Challenge</h1><p class="mu"><b>Grades 5 &amp; 6</b></p>
+    <p class="mu">Fun puzzles and games that show how you think, in 8 areas</p>
+  </div>
+  <div class="card">
+    <div class="domgrid">${DOM_ORDER.map(d => `<div><b>${DOMS[d].ic}</b>${DOMS[d].en}</div>`).join('')}</div>
+  </div>
+  <div class="card">
+    ${DEMO ? `<p class="mu" style="color:var(--rd)">⚠️ students.js was not found next to this page, so demo names are shown.</p>` : ''}
+    <label class="f">Class</label>
+    <select id="cls"><option value="">— choose —</option>${CLASS_KEYS.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+    <label class="f">Your name</label>
+    <select id="nm" disabled><option value="">— choose your class first —</option></select>
+    <label class="f">Language of the questions</label>
+    <div class="langs" style="justify-content:flex-start;margin-top:0"><button data-l="en" class="${QL === 'en' ? 'on' : ''}">English</button><button data-l="ar" class="${QL === 'ar' ? 'on' : ''}">العربية</button></div>
+    <ul class="rules">
+      <li>About 15 minutes, 31 fun challenges.</li>
+      <li>Some questions have a time limit shown at the top.</li>
+      <li>Have fun! Nobody fails here, just try your best on your own.</li>
+      <li>You cannot go back. If you don't know, make your best guess.</li>
+    </ul>
+    <button class="btn ac wide" id="go" disabled style="margin-top:14px">Start the test 🚀</button>
+  </div>
+  <div class="foot">Mind Challenge by Mahmoud Shehada · Alrazi School · <a href="index.html">← Portal</a></div>`;
+  document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { QL = b.dataset.l; document.querySelectorAll('.langs button').forEach(x => x.classList.toggle('on', x === b)); });
+  const cls = $('#cls'), nm = $('#nm'), go = $('#go');
+  cls.onchange = () => {
+    const list = ROSTER[cls.value] || [];
+    nm.innerHTML = `<option value="">— choose your name —</option>` + list.map(n => `<option>${esc(n)}</option>`).join('');
+    nm.disabled = !cls.value; go.disabled = true;
+  };
+  nm.onchange = () => go.disabled = !nm.value;
+  go.onclick = () => {
+    ST = { lang: QL, cls: cls.value, name: nm.value, idx: 0, res: {}, start: Date.now(), intro: {}, done: false };
+    save(); next();
+  };
+}
+let QL = 'en';
+
+/* ---- test flow ---- */
+let timerH = null;
+function header(item) {
+  const d = DOMS[item.dom], k = ST.idx + 1;
+  return `<div class="top"><div class="topin"><span class="secname">${d.ic} ${d.en}</span><span class="qn" dir="ltr">${k} / ${ITEMS.length}</span><span class="timer hide" id="timer"></span></div><div class="pbar"><i style="width:${(ST.idx / ITEMS.length) * 100}%"></i></div></div>`;
+}
+function next() {
+  clearInterval(timerH);
+  if (ST.idx >= ITEMS.length) return finishTest();
+  const item = ITEMS[ST.idx];
+  setLang(ST.lang);
+  if (!ST.intro[item.dom]) return sectionIntro(item);
+  runItem(item);
+}
+function sectionIntro(item) {
+  const d = DOMS[item.dom], n = ITEMS.filter(x => x.dom === item.dom).length, si = DOM_ORDER.indexOf(item.dom) + 1;
+  app.innerHTML = header(item) + `<div class="card intro stage"><div class="ic">${d.ic}</div><p class="mu">Section ${si} / 8</p><h2>${d.en}</h2><p class="mu">${T(SECTION_INTRO[item.dom])}</p><p class="mu" style="margin-top:6px">${n} challenges</p><button class="btn wide" id="ok" style="margin-top:18px">I'm ready ✔</button></div>`;
+  $('#ok').onclick = () => { ST.intro[item.dom] = 1; save(); runItem(item); };
+}
+function runItem(item) {
+  app.innerHTML = header(item) + `<div class="card stage" id="body"></div>`;
+  const body = $('#body'), t0 = performance.now();
+  let finished = false;
+  const finish = (score, extra) => {
+    if (finished) return; finished = true; clearInterval(timerH);
+    ST.res[item.id] = { s: Math.round(Math.max(0, Math.min(1, score)) * 100), t: Math.round((performance.now() - t0) / 1000), x: extra };
+    ST.idx++; save(); setTimeout(next, 120);
+  };
+  NB = null;
+  const api = R[item.type](item, body, finish) || {};
+  if (api.score) {
+    body.insertAdjacentHTML('beforeend', `<button class="btn wide next" id="nextBtn" disabled>Confirm &amp; next ➡</button>`);
+    const nb = NB = $('#nextBtn'); nb.onclick = () => finish(api.score(), api.extra && api.extra());
+    api.onReady = () => nb.disabled = !api.ready();
+    api.onReady();
+  }
+  if (item.t) {
+    const tm = $('#timer'); tm.classList.remove('hide'); let left = item.t;
+    const draw = () => { tm.textContent = left + 's'; tm.classList.toggle('low', left <= 10); };
+    draw();
+    timerH = setInterval(() => { left--; draw(); if (left <= 0) { clearInterval(timerH); finish(api.score ? (api.ready && api.ready() ? api.score() : 0) : 0, { timeout: 1 }); } }, 1000);
+  }
+}
+
+/* =========================================================
+   RENDERERS
+   ========================================================= */
+const R = {};
+function selectable(container, sel, api) {
+  container.querySelectorAll(sel).forEach(b => b.onclick = () => { container.querySelectorAll(sel).forEach(x => x.classList.remove('on')); b.classList.add('on'); api.sel = +b.dataset.i; api.onReady && api.onReady(); });
+}
+R.mc = (it, el) => {
+  const api = { sel: null, ready: () => api.sel != null, score: () => (api.sel === it.ans ? 1 : 0) };
+  const order = shuffle(it.opts.map((o, i) => i));
+  el.innerHTML = `<div class="q">${T(it.q)}</div>${it.big ? `<div class="big" style="direction:ltr">${it.big}</div>` : ''}${it.svg ? `<div class="svgbox">${it.svg()}</div>` : ''}<div class="opts">${order.map(i => `<button class="opt" data-i="${i}">${T(it.opts[i])}</button>`).join('')}</div>`;
+  selectable(el, '.opt', api); return api;
+};
+R.matrix = (it, el) => {
+  const g = it.grid || [0, 1, 2].map(r => [0, 1, 2].map(c => it.cell(r, c)));
+  const ans = g[2][2], opts = shuffle([ans].concat(it.dis));
+  const api = { sel: null, ready: () => api.sel != null, score: () => (opts[api.sel] === ans ? 1 : 0) };
+  el.innerHTML = `<div class="q">${tr('ما القطعة الناقصة؟', 'Which piece is missing?')}</div>
+    <div class="mtx">${[0, 1, 2].map(r => [0, 1, 2].map(c => r === 2 && c === 2 ? '<div class="qm">?</div>' : `<div>${cellSVG(g[r][c])}</div>`).join('')).join('')}</div>
+    <div class="opts six">${opts.map((o, i) => `<button class="opt" data-i="${i}">${cellSVG(o)}</button>`).join('')}</div>`;
+  selectable(el, '.opt', api); return api;
+};
+R.seat = (it, el) => {
+  const names = T(it.names), N = names.length, sol = it.sol;
+  const seats = Array(N).fill(null); let pick = null;
+  const api = { ready: () => seats.every(s => s != null), score: () => (seats.every((s, i) => s === sol[i]) ? 1 : 0) };
+  const draw = () => {
+    el.innerHTML = `<div class="q">${tr('أجلِس الأصدقاء في المقاعد الصحيحة', 'Seat the friends correctly')}<small>${tr('اضغط على الاسم ثم على المقعد', 'Tap a name, then tap a seat')}</small></div>
+    <ol class="clues">${T(it.clues).map(c => `<li>${c}</li>`).join('')}</ol>
+    <div class="tokens">${names.map((n, i) => seats.includes(i) ? '' : `<button class="tok ${pick === i ? 'on' : ''}" data-i="${i}">${n}</button>`).join('') || `<span class="mu">✔</span>`}</div>
+    <div class="seats" style="grid-template-columns:repeat(${N},1fr)">${seats.map((s, i) => `<button class="seat ${s != null ? 'full' : ''}" data-s="${i}"><small dir="auto">${tr('مقعد', 'Seat')} ${i + 1}</small>${s != null ? names[s] : ''}</button>`).join('')}</div>`;
+    el.querySelectorAll('.tok').forEach(b => b.onclick = () => { pick = +b.dataset.i; draw(); });
+    el.querySelectorAll('.seat').forEach(b => b.onclick = () => { const i = +b.dataset.s; if (pick != null) { seats[i] = pick; pick = null; } else if (seats[i] != null) seats[i] = null; draw(); api.onReady && api.onReady(); });
+    keepBtn(el);
+  };
+  draw(); return api;
+};
+R.circuit2 = (it, el) => {
+  const sw = [0, 0];
+  const api = { ready: () => true, score: () => (sw[0] === 1 && sw[1] === 0 ? 1 : 0) };
+  const gate = (x, y, label, col) => `<rect x="${x}" y="${y}" width="64" height="40" rx="10" fill="${col}" stroke="#2c2380" stroke-width="2"/><text x="${x + 32}" y="${y + 26}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="sans-serif">${label}</text>`;
+  const draw = () => {
+    const S = (i, y) => `<g class="sw" data-i="${i}" style="cursor:pointer"><rect x="8" y="${y - 18}" width="62" height="36" rx="18" fill="${sw[i] ? '#17b890' : '#c9cbe0'}"/><circle cx="${sw[i] ? 52 : 26}" cy="${y}" r="14" fill="#fff"/><text x="${sw[i] ? 22 : 50}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="sans-serif">${'AB'[i]}</text><text x="39" y="${y + 33}" text-anchor="middle" font-size="12" font-weight="700" fill="#6a7090" font-family="sans-serif">${sw[i] ? '1 ON' : '0 OFF'}</text></g>`;
+    const wire = d => `<path d="${d}" fill="none" stroke="#3b3f8f" stroke-width="2.5"/>`;
+    const svg = `<svg viewBox="0 0 380 200" width="380" height="200" style="direction:ltr">
+      ${wire('M70 50 H230 V85 H250')}${wire('M70 150 H120')}${gate(120, 130, 'NOT', '#ef4d68')}${wire('M184 150 H230 V115 H250')}
+      ${gate(250, 80, 'AND', '#ff8a3d')}${wire('M314 100 H332')}
+      <circle cx="350" cy="100" r="16" fill="#fff7d6" stroke="#c9a227" stroke-width="2.5"/><text x="350" y="106" text-anchor="middle" font-size="16">💡</text>
+      ${S(0, 50)}${S(1, 150)}</svg>`;
+    el.innerHTML = `<div class="q">${tr('اختر وضع المفتاحين A وB بحيث يُضيء المصباح 💡', 'Set switches A and B so that the lamp 💡 turns ON')}<small>${tr('اضغط على المفتاح لتغييره. فكّر أولاً!', 'Tap a switch to change it. Think first!')}</small></div>
+      <div class="svgbox">${svg}</div>
+      <div class="legend">
+        <div><b>AND</b>: ${tr('يعمل فقط إذا كان المدخلان 1', 'ON only if BOTH inputs are 1')}</div>
+        <div><b>NOT</b>: ${tr('يعكس: 1 يصبح 0، و0 يصبح 1', 'Flips: 1 becomes 0, 0 becomes 1')}</div>
+      </div>`;
+    el.querySelectorAll('.sw').forEach(g => g.onclick = () => { const i = +g.dataset.i; sw[i] ^= 1; draw(); keepBtn(el); });
+  };
+  draw(); return api;
+};
+R.circuit = (it, el) => {
+  const sw = [0, 0, 0];
+  const api = { ready: () => true, score: () => (sw[0] === 0 && sw[1] === 1 && sw[2] === 0 ? 1 : 0) };
+  const gate = (x, y, label, col) => `<rect x="${x}" y="${y}" width="64" height="40" rx="10" fill="${col}" stroke="#2c2380" stroke-width="2"/><text x="${x + 32}" y="${y + 26}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="sans-serif">${label}</text>`;
+  const draw = () => {
+    const S = (i, y) => `<g class="sw" data-i="${i}" style="cursor:pointer"><rect x="8" y="${y - 18}" width="62" height="36" rx="18" fill="${sw[i] ? '#17b890' : '#c9cbe0'}"/><circle cx="${sw[i] ? 52 : 26}" cy="${y}" r="14" fill="#fff"/><text x="${sw[i] ? 22 : 50}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="sans-serif">${'ABC'[i]}</text><text x="39" y="${y + 33}" text-anchor="middle" font-size="12" font-weight="700" fill="#6a7090" font-family="sans-serif">${sw[i] ? '1 ON' : '0 OFF'}</text></g>`;
+    const wire = d => `<path d="${d}" fill="none" stroke="#3b3f8f" stroke-width="2.5"/>`;
+    const svg = `<svg viewBox="0 0 400 270" width="400" height="270" style="direction:ltr">
+      ${wire('M70 50 H120 V40 H150')}${wire('M70 135 H105 V60 H150')}${wire('M105 135 V130 H150')}${wire('M70 220 H120 V150 H150')}${wire('M120 220 H150')}
+      ${gate(150, 22, 'XOR', '#5b4bdb')}${gate(150, 112, 'OR', '#2f8cff')}${gate(150, 200, 'NOT', '#ef4d68')}
+      ${wire('M214 42 H250 V110 H270')}${wire('M214 132 H270')}${wire('M214 220 H250 V154 H270')}
+      ${gate(270, 112, 'AND', '#ff8a3d')}${wire('M334 132 H352')}
+      <circle cx="368" cy="132" r="16" fill="#fff7d6" stroke="#c9a227" stroke-width="2.5"/><text x="368" y="138" text-anchor="middle" font-size="16">💡</text>
+      ${S(0, 50)}${S(1, 135)}${S(2, 220)}</svg>`;
+    el.innerHTML = `<div class="q">${tr('اختر وضع المفاتيح A وB وC بحيث يُضيء المصباح 💡', 'Set switches A, B and C so that the lamp 💡 turns ON')}<small>${tr('اضغط على المفتاح لتغييره. المصباح لن يُخبرك، فكّر أولاً!', 'Tap a switch to change it. The lamp will not tell you, so think first!')}</small></div>
+      <div class="svgbox">${svg}</div>
+      <div class="legend">
+        <div><b>AND</b>: ${tr('يعمل إذا كانت كل مداخله 1', 'ON only if ALL inputs are 1')}</div>
+        <div><b>OR</b>: ${tr('يعمل إذا كان مدخل واحد على الأقل 1', 'ON if at least ONE input is 1')}</div>
+        <div><b>NOT</b>: ${tr('يعكس: 1 يصبح 0', 'Flips: 1 becomes 0')}</div>
+        <div><b>XOR</b>: ${tr('يعمل إذا كان مدخل واحد فقط 1', 'ON if EXACTLY one input is 1')}</div>
+      </div>
+      <p class="mu" style="margin-top:6px;font-size:13px">${tr('XOR يأخذ A وB، وOR يأخذ B وC، وNOT يأخذ C.', 'XOR gets A and B, OR gets B and C, NOT gets C.')}</p>`;
+    el.querySelectorAll('.sw').forEach(g => g.onclick = () => { const i = +g.dataset.i; sw[i] ^= 1; draw(); keepBtn(el); });
+  };
+  draw(); return api;
+};
+let NB = null;
+function keepBtn(el) { if (NB) el.appendChild(NB); }
+R.rotq = (it, el) => {
+  const base = pNorm(it.shape);
+  const correct = pRotN(base, 1 + ((Math.random() * 3) | 0));
+  const mir = pFlip(base), keys = new Set([pKey(correct)]); const dis = [];
+  for (const k of shuffle([0, 1, 2, 3])) { const m = pRotN(mir, k); if (!keys.has(pKey(m))) { keys.add(pKey(m)); dis.push(m); } if (dis.length === 3) break; }
+  const opts = shuffle([correct].concat(dis));
+  const api = { sel: null, ready: () => api.sel != null, score: () => (opts[api.sel] === correct ? 1 : 0) };
+  el.innerHTML = `<div class="q">${tr('أيّ شكل هو نفس هذا الشكل بعد تدويره فقط؟', 'Which shape is the SAME shape, only rotated?')}<small>${tr('ليس مقلوباً كالمرآة', 'Not flipped like a mirror')}</small></div>
+    <div class="svgbox">${polySVG(base, 30, '#ff8a3d')}</div>
+    <div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}">${polySVG(o, 20)}</button>`).join('')}</div>`;
+  selectable(el, '.opt', api); return api;
+};
+R.fit = (it, el) => {
+  const base = pNorm(it.shape), target = it.noflip ? pRotN(base, 2) : pRotN(pFlip(base), 1);
+  let cur = base;
+  const api = { ready: () => true, score: () => (pKey(cur) === pKey(target) ? 1 : 0) };
+  const draw = () => {
+    el.innerHTML = `<div class="q">${tr('اجعل القطعة البرتقالية تطابق الشكل الرمادي تماماً', 'Make the orange piece match the grey outline exactly')}<small>${it.noflip ? tr('استخدم أزرار التدوير', 'Use the rotate buttons') : tr('استخدم أزرار التدوير والقلب', 'Use the rotate and flip buttons')}</small></div>
+      <div class="row" style="justify-content:space-around;align-items:center;margin:8px 0">
+        <div class="center"><div class="mu" style="font-size:13px">${tr('الهدف', 'Target')}</div>${polySVG(target, 28, '', true)}</div>
+        <div class="center"><div class="mu" style="font-size:13px">${tr('قطعتك', 'Your piece')}</div>${polySVG(cur, 28, '#ff8a3d')}</div>
+      </div>
+      <div class="row" style="justify-content:center"><button class="btn lt" id="rl">⟲ ${tr('تدوير', 'Rotate')}</button><button class="btn lt" id="rr">⟳ ${tr('تدوير', 'Rotate')}</button>${it.noflip ? '' : `<button class="btn lt" id="fl">⇋ ${tr('قلب', 'Flip')}</button>`}</div>`;
+    $('#rl').onclick = () => { cur = pRotN(cur, 3); draw(); keepBtn(el); };
+    $('#rr').onclick = () => { cur = pRotN(cur, 1); draw(); keepBtn(el); };
+    if ($('#fl')) $('#fl').onclick = () => { cur = pFlip(cur); draw(); keepBtn(el); };
+  };
+  draw(); return api;
+};
+R.cubes = (it, el) => {
+  const ans = it.hm.flat().reduce((a, b) => a + b, 0);
+  const api = { ready: () => $('#ni').value !== '', score: () => (+$('#ni').value === ans ? 1 : 0) };
+  el.innerHTML = `<div class="q">${tr('كم مكعباً في هذا المجسّم؟', 'How many cubes are in this model?')}<small>${tr('كل مكعب مرتفع يقف على مكعب تحته', 'Every raised cube stands on a cube below it')}</small></div><div class="svgbox">${isoSVG(it.hm)}</div><input class="numin" id="ni" type="number" inputmode="numeric" placeholder="?">`;
+  $('#ni').oninput = () => api.onReady && api.onReady(); return api;
+};
+R.topview = (it, el) => {
+  const occ = []; it.hm.forEach((row, x) => row.forEach((h, y) => { if (h) occ.push([x, y]); }));
+  const mirror = occ.map(([x, y]) => [y, x]);
+  const rot = occ.map(([x, y]) => [2 - y, x]);
+  const red = it.red, nonRed = occ.filter(c => !(c[0] === red[0] && c[1] === red[1])), missing = occ.filter(c => c !== nonRed[nonRed.length - 1]);
+  const fk = o => o.c.map(c => c.join(',')).sort().join(';') + '|' + o.r.join(',');
+  const cand = [{ c: occ, r: red, ok: 1 }, { c: mirror, r: [red[1], red[0]] }, { c: rot, r: [2 - red[1], red[0]] }, { c: missing, r: red }, { c: occ.map(([x, y]) => [2 - x, 2 - y]), r: [2 - red[0], 2 - red[1]] }];
+  const seen = new Set(), uniq = cand.filter(o => { const k = fk(o); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
+  const opts = shuffle(uniq);
+  const api = { sel: null, ready: () => api.sel != null, score: () => (opts[api.sel].ok ? 1 : 0) };
+  el.innerHTML = `<div class="q">${tr('لو نظرت إلى هذا المجسّم من الأعلى تماماً، ماذا سترى؟', 'If you look at this model from directly above, what do you see?')}<small>${tr('المكعب الأحمر يساعدك', 'The red cube helps you')}</small></div><div class="svgbox">${isoSVG(it.hm, { red })}</div>
+    <div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}">${footSVG(o.c, o.r)}</button>`).join('')}</div>`;
+  selectable(el, '.opt', api); return api;
+};
+R.corsi = (it, el, finish) => {
+  const POS = [[6, 8], [40, 4], [74, 12], [16, 38], [52, 30], [78, 44], [6, 72], [38, 62], [70, 76]];
+  let span = it.start || 3, trial = 0, failsAtSpan = 0, best = 0, seq = [], inp = [], lock = true;
+  el.innerHTML = `<div class="q">${tr('شاهد المربعات التي تضيء بالترتيب، ثم اضغطها بنفس الترتيب', 'Watch the squares light up, then tap them in the SAME order')}</div>
+    <div class="corsi" id="cb">${POS.map((p, i) => `<button data-i="${i}" style="left:${p[0]}%;top:${p[1]}%"></button>`).join('')}</div>
+    <p class="status" id="st" style="margin-top:10px"></p><div class="center"><button class="btn" id="cstart">${tr('ابدأ ▶', 'Start ▶')}</button></div>`;
+  const bt = [...el.querySelectorAll('#cb button')], st = $('#st');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function play() {
+    lock = true; inp = []; st.textContent = tr(`👀 شاهد… (${span} مربعات)`, `👀 Watch… (${span} squares)`);
+    seq = []; while (seq.length < span) { const k = (Math.random() * 9) | 0; if (seq[seq.length - 1] !== k && !seq.slice(-2).includes(k)) seq.push(k); }
+    await sleep(700);
+    for (const k of seq) { bt[k].classList.add('lit'); await sleep(650); bt[k].classList.remove('lit'); await sleep(280); }
+    st.textContent = tr('👆 دورك الآن!', '👆 Your turn!'); lock = false;
+  }
+  bt.forEach(b => b.onclick = async () => {
+    if (lock) return; const k = +b.dataset.i; inp.push(k); b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 200);
+    const i = inp.length - 1;
+    if (inp[i] !== seq[i] || inp.length === seq.length) {
+      lock = true; const ok = inp[i] === seq[i] && inp.length === seq.length;
+      st.textContent = ok ? '✔' : '✖'; await sleep(600);
+      if (ok) { best = Math.max(best, span); span++; failsAtSpan = 0; trial = 0; if (span > 9) return finish((best - 2) / 7, { span: best }); }
+      else { failsAtSpan++; if (failsAtSpan >= 2) return finish(Math.max(0, best - 2) / 7, { span: best }); }
+      play();
+    }
+  });
+  $('#cstart').onclick = () => { $('#cstart').remove(); play(); };
+};
+R.gridmem = (it, el, finish) => {
+  const trials = it.trials || [{ n: 4, k: 5, ms: 2500 }, { n: 5, k: 7, ms: 3000 }]; let ti = 0; const scores = [];
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function run() {
+    const { n, k, ms } = trials[ti]; const lit = new Set(); while (lit.size < k) lit.add((Math.random() * n * n) | 0);
+    const sel = new Set();
+    el.innerHTML = `<div class="q">${tr('احفظ أماكن المربعات الملوّنة، ثم أعد رسمها', 'Memorise the coloured squares, then recreate them')}<small>${tr('المحاولة', 'Trial')} ${ti + 1} / 2</small></div>
+      <div class="gmem" style="grid-template-columns:repeat(${n},1fr)">${Array.from({ length: n * n }, (_, i) => `<button data-i="${i}"></button>`).join('')}</div>
+      <p class="status" id="st" style="margin-top:10px">👀 ${tr('احفظ…', 'Memorise…')}</p><div class="center"><button class="btn hide" id="gok">${tr('تم ✔', 'Done ✔')}</button></div>`;
+    const bs = [...el.querySelectorAll('.gmem button')];
+    await sleep(600); lit.forEach(i => bs[i].classList.add('lit')); await sleep(ms); bs.forEach(b => b.classList.remove('lit'));
+    $('#st').textContent = tr(`👆 اضغط على المربعات (${k})`, `👆 Tap the squares (${k})`); $('#gok').classList.remove('hide');
+    bs.forEach(b => b.onclick = () => { const i = +b.dataset.i; if (sel.has(i)) { sel.delete(i); b.classList.remove('sel'); } else { sel.add(i); b.classList.add('sel'); } });
+    $('#gok').onclick = () => {
+      let hit = 0, fa = 0; sel.forEach(i => lit.has(i) ? hit++ : fa++);
+      scores.push(Math.max(0, hit - fa) / k); ti++;
+      if (ti < trials.length) run(); else finish((scores[0] + scores[1]) / 2, { g: scores.map(s => Math.round(s * 100)) });
+    };
+  }
+  run();
+};
+R.symbols = (it, el, finish) => {
+  const SY = ['◐', '◑', '◒', '◓', '◢', '◣', '◤', '◥', '△', '▽', '◁', '▷', '⬠', '⬡', '✦', '✧'];
+  let c = 0, w = 0, cur = null;
+  el.innerHTML = `<div class="q">${tr('هل الرمزان متطابقان تماماً؟', 'Are the two symbols exactly the same?')}<small>${tr(`أجب عن أكبر عدد خلال ${it.dur} ثانية`, `Answer as many as you can in ${it.dur} seconds`)}</small></div>
+    <div class="center" id="sb"><button class="btn ac" id="sgo">${tr('ابدأ ▶', 'Start ▶')}</button></div>`;
+  const nextPair = () => {
+    const a = SY[(Math.random() * SY.length) | 0]; let b = a;
+    if (Math.random() < .5) { const i = SY.indexOf(a), alt = [i ^ 1, (i + 2) % SY.length]; b = SY[alt[(Math.random() * 2) | 0]]; }
+    cur = a === b; $('#pair').innerHTML = `<span>${a}</span><span>${b}</span>`;
+  };
+  $('#sgo').onclick = () => {
+    $('#sb').innerHTML = `<div class="sympair" id="pair"></div><div class="taskbtns"><button class="btn gr" id="yes">✔ ${tr('متطابقان', 'Same')}</button><button class="btn" style="background:var(--rd)" id="no">✖ ${tr('مختلفان', 'Different')}</button></div><p class="status" id="st" style="margin-top:10px"></p>`;
+    const tm = $('#timer'); tm.classList.remove('hide'); let left = it.dur;
+    const tick = () => { tm.textContent = left + 's'; tm.classList.toggle('low', left <= 5); };
+    tick(); nextPair();
+    const ans = v => { if (v === cur) c++; else w++; nextPair(); };
+    $('#yes').onclick = () => ans(true); $('#no').onclick = () => ans(false);
+    timerH = setInterval(() => { left--; tick(); if (left <= 0) { clearInterval(timerH); finish((c - w) / 26, { c, w }); } }, 1000);
+  };
+};
+R.stroop = (it, el, finish) => {
+  const C = [['#e53935', 'أحمر', 'RED'], ['#1e88e5', 'أزرق', 'BLUE'], ['#43a047', 'أخضر', 'GREEN'], ['#fdd835', 'أصفر', 'YELLOW']];
+  let c = 0, w = 0, ink = 0, word = 0, practice = 3, mode = 'p';
+  el.innerHTML = `<div class="q">${tr('اضغط على <u>لون الحبر</u>، وليس على معنى الكلمة!', 'Tap the <u>INK colour</u>, not what the word says!')}<small>${tr('مثال: كلمة «أزرق» مكتوبة باللون الأحمر ← اضغط المربع الأحمر', 'Example: the word "BLUE" written in red → tap the RED box')}</small></div>
+    <div class="big" id="word" style="font-size:56px;text-shadow:0 2px 0 rgba(0,0,0,.15)"></div>
+    <p class="status" id="fb">${tr('🎯 تدريب: 3 محاولات قبل البدء', '🎯 Practice: 3 tries before we start')}</p>
+    <div class="swatches">${shuffle([0, 1, 2, 3]).map(i => `<button class="sw" data-i="${i}" style="background:${C[i][0]}"></button>`).join('')}</div>`;
+  const nextW = () => { do { word = (Math.random() * 4) | 0; ink = (Math.random() * 4) | 0; } while (word === ink && Math.random() < .75); $('#word').textContent = LANG === 'ar' ? C[word][1] : C[word][2]; $('#word').style.color = C[ink][0]; };
+  const startReal = () => {
+    mode = 'r'; $('#fb').textContent = tr('⏱️ انطلق! بسرعة ودقة', '⏱️ Go! Fast and accurate');
+    const tm = $('#timer'); tm.classList.remove('hide'); let left = it.dur;
+    const tick = () => { tm.textContent = left + 's'; tm.classList.toggle('low', left <= 5); };
+    tick(); nextW();
+    timerH = setInterval(() => { left--; tick(); if (left <= 0) { clearInterval(timerH); finish((c - w) / 20, { c, w }); } }, 1000);
+  };
+  el.querySelectorAll('.sw').forEach(b => b.onclick = () => {
+    const ok = +b.dataset.i === ink;
+    if (mode === 'p') {
+      $('#fb').innerHTML = ok ? tr('✔ أحسنت! هذا لون الحبر', '✔ Great! That is the ink colour') : tr(`✖ انتبه: لون الحبر كان <b style="color:${C[ink][0]}">${C[ink][1]}</b>`, `✖ Careful: the ink was <b style="color:${C[ink][0]}">${C[ink][2]}</b>`);
+      if (--practice <= 0) { el.querySelectorAll('.sw').forEach(x => x.disabled = true); setTimeout(() => { el.querySelectorAll('.sw').forEach(x => x.disabled = false); startReal(); }, 1200); } else setTimeout(nextW, 500);
+      return;
+    }
+    if (mode !== 'r') return; if (ok) c++; else w++; nextW();
+  });
+  nextW();
+};
+R.balance = (it, el) => {
+  const pan = (x, items) => `<g><line x1="${x - 55}" y1="70" x2="${x + 55}" y2="70" stroke="#2c2380" stroke-width="4"/><path d="M${x - 50} 70 Q${x} 100 ${x + 50} 70" fill="#ece9ff" stroke="#2c2380" stroke-width="2"/><text x="${x}" y="64" text-anchor="middle" font-size="22">${items}</text></g>`;
+  const scale = (l, r) => `<svg viewBox="0 0 300 120" width="300" height="120"><polygon points="150,30 140,112 160,112" fill="#2c2380"/><line x1="60" y1="30" x2="240" y2="30" stroke="#2c2380" stroke-width="5" stroke-linecap="round"/><line x1="70" y1="30" x2="70" y2="68" stroke="#999"/><line x1="230" y1="30" x2="230" y2="68" stroke="#999"/>${pan(70, l)}${pan(230, r)}<rect x="125" y="110" width="50" height="8" rx="3" fill="#2c2380"/></svg>`;
+  const api = { sel: null, ready: () => api.sel != null, score: () => (api.sel === it.ans ? 1 : 0) };
+  el.innerHTML = `<div class="q">${tr('الميزانان متوازنان:', 'These two scales are balanced:')}</div>
+    <div class="svgbox" style="flex-direction:column;align-items:center">${scale(it.s1[0], it.s1[1])}${scale(it.s2[0], it.s2[1])}</div>
+    <div class="q" style="font-size:16px">${tr(`كم 🔺 تحتاج لتوازن ${it.ask} ؟`, `How many 🔺 balance ${it.ask} ?`)}</div>
+    <div class="opts">${shuffle(it.opts.map((_, i) => i)).map(i => `<button class="opt" data-i="${i}">${it.opts[i]} 🔺</button>`).join('')}</div>`;
+  selectable(el, '.opt', api); return api;
+};
+R.num = (it, el) => {
+  const api = { ready: () => $('#ni').value !== '', score: () => (+$('#ni').value === it.ans ? 1 : 0) };
+  el.innerHTML = `<div class="q">${T(it.q)}</div>${it.big ? `<div class="big" style="direction:ltr;font-size:${it.big.length > 6 ? 28 : 52}px">${it.big}</div>` : ''}<input class="numin" id="ni" type="number" inputmode="numeric" placeholder="?">`;
+  $('#ni').oninput = () => api.onReady && api.onReady(); return api;
+};
+R.ops = (it, el) => {
+  const O = ['+', '−', '×', '÷'], J = { '+': '+', '−': '-', '×': '*', '÷': '/' }, NS = it.nums.length - 1; const sel = Array(NS).fill(null);
+  const val = () => { if (sel.includes(null)) return null; try { return Function('return ' + it.nums.map((n, i) => n + (i < NS ? J[O[sel[i]]] : '')).join(''))(); } catch (e) { return null; } };
+  const api = { ready: () => !sel.includes(null), score: () => (Math.abs(val() - it.target) < 1e-9 ? 1 : 0) };
+  const draw = () => {
+    el.innerHTML = `<div class="q">${tr('اضغط على الدوائر لاختيار العمليات حتى تصبح المعادلة صحيحة', 'Tap the circles to choose operations so the equation is true')}<small>${tr('تذكّر: × و ÷ تُحسبان قبل + و −', 'Remember: × and ÷ come before + and −')}</small></div>
+      <div class="eq">${it.nums.map((n, i) => `<span>${n}</span>${i < NS ? `<button class="opbtn" data-i="${i}">${sel[i] == null ? '?' : O[sel[i]]}</button>` : ''}`).join('')}<span>= ${it.target}</span></div>`;
+    el.querySelectorAll('.opbtn').forEach(b => b.onclick = () => { const i = +b.dataset.i; sel[i] = sel[i] == null ? 0 : (sel[i] + 1) % 4; draw(); keepBtn(el); api.onReady && api.onReady(); });
+  };
+  draw(); return api;
+};
+R.pyramid3 = (it, el) => {
+  // bottom 2 x 4 ; top 16 -> x = 5
+  const api = { ready: () => $('#px').value !== '', score: () => (+$('#px').value === 5 ? 1 : 0) };
+  el.innerHTML = `<div class="q">${tr('كل مربع = مجموع المربعين تحته مباشرة. ما العدد المفقود في الأسفل؟', 'Each box = the sum of the two boxes right below it. What is the missing number at the bottom?')}</div>
+    <div class="pyr"><div><span>16</span></div><div><span class="e"></span><span class="e"></span></div><div><span>2</span><input id="px" type="number" inputmode="numeric" placeholder="?"><span>4</span></div></div>`;
+  $('#px').oninput = () => api.onReady && api.onReady(); return api;
+};
+R.pyramid = (it, el) => {
+  // bottom 3 x 5 2 ; top 41  → x = 7
+  const api = { ready: () => $('#px').value !== '', score: () => (+$('#px').value === 7 ? 1 : 0) };
+  el.innerHTML = `<div class="q">${tr('كل مربع = مجموع المربعين تحته مباشرة. ما العدد المفقود في الأسفل؟', 'Each box = the sum of the two boxes right below it. What is the missing number at the bottom?')}</div>
+    <div class="pyr"><div><span>41</span></div><div><span class="e"></span><span class="e"></span></div><div><span class="e"></span><span class="e"></span><span>7</span></div><div><span>3</span><input id="px" type="number" inputmode="numeric" placeholder="?"><span>5</span><span>2</span></div></div>`;
+  $('#px').oninput = () => api.onReady && api.onReady(); return api;
+};
+R.letters = (it, el) => {
+  const d = LANG === 'ar' ? it.ar : it.en; const pick = [];
+  const word = () => pick.map(i => d.letters[i]).join('');
+  const api = { ready: () => pick.length === d.letters.length, score: () => (d.words.includes(word()) ? 1 : 0) };
+  const draw = () => {
+    el.innerHTML = `<div class="q">${tr('كوّن كلمة لها معنى باستخدام كل الحروف', 'Make a real word using ALL the letters')}<small>${it.hint ? T(it.hint) : tr('كلمة لها علاقة بمادة التكنولوجيا 😉', 'A word related to technology 😉')}</small></div>
+      <div class="answer" style="direction:${LANG === 'ar' ? 'rtl' : 'ltr'}">${pick.length ? word() : '…'}</div>
+      <div class="tiles">${d.letters.map((l, i) => `<button class="tile ${pick.includes(i) ? 'used' : ''}" data-i="${i}">${l}</button>`).join('')}</div>
+      <div class="center"><button class="btn lt sm" id="bk">⌫ ${tr('مسح آخر حرف', 'Undo')}</button></div>`;
+    el.querySelectorAll('.tile').forEach(b => b.onclick = () => { pick.push(+b.dataset.i); draw(); keepBtn(el); api.onReady && api.onReady(); });
+    $('#bk').onclick = () => { pick.pop(); draw(); keepBtn(el); api.onReady && api.onReady(); };
+  };
+  draw(); return api;
+};
+R.order = (it, el) => {
+  const d = LANG === 'ar' ? it.ar : it.en; const pick = [];
+  const sent = () => pick.map(i => d.tiles[i]).join(' ');
+  const api = { ready: () => pick.length === d.tiles.length, score: () => (d.ok.includes(sent()) ? 1 : 0) };
+  const draw = () => {
+    el.innerHTML = `<div class="q">${tr('رتّب الكلمات لتكوّن جملة صحيحة ومفيدة', 'Put the words in order to make a correct sentence')}<small>${tr('اضغط الكلمات بالترتيب، واضغط كلمة في الجملة لإزالتها', 'Tap words in order; tap a word in the sentence to remove it')}</small></div>
+      <div class="answer">${pick.map((i, k) => `<button class="tile" data-k="${k}">${d.tiles[i]}</button>`).join('') || '…'}</div>
+      <div class="tiles">${d.tiles.map((w, i) => `<button class="tile ${pick.includes(i) ? 'used' : ''}" data-i="${i}">${w}</button>`).join('')}</div>`;
+    el.querySelectorAll('.tiles .tile').forEach(b => b.onclick = () => { pick.push(+b.dataset.i); draw(); keepBtn(el); api.onReady && api.onReady(); });
+    el.querySelectorAll('.answer .tile').forEach(b => b.onclick = () => { pick.splice(+b.dataset.k, 1); draw(); keepBtn(el); api.onReady && api.onReady(); });
+  };
+  draw(); return api;
+};
+R.ninedots = (it, el) => {
+  const G = [100, 160, 220], pts = [];
+  const dots = []; G.forEach(y => G.forEach(x => dots.push([x, y])));
+  const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+  const covered = d => { for (let i = 1; i < pts.length; i++) if (segDist(d, pts[i - 1], pts[i]) < 13) return true; return false; };
+  const api = { ready: () => pts.length === 5, score: () => (pts.length === 5 && dots.every(covered) ? 1 : 0) };
+  const draw = () => {
+    const lines = pts.slice(1).map((p, i) => `<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${p[0]}" y2="${p[1]}" stroke="#ff8a3d" stroke-width="6" stroke-linecap="round"/>`).join('');
+    $('#nd').innerHTML = `<rect x="0" y="0" width="320" height="320" fill="transparent"/>${lines}${dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="${pts.length > 1 && covered([x, y]) ? '#17b890' : '#2c2380'}"/>`).join('')}${pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#ff8a3d" stroke-width="3"/>`).join('')}`;
+    $('#ndc').textContent = `${Math.max(0, pts.length - 1)} / 4 ${tr('خطوط', 'lines')}`;
+    api.onReady && api.onReady();
+  };
+  el.innerHTML = `<div class="q">${tr('صِل النقاط التسع بـ 4 خطوط مستقيمة متصلة فقط، دون أن ترفع القلم', 'Connect all 9 dots with only 4 straight connected lines, without lifting your pen')}<small>${tr('اضغط في أي مكان لتحديد بداية الخط ونهاية كل خط', 'Tap anywhere to set the start and the end of each line')}</small></div>
+    <div class="canvasbox"><svg id="nd" viewBox="0 0 320 320" width="320" height="320"></svg></div>
+    <div class="row" style="justify-content:center;margin-top:8px"><span class="mu" id="ndc"></span><button class="btn lt sm" id="ndu">⌫ ${tr('تراجع', 'Undo')}</button><button class="btn lt sm" id="ndr">↺ ${tr('من جديد', 'Restart')}</button></div>`;
+  const svg = $('#nd');
+  svg.addEventListener('pointerdown', e => { if (pts.length >= 5) return; const r = svg.getBoundingClientRect(); let x = (e.clientX - r.left) * 320 / r.width, y = (e.clientY - r.top) * 320 / r.height; for (const d of dots) if (Math.hypot(d[0] - x, d[1] - y) < 18) { x = d[0]; y = d[1]; } pts.push([x, y]); draw(); });
+  $('#ndu').onclick = () => { pts.pop(); draw(); }; $('#ndr').onclick = () => { pts.length = 0; draw(); };
+  draw(); api._pts = pts; return api;
+};
+R.matches = (it, el) => {
+  // seven segments: a b c d e f g
+  const DIG = { 'abcdef': 0, 'bc': 1, 'abdeg': 2, 'abcdg': 3, 'bcfg': 4, 'acdfg': 5, 'acdefg': 6, 'abc': 7, 'abcdefg': 8, 'abcdfg': 9 };
+  const init = it.init || { d1: 'acdfg', op: 'hv', d2: 'abc', d3: 'abdeg' };
+  let st = JSON.parse(JSON.stringify(init)), sel = null, moved = false;
+  const segXY = { a: [0, 0, 1, 0], b: [1, 0, 1, 1], c: [1, 1, 1, 2], d: [0, 2, 1, 2], e: [0, 1, 0, 2], f: [0, 0, 0, 1], g: [0, 1, 1, 1] };
+  const decode = s => DIG[[...s].sort().join('')];
+  const api = { ready: () => true, score: () => { const a = decode(st.d1), b = decode(st.d2), c = decode(st.d3); if (a == null || b == null || c == null) return 0; let op = st.op.includes('h') ? (st.op.includes('v') ? '+' : '-') : null; if (!op) return 0; return (op === '+' ? a + b : a - b) === c ? 1 : 0; } };
+  const draw = () => {
+    let o = ''; const W = 46, H = 46;
+    const stick = (x1, y1, x2, y2, on, key, movable) => {
+      const isSel = sel === key;
+      if (!on) return `<g class="slot" data-k="${key}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${sel ? '#8f84ff' : '#4a5078'}" stroke-opacity="${sel ? 1 : .22}" stroke-width="${sel ? 6 : 3}" stroke-dasharray="4 6" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-opacity="0.01" stroke-width="22"/></g>`;
+      return `<g class="${movable ? 'stk' : ''}" data-k="${key}" style="cursor:${movable ? 'pointer' : 'default'}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isSel ? '#ff8a3d' : '#f4d35e'}" stroke-width="9" stroke-linecap="round"/><circle cx="${x2 > x1 ? x2 : x1}" cy="${y2 > y1 ? y1 : y2}" r="5.5" fill="#d1495b"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-opacity="0.01" stroke-width="24"/></g>`;
+    };
+    const digit = (slot, ox) => Object.keys(segXY).map(s => { const [x1, y1, x2, y2] = segXY[s]; return stick(ox + x1 * W + (x1 === x2 ? 0 : 6), 20 + y1 * H + (y1 === y2 ? 0 : 6), ox + x2 * W - (x1 === x2 ? 0 : 6), 20 + y2 * H - (y1 === y2 ? 0 : 6), st[slot].includes(s), slot + ':' + s, true); }).join('');
+    o += digit('d1', 14);
+    o += stick(86, 66, 126, 66, st.op.includes('h'), 'op:h', true) + stick(106, 46, 106, 86, st.op.includes('v'), 'op:v', true);
+    o += digit('d2', 146);
+    o += stick(214, 58, 250, 58, true, 'eq1', false) + stick(214, 76, 250, 76, true, 'eq2', false);
+    o += digit('d3', 268);
+    $('#mt').innerHTML = o;
+    $('#mt').querySelectorAll('.stk').forEach(g => g.onclick = () => { if (moved) return; sel = sel === g.dataset.k ? null : g.dataset.k; draw(); });
+    $('#mt').querySelectorAll('.slot').forEach(g => g.onclick = () => {
+      if (!sel || moved) return; const [fs, fk] = sel.split(':'), [ts, tk] = g.dataset.k.split(':');
+      st[fs] = st[fs].replace(fk, ''); st[ts] += tk; sel = null; moved = true; draw();
+    });
+    $('#mstat').textContent = moved ? tr('✔ حرّكت عوداً واحداً', '✔ You moved one stick') : sel ? tr('الآن اضغط على مكان فارغ (متقطع)', 'Now tap an empty (dashed) place') : tr('اضغط على عود لتحريكه', 'Tap a stick to pick it up');
+  };
+  el.innerHTML = `<div class="q">${tr('المعادلة خاطئة! حرّك عوداً واحداً فقط لتصبح صحيحة', 'The equation is wrong! Move just ONE stick to make it true')}</div>
+    <div class="canvasbox"><svg id="mt" viewBox="0 0 330 135" width="330" height="135" style="background:#2a2f4f;direction:ltr"></svg></div>
+    <p class="status" id="mstat" style="margin-top:8px"></p><div class="center"><button class="btn lt sm" id="mr">↺ ${tr('إعادة', 'Reset')}</button></div>`;
+  $('#mr').onclick = () => { st = JSON.parse(JSON.stringify(init)); sel = null; moved = false; draw(); };
+  draw(); api._st = () => st; return api;
+};
+
+/* =========================================================
+   END OF TEST
+   ========================================================= */
+function finishTest() {
+  const r = ITEMS.map(it => { const x = ST.res[it.id] || { s: 0, t: 0 }; return [x.s, x.t]; });
+  const ex = {}; ITEMS.forEach(it => { const x = ST.res[it.id]; if (x && x.x) ex[it.id] = x.x; });
+  const A = analyse({ c: ST.cls, n: ST.name, r, x: ex });
+  if (!ST.code) {
+    const du = Math.round((Date.now() - ST.start) / 1000);
+    ST.code = AIT.code('Mind Challenge', ST.cls, ST.name, { a: 'mind56', p: A.total, l: ST.lang, ts: ST.start, du, r, x: ex, t: Date.now() });
+    ST.done = true; save();
+  }
+  setLang('en');
+  const sorted = DOM_ORDER.slice().sort((a, b) => A.p[b] - A.p[a]);
+  const bar = d => { const v = Math.round(A.p[d] * 100); return `<div class="dbar"><span>${DOMS[d].ic} ${DOMS[d].en}</span><span class="t"><i style="width:${Math.max(4, v)}%;background:${v >= 75 ? '#16a34a' : v >= 50 ? '#2563eb' : v >= 25 ? '#d97706' : '#ef4d68'}"></i></span><b>${v}%</b></div>`; };
+  const summary = `<div class="card" style="max-width:760px;margin:14px auto">
+    <h2>🧠 Your thinking profile</h2>
+    <p class="mu">You are <b style="color:var(--pr)">${PROFILE[sorted[0]][1]}</b>. Here is how you did in each area:</p>
+    ${sorted.map(bar).join('')}
+    <div class="two" style="margin-top:10px">
+      <div class="box g"><h3>💪 Your super powers</h3><ul>${sorted.slice(0, 2).map(d => `<li><b>${DOMS[d].en}</b>: ${TXT[d].s[1]}</li>`).join('')}</ul></div>
+      <div class="box o"><h3>🌱 Keep practising</h3><ul>${sorted.slice(-2).reverse().map(d => `<li><b>${DOMS[d].en}</b>: try ${TXT[d].r[1].replace(/\.$/, '').toLowerCase()}.</li>`).join('')}</ul></div>
+    </div>
+    <p class="mu" style="font-size:12.5px;margin-top:8px">This is not an IQ score. It shows your strengths today, and every area grows with practice! 🌟</p></div>`;
+  app.innerHTML = `<div class="center stage" style="margin-top:14px"><div class="done">🎉</div><h2>Well done, <span dir="auto">${esc(ST.name)}</span>!</h2><p class="mu">You finished all the challenges. We are proud of you! 🌟</p></div>
+  <div id="certA"></div>
+  <div class="foot"><a id="newst">New student on this device (teacher)</a></div>`;
+  AIT.cert($('#certA'), { icon: '🧠', brand: 'MIND CHALLENGE', name: ST.name, cls: ST.cls,
+    achievement: 'the Mind Challenge: 31 challenges in 8 thinking areas', stars: 0,
+    boxes: [['Challenges', '31 / 31 ✔'], ['Thinking areas', '8']], code: ST.code, by: 'Mind Challenge by Mahmoud Shehada · Alrazi School', after: summary });
+  $('#newst').onclick = () => { const c = prompt('Teacher code:'); if (c && isTeacher(c.trim())) { localStorage.removeItem(KEY); ST = null; QL = 'en'; screenStart(); } else if (c) toast('Wrong code'); };
+}
+
+/* =========================================================
+   ANALYSIS (relative to the group, not IQ)
+   ========================================================= */
+const LEVELS = [[80, 'نجم متألّق', 'Shining star', '🌟', '#7c3aed'], [60, 'متميّز', 'Excellent', '✨', '#2563eb'], [40, 'يتقدّم بثبات', 'Steady progress', '👍', '#16a34a'], [20, 'في طريقه للتميّز', 'On the way up', '🌱', '#d97706'], [0, 'يحتاج دعماً ومتابعة', 'Needs support', '🤝', '#dc2626']];
+const levelOf = v => LEVELS.find(l => v >= l[0]);
+const colorOf = v => levelOf(v)[4];
+const stars = v => '★'.repeat(Math.min(5, 1 + Math.floor(v / 20))) + '☆'.repeat(5 - Math.min(5, 1 + Math.floor(v / 20)));
+function analyse(o) {
+  const g = gradeOf(o.c), byId = {}; ITEMS.forEach((it, i) => byId[it.id] = { s: (o.r[i] || [0, 0])[0] / 100, t: (o.r[i] || [0, 0])[1], it });
+  const p = {}; DOM_ORDER.forEach(d => { const its = ITEMS.filter(x => x.dom === d); p[d] = its.reduce((a, x) => a + byId[x.id].s, 0) / its.length; });
+  const timed = ITEMS.filter(it => it.t);
+  let fastWrong = 0, timeouts = 0, useSum = 0;
+  timed.forEach(it => { const b = byId[it.id], use = b.t / it.t; useSum += use; if (b.s < .5 && use < .15) fastWrong++; if (b.t >= it.t - 1) timeouts++; });
+  const acc = timed.reduce((a, it) => a + byId[it.id].s, 0) / timed.length, use = useSum / timed.length;
+  const total = Math.round(DOM_ORDER.reduce((a, d) => a + p[d], 0) / 8 * 100);
+  return { g, p, byId, acc, use, fastWrong, timeouts, total, x: o.x || {} };
+}
+const prank = (v, arr) => { const below = arr.filter(a => a < v - 1e-9).length, eq = arr.filter(a => Math.abs(a - v) < 1e-9).length; return Math.round((below + eq / 2) / arr.length * 100); };
+function relate(list) {
+  list.forEach(x => {
+    const sameG = list.filter(y => y.A.g === x.A.g), peers = sameG.length >= 5 ? sameG : list.length >= 5 ? list : null;
+    x.peers = peers ? peers.length : 0; x.peerType = peers ? (peers === sameG ? 'grade' : 'all') : 'abs';
+    x.rel = {}; DOM_ORDER.forEach(d => x.rel[d] = peers ? prank(x.A.p[d], peers.map(y => y.A.p[d])) : Math.round(x.A.p[d] * 100));
+    x.score = peers ? prank(x.A.total, peers.map(y => y.A.total)) : x.A.total;
+  });
+}
+const TXT = {
+  analytic: { s: ['يكتشف القواعد والأنماط المخفية ويرى العلاقات بين الأشكال.', 'Discovers hidden rules and patterns and sees how shapes relate.'], w: ['يحتاج تدريباً على ملاحظة ما يتغيّر في الصف والعمود خطوة بخطوة.', 'Needs practice noticing what changes across rows and columns, step by step.'], r: ['ألغاز «ما الشيء الناقص؟» وسودوكو الأشكال.', '"What\'s missing?" puzzles and shape sudoku.'] },
+  logic: { s: ['يربط المعلومات ببعضها ويستنتج النتيجة الصحيحة.', 'Connects information and reaches the right conclusion.'], w: ['يتسرّع قبل قراءة كل الشروط؛ يفيده أن يقرأ الشرط ثم يجرّب.', 'Rushes before reading all clues; reading each clue and testing helps.'], r: ['ألغاز «من يجلس أين؟» والبرمجة بالكتل (Scratch/MakeCode).', '"Who sits where?" puzzles and block coding (Scratch/MakeCode).'] },
+  spatial: { s: ['يتخيّل الأشكال ويدوّرها في ذهنه بمهارة؛ مؤشر جميل للتصميم والهندسة.', 'Pictures and rotates shapes in his mind, a great sign for design and engineering.'], w: ['يحتاج تدريباً على تخيّل الأشكال من زوايا مختلفة.', 'Needs practice imagining shapes from different angles.'], r: ['الليغو، التانغرام، وMinecraft.', 'LEGO, tangrams and Minecraft.'] },
+  memory: { s: ['يتذكّر جيداً ما يراه ويستعمله مباشرة.', 'Remembers well what he sees and uses it right away.'], w: ['تُتعبه التعليمات الطويلة؛ يفيده تقسيم المهمة إلى خطوات قصيرة.', 'Long instructions tire him; short steps help.'], r: ['ألعاب التذكّر وبطاقات الذاكرة.', 'Memory games and matching cards.'] },
+  speed: { s: ['سريع ومنتبه في المهام البصرية.', 'Quick and attentive in visual tasks.'], w: ['يحتاج وقتاً أطول؛ يُنصح بإعطائه وقتاً كافياً.', 'Needs a bit more time; give him enough time.'], r: ['تحديات قصيرة على الوقت، وألعاب التركيز.', 'Short timed challenges and focus games.'] },
+  numeric: { s: ['يتعامل مع الأرقام بمرونة ويرى العلاقات بينها.', 'Works flexibly with numbers and sees their relationships.'], w: ['يحتاج دعماً في الحساب الذهني.', 'Needs support with mental maths.'], r: ['ألغاز الأرقام والحساب الذهني اليومي.', 'Number puzzles and daily mental maths.'] },
+  verbal: { s: ['يفهم معاني الكلمات وعلاقاتها ويرتّب الجمل جيداً.', 'Understands words and their relationships and builds sentences well.'], w: ['يحتاج تنمية المفردات والقراءة.', 'Needs to grow vocabulary and reading.'], r: ['القراءة اليومية وألعاب الكلمات.', 'Daily reading and word games.'] },
+  creative: { s: ['يفكّر خارج الصندوق ولا تخدعه الأسئلة الماكرة.', 'Thinks outside the box and is not fooled by trick questions.'], w: ['يختار أول إجابة تخطر بباله؛ يفيده أن يسأل نفسه «هل هناك فكرة أخرى؟».', 'Picks the first answer that comes to mind; asking "is there another idea?" helps.'], r: ['ألغاز التفكير الجانبي ومشاريع الابتكار.', 'Lateral-thinking puzzles and innovation projects.'] }
+};
+const PROFILE = { analytic: ['المحلّل الذكي 🧩', 'The Analyst 🧩'], logic: ['المفكّر المنطقي 🧠', 'The Logician 🧠'], spatial: ['المهندس البصري 🧊', 'The Visual Engineer 🧊'], memory: ['صاحب الذاكرة القوية 💡', 'The Memory Master 💡'], speed: ['البرق السريع ⚡', 'The Lightning ⚡'], numeric: ['صديق الأرقام 🔢', 'The Number Friend 🔢'], verbal: ['البليغ اللغوي 📖', 'The Wordsmith 📖'], creative: ['المبدع المبتكر 🎨', 'The Innovator 🎨'] };
+const L2 = a => (LANG === 'ar' ? a[0] : a[1]);
+const topDom = x => DOM_ORDER.slice().sort((a, b) => x.rel[b] - x.rel[a] || x.A.p[b] - x.A.p[a])[0];
+function radarSVG(rel) {
+  const N = 8, cx = 160, cy = 150, R0 = 105; let o = '';
+  const P = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N, r = R0 * Math.max(4, v) / 100; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  [20, 40, 60, 80, 100].forEach(v => o += `<polygon points="${DOM_ORDER.map((d, i) => P(i, v).join(',')).join(' ')}" fill="none" stroke="${v === 50 ? '#9aa0c8' : '#e3e5f2'}"/>`);
+  DOM_ORDER.forEach((d, i) => { const [x, y] = P(i, 100); o += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e3e5f2"/>`; const [lx, ly] = P(i, 116); o += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="20">${DOMS[d].ic}</text>`; });
+  o += `<polygon points="${DOM_ORDER.map((d, i) => P(i, rel[d]).join(',')).join(' ')}" fill="rgba(91,75,219,.25)" stroke="#5b4bdb" stroke-width="2.5"/>`;
+  DOM_ORDER.forEach((d, i) => { const [x, y] = P(i, rel[d]); o += `<circle cx="${x}" cy="${y}" r="4" fill="${colorOf(rel[d])}"/>`; });
+  return `<svg viewBox="0 0 320 300" width="320" height="300">${o}</svg>`;
+}
+function reportHTML(x) {
+  const o = x.o, A = x.A, sorted = DOM_ORDER.slice().sort((a, b) => x.rel[b] - x.rel[a] || A.p[b] - A.p[a]);
+  const lv = levelOf(x.score), top = sorted.slice(0, 2), low = sorted.slice(-2).reverse();
+  let style;
+  if (A.fastWrong >= 4) style = tr('⚡ يتسرّع أحياناً: يجيب بسرعة كبيرة قبل أن يتأكّد. يفيده التمهّل قليلاً.', '⚡ Sometimes rushes: answers very fast before checking. Slowing down a little helps.');
+  else if (A.acc >= .75 && A.use < .4) style = tr('🚀 سريع ودقيق: يصل للإجابة بثقة.', '🚀 Fast and accurate: reaches answers confidently.');
+  else if (A.acc >= .6) style = tr('🎯 متأنٍّ ودقيق: يأخذ وقته ويصل غالباً للإجابة الصحيحة.', '🎯 Careful and accurate: takes his time and usually gets it right.');
+  else if (A.use > .7) style = tr('🐢 يحتاج وقتاً أطول، ويستفيد من تعلّم خطوات حل المشكلات.', '🐢 Needs more time and benefits from learning problem-solving steps.');
+  else style = tr('🔄 أسلوب متوازن، ويتحسّن بالتدريب.', '🔄 Balanced style that improves with practice.');
+  const notes = [], s = id => A.byId[id].s;
+  if (s('match') >= 1) notes.push(tr('✨ حلّ لغز أعواد الثقاب: يرى المشكلة من زاوية جديدة.', '✨ Solved the matchstick puzzle: sees problems from a new angle.'));
+  if (s('kg') >= 1 && s('apple') >= 1) notes.push(tr('🧘 لم تخدعه الأسئلة الماكرة: يقرأ السؤال بتركيز.', '🧘 Not fooled by the trick questions: reads carefully.'));
+  if (A.x.corsi && A.x.corsi.span) notes.push(tr(`🧠 مدى الذاكرة البصرية: ${A.x.corsi.span} عناصر.`, `🧠 Visual memory span: ${A.x.corsi.span} items.`));
+  if (A.x.sym) notes.push(tr(`⚡ مطابقة الرموز: ${A.x.sym.c} صحيحة و${A.x.sym.w} خاطئة في 40 ثانية.`, `⚡ Symbol match: ${A.x.sym.c} correct, ${A.x.sym.w} wrong in 40 s.`));
+  if (A.x.stroop) notes.push(tr(`🎨 تحدي الألوان: ${A.x.stroop.c} صحيحة و${A.x.stroop.w} خاطئة في 30 ثانية.`, `🎨 Colour challenge: ${A.x.stroop.c} correct, ${A.x.stroop.w} wrong in 30 s.`));
+  if (A.timeouts >= 4) notes.push(tr(`⏱️ انتهى الوقت قبل أن يجيب في ${A.timeouts} أسئلة.`, `⏱️ Ran out of time on ${A.timeouts} questions.`));
+  const cmp = x.peerType === 'abs' ? tr('نسبة الإنجاز (عدد الطلاب أقل من 5، لذا لا توجد مقارنة)', 'Achievement % (fewer than 5 students, so no comparison)')
+    : tr(`مقارنةً بـ <span class="ltr">${x.peers}</span> طالباً ${x.peerType === 'grade' ? 'من الصف نفسه' : 'في هذه المجموعة'}`, `compared with ${x.peers} students ${x.peerType === 'grade' ? 'in the same grade' : 'in this group'}`);
+  const d = new Date(o.ts);
+  return `<div class="report" id="rep">
+    <div class="rhead">
+      <div><div class="badge">${tr(SCHOOL_AR, SCHOOL_EN)}</div><h2 style="margin-top:6px">${esc(o.n)}</h2>
+        <div class="mu">${tr('الشعبة', 'Class')}: <b class="ltr">${esc(o.c)}</b> · ${d.toLocaleDateString(LANG === 'ar' ? 'ar-AE' : 'en-GB')} · ${tr('المدة', 'Time')}: ${Math.round(o.du / 60)} ${tr('دقيقة', 'min')} · ${o.l === 'ar' ? 'العربية' : 'English'}</div>
+        <div style="margin-top:8px;font-weight:900;font-size:18px">${tr('النمط الذهني', 'Thinking profile')}: <span style="color:var(--pr)">${L2(PROFILE[sorted[0]])}</span></div></div>
+      <div class="iqbig" style="background:${lv[4]}"><span>${tr('المؤشر النسبي', 'Relative index')}</span><b>${x.score}<small style="font-size:18px">/100</small></b><span style="font-size:20px;letter-spacing:2px">${stars(x.score)}</span><br><span>${lv[3]} ${L2([lv[1], lv[2]])}</span><br><span style="font-size:11.5px">${cmp}</span></div>
+    </div>
+    <div class="two" style="margin-top:12px">
+      <div class="center">${radarSVG(x.rel)}</div>
+      <div>${sorted.map(dd => { const v = x.rel[dd]; return `<div class="dbar"><span>${DOMS[dd].ic} ${T(DOMS[dd])}</span><span class="t"><i style="width:${Math.max(3, v)}%;background:${colorOf(v)}"></i></span><b style="color:${colorOf(v)}">${v}</b></div><div class="mu" style="font-size:11.5px;margin:-4px 0 4px;padding-inline-start:4px">${tr('الإنجاز', 'Achieved')}: ${Math.round(A.p[dd] * 100)}%</div>`; }).join('')}
+        <p class="mu" style="font-size:12px">${x.peerType === 'abs' ? tr('الأرقام = نسبة ما أنجزه في كل مجال', 'Numbers = % achieved in each area') : tr('الرقم = ترتيبه النسبي بين زملائه من 100 (50 = في المنتصف)', 'Number = relative standing among peers out of 100 (50 = middle)')}</p></div>
+    </div>
+    <div class="two" style="margin-top:12px">
+      <div class="box g"><h3>💪 ${tr('نقاط القوة', 'Strengths')}</h3><ul>${top.map(dd => `<li><b>${T(DOMS[dd])}</b>: ${L2(TXT[dd].s)}</li>`).join('')}</ul></div>
+      <div class="box o"><h3>🌱 ${tr('فرص للنمو', 'Room to grow')}</h3><ul>${low.map(dd => `<li><b>${T(DOMS[dd])}</b>: ${L2(TXT[dd].w)}<br><span class="mu">💡 ${tr('أنشطة مقترحة', 'Try')}: ${L2(TXT[dd].r)}</span></li>`).join('')}</ul></div>
+    </div>
+    <div class="box" style="margin-top:12px"><h3>🧭 ${tr('أسلوب التفكير والملاحظات', 'Thinking style & notes')}</h3><ul><li>${style}</li>${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">${tr('تفاصيل كل سؤال', 'Item details')}</summary>
+      <table class="tbl" style="margin-top:8px"><tr><th>#</th><th>${tr('السؤال', 'Item')}</th><th>${tr('المجال', 'Area')}</th><th>${tr('النتيجة', 'Result')}</th><th>${tr('الوقت', 'Time')}</th></tr>
+      ${ITEMS.map((it, i) => { const b = A.byId[it.id]; return `<tr><td>${i + 1}</td><td class="nm">${L2(ITEM_NAMES[it.id])}</td><td>${DOMS[it.dom].ic}</td><td>${b.s >= 1 ? '✅' : b.s <= 0 ? '❌' : Math.round(b.s * 100) + '%'}</td><td>${b.t}${'s'}${it.t ? ' / ' + it.t : ''}</td></tr>`; }).join('')}</table></details>
+    <p class="disc">${tr('ℹ️ هذا مؤشر نسبي يقارن أداء الطالب بزملائه في المجموعة نفسها، وليس اختبار ذكاء (IQ) ولا يُستخدم للتشخيص. الهدف: اكتشاف نقاط القوة وتوجيه الدعم بطريقة إيجابية.', 'ℹ️ This is a relative index comparing the student with peers in the same group. It is NOT an IQ test and must not be used for diagnosis. Its purpose is to discover strengths and guide support positively.')}</p>
+  </div>`;
+}
+
+/* =========================================================
+   TEACHER PAGE
+   ========================================================= */
+const TEACHER_SALT = 'razi-iq|';
+function teacherLogin() {
+  const c = prompt(tr('أدخل رمز المعلم:', 'Enter the teacher code:'));
+  if (c == null) return;
+  if (!isTeacher(c.trim())) return toast(tr('رمز غير صحيح', 'Wrong code'));
+  teacherPage();
+}
+let TD = { list: [], sort: 'score', cls: '' };
+function teacherPage() {
+  setLang(LANG);
+  let saved = ''; try { saved = localStorage.getItem('razi-jr-teacher') || ''; } catch (e) { }
+  app.innerHTML = `
+  <div class="row noprint" style="justify-content:space-between;margin-top:6px"><h1 style="font-size:24px">👨‍🏫 ${tr('لوحة المعلم', 'Teacher dashboard')}</h1>
+    <div class="langs" style="margin:0"><button data-l="ar" class="${LANG === 'ar' ? 'on' : ''}">ع</button><button data-l="en" class="${LANG === 'en' ? 'on' : ''}">EN</button><button id="exit">✖</button></div></div>
+  <div class="card noprint">
+    <h3 style="margin-top:0">${tr('الصق رموز الطلاب هنا (كل الرموز معاً)', 'Paste all student codes here')}</h3>
+    <p class="mu" style="font-size:13px">${tr('الصق عمود الإجابات كاملاً من Excel أو النموذج؛ البرنامج يلتقط الرموز تلقائياً. كلما زاد عدد الطلاب كانت المقارنة النسبية أدق (5 طلاب على الأقل).', 'Paste the whole answers column; codes are detected automatically. More students = fairer relative comparison (at least 5).')}</p>
+    <textarea id="codes" placeholder="RZJ-....">${esc(saved)}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="an">📊 ${tr('تحليل النتائج', 'Analyse results')}</button><button class="btn lt" id="clr">${tr('مسح', 'Clear')}</button></div>
+    <p class="mu" id="parseMsg" style="margin-top:8px"></p>
+  </div>
+  <div id="tres"></div>`;
+  document.querySelectorAll('.langs button[data-l]').forEach(b => b.onclick = () => { LANG = b.dataset.l; teacherPage(); });
+  $('#exit').onclick = () => { if (ST && ST.done) finishTest(); else if (ST && ST.idx) next(); else screenStart(); };
+  $('#clr').onclick = () => { $('#codes').value = ''; try { localStorage.removeItem('razi-jr-teacher'); } catch (e) { } $('#tres').innerHTML = ''; };
+  $('#an').onclick = parseCodes;
+  if (saved) parseCodes();
+}
+function parseCodes() {
+  const txt = $('#codes').value; try { localStorage.setItem('razi-jr-teacher', txt); } catch (e) { }
+  const found = txt.match(/RZJ-[A-Za-z0-9_-]+-[0-9a-f]{6}/g) || [];
+  let bad = 0; const map = new Map();
+  for (const c of found) { const o = decodeResult(c); if (!o || o.bad) { bad++; continue; } const k = o.c + '|' + o.n, prev = map.get(k); if (!prev || (o.ts || 0) >= (prev.ts || 0)) map.set(k, o); }
+  TD.list = [...map.values()].map(o => ({ o, A: analyse(o) }));
+  relate(TD.list);
+  const dup = found.length - bad - TD.list.length;
+  $('#parseMsg').innerHTML = `✔ ${TD.list.length} ${tr('طالب', 'students')}${dup > 0 ? ` · ${dup} ${tr('رموز مكرّرة', 'duplicates')}` : ''}${bad ? ` · <span style="color:var(--rd)">${bad} ${tr('رموز تالفة أو معدّلة', 'damaged/edited codes')}</span>` : ''}${TD.list.length && TD.list.length < 5 ? ` · <span style="color:var(--ac)">${tr('أقل من 5 طلاب: تظهر نسبة الإنجاز بدل المقارنة', 'Fewer than 5: achievement % is shown instead of comparison')}</span>` : ''}`;
+  drawTeacher();
+}
+function drawTeacher() {
+  const all = TD.list, classes = [...new Set(all.map(x => x.o.c))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const list = all.filter(x => !TD.cls || x.o.c === TD.cls);
+  if (!all.length) { $('#tres').innerHTML = ''; return; }
+  const k = TD.sort;
+  list.sort((a, b) => k === 'name' ? a.o.n.localeCompare(b.o.n, 'ar') : k === 'score' ? b.score - a.score : (b.rel[k] - a.rel[k]));
+  const avgP = d => list.length ? Math.round(list.reduce((s, x) => s + x.A.p[d], 0) / list.length * 100) : 0;
+  const dist = LEVELS.map(l => list.filter(x => levelOf(x.score) === l).length);
+  $('#tres').innerHTML = `
+  <div class="card">
+    <div class="row noprint" style="justify-content:space-between">
+      <select id="fcls" style="width:auto"><option value="">${tr('كل الشعب', 'All classes')}</option>${classes.map(c => `<option ${c === TD.cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <div class="row"><button class="btn sm lt" id="csv">⬇️ Excel (CSV)</button><button class="btn sm lt" id="pr">🖨️ ${tr('طباعة الجدول', 'Print table')}</button></div>
+    </div>
+    <div class="stats"><div><b>${list.length}</b><span>${tr('طالب', 'students')}</span></div><div><b>${list.length ? Math.round(list.reduce((s, x) => s + x.A.total, 0) / list.length) : 0}%</b><span>${tr('متوسط الإنجاز', 'avg achievement')}</span></div><div><b>${dist[0]}</b><span>🌟 ${tr('نجوم متألّقة', 'shining stars')}</span></div><div><b>${dist[4]}</b><span>🤝 ${tr('يحتاجون دعماً', 'need support')}</span></div></div>
+    <h3>${tr('نسبة إنجاز المجموعة في كل مجال', 'Group achievement per area')}</h3>
+    ${DOM_ORDER.map(d => { const v = avgP(d); return `<div class="dbar"><span>${DOMS[d].ic} ${T(DOMS[d])}</span><span class="t"><i style="width:${Math.max(3, v)}%;background:${colorOf(v)}"></i></span><b style="color:${colorOf(v)}">${v}%</b></div>`; }).join('')}
+    <p class="mu" style="font-size:12px">${tr('يفيدك هذا في معرفة المجالات التي يحتاج الصف كله تدريباً عليها.', 'This shows which areas the whole class needs to practise.')}</p>
+    <h3>${tr('توزيع المستويات', 'Level distribution')}</h3>
+    <div class="row">${LEVELS.map((l, i) => `<span class="cell" style="background:${l[4]};padding:4px 10px">${l[3]} ${L2([l[1], l[2]])}: ${dist[i]}</span>`).join('')}</div>
+  </div>
+  <div class="card">
+    <p class="mu noprint" style="font-size:13px">${tr('اضغط على اسم الطالب لعرض التقرير المفصّل، واضغط عنوان العمود للترتيب. الأرقام = الترتيب النسبي من 100.', 'Tap a student for the full report. Tap a column header to sort. Numbers = relative standing out of 100.')}</p>
+    <div class="tscroll"><table class="tbl"><tr><th data-k="name">${tr('الطالب', 'Student')}</th><th>${tr('الشعبة', 'Class')}</th><th data-k="score">${tr('المؤشر', 'Index')}</th>${DOM_ORDER.map(d => `<th data-k="${d}" title="${T(DOMS[d])}">${DOMS[d].ic}</th>`).join('')}<th>${tr('الدقائق', 'Min')}</th></tr>
+    ${list.map(x => `<tr class="click" data-i="${all.indexOf(x)}"><td class="nm">${esc(x.o.n)}<br><span class="mu" style="font-size:11.5px;font-weight:400">${L2(PROFILE[topDom(x)])}</span></td><td><span class="ltr">${esc(x.o.c)}</span></td><td><span class="cell" style="background:${colorOf(x.score)};font-size:14px">${x.score}</span><br><span style="color:#f5a623;font-size:11px">${stars(x.score)}</span></td>${DOM_ORDER.map(d => `<td><span class="cell" style="background:${colorOf(x.rel[d])}">${x.rel[d]}</span></td>`).join('')}<td>${Math.round(x.o.du / 60)}</td></tr>`).join('')}</table></div>
+  </div>`;
+  $('#fcls').onchange = e => { TD.cls = e.target.value; drawTeacher(); };
+  document.querySelectorAll('.tbl th[data-k]').forEach(th => th.onclick = () => { TD.sort = th.dataset.k; drawTeacher(); });
+  document.querySelectorAll('tr.click').forEach(r_ => r_.onclick = () => openReport(TD.list[+r_.dataset.i]));
+  $('#csv').onclick = () => {
+    const head = ['Name', 'Class', 'Relative index', 'Level', 'Achievement %', ...DOM_ORDER.map(d => DOMS[d].en + ' (rel)'), ...DOM_ORDER.map(d => DOMS[d].en + ' %'), 'Minutes', 'Date'];
+    const rows = list.map(x => [x.o.n, x.o.c, x.score, levelOf(x.score)[1], x.A.total, ...DOM_ORDER.map(d => x.rel[d]), ...DOM_ORDER.map(d => Math.round(x.A.p[d] * 100)), Math.round(x.o.du / 60), new Date(x.o.ts).toLocaleDateString('en-GB')]);
+    const csv = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'mind-challenge' + (TD.cls ? '-' + TD.cls : '') + '.csv'; a.click();
+  };
+  $('#pr').onclick = () => window.print();
+}
+function openReport(x) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="row noprint" style="justify-content:center;margin-bottom:10px"><button class="btn" id="rp">🖨️ ${tr('طباعة / PDF', 'Print / PDF')}</button><button class="btn lt" id="rc">✖ ${tr('إغلاق', 'Close')}</button></div>` + reportHTML(x);
+  document.body.appendChild(m);
+  m.querySelector('#rc').onclick = () => m.remove();
+  m.querySelector('#rp').onclick = () => window.print();
+  m.onclick = e => { if (e.target === m) m.remove(); };
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+(function boot() {
+  const s = load();
+  if (s && s.name) { ST = s; LANG = s.lang; QL = s.lang; if (s.done) return finishTest(); return next(); }
+  screenStart();
+})();
+</script>
+</body>
+</html>
