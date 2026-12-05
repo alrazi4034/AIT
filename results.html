@@ -948,6 +948,58 @@ const EXTRA = {
 };
 Object.keys(EXTRA).forEach(d => EXTRA[d].forEach((pair, i) => BANK[d][i].push(...pair)));
 
+/* ---------- v7: new spatial ideas (missing piece, robot path, cube nets) replace three rotation levels ---------- */
+function foldOK(cells) {
+  const key = c => c.join(','), set = new Set(cells.map(key)); if (set.size !== 6) return false;
+  const roll = (o, d) => d === 'e' ? { t: o.w, b: o.e, e: o.t, w: o.b, n: o.n, s: o.s } : d === 'w' ? { t: o.e, b: o.w, w: o.t, e: o.b, n: o.n, s: o.s } : d === 's' ? { t: o.n, b: o.s, s: o.t, n: o.b, e: o.e, w: o.w } : { t: o.s, b: o.n, n: o.t, s: o.b, e: o.e, w: o.w };
+  const seen = new Map(), st0 = { t: 0, b: 1, n: 2, s: 3, e: 4, w: 5 }, q = [[cells[0], st0]]; seen.set(key(cells[0]), 1);
+  while (q.length) { const [c, o] = q.shift(); for (const [dx, dy, d] of [[1, 0, 'e'], [-1, 0, 'w'], [0, 1, 's'], [0, -1, 'n']]) { const nc = [c[0] + dx, c[1] + dy], k = key(nc); if (set.has(k) && !seen.has(k)) { const no = roll(o, d); seen.set(k, no.b); q.push([nc, no]); } } }
+  return seen.size === 6 && new Set(seen.values()).size === 6;
+}
+const NETS = { cross: [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], stairs: [[0, 0], [1, 0], [2, 0], [2, 1], [3, 1], [4, 1]], s222: [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]], t141: [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [3, 2]], zz: [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [1, 2]],
+  rect: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], line5: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [2, 1]], same: [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [3, 1]], sq2: [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [3, 1]], hook: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 1]], ell: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3]], u: [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1], [1, 2]], L33: [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 3]], inv2: [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2], [2, 2]] };
+const netSVG = (cs, size = 18, color = '#7d70e8') => { const w = Math.max(...cs.map(c => c[0])) + 1, h = Math.max(...cs.map(c => c[1])) + 1, p = 3; return `<svg viewBox="0 0 ${w * size + p * 2} ${h * size + p * 2}" width="${w * size + p * 2}" height="${h * size + p * 2}">${cs.map(([x, y]) => `<rect x="${p + x * size}" y="${p + y * size}" width="${size}" height="${size}" fill="${color}" stroke="#2c2380" stroke-width="1.6"/>`).join('')}</svg>`; };
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]], ARW = ['▲', '▶', '▼', '◀'];
+function robotRun(it, opt = {}) {
+  let [x, y] = it.start, d = it.dir; const prog = it.prog.slice(0, opt.skipLast ? -1 : undefined);
+  prog.forEach(([k, n], i) => { if (k === 'F') { const m = n + (opt.more === i ? 1 : 0); x += DIRS[d][0] * m; y += DIRS[d][1] * m; } else d = (d + ((k === 'R') !== !!opt.flip ? 1 : 3)) % 4; });
+  return [x, y];
+}
+function robotOpts(it) {
+  const N = it.gn || 5, end = robotRun(it), out = [end], k = c => c.join(',');
+  const cands = [robotRun(it, { flip: 1 }), robotRun(it, { more: it.prog.length - 1 }), robotRun(it, { skipLast: 1 }), robotRun(it, { more: 0 }), [end[0] + 1, end[1]], [end[0], end[1] + 1], [end[0] - 1, end[1]]];
+  for (const c of cands) { if (out.length === 4) break; if (c[0] < 0 || c[1] < 0 || c[0] >= N || c[1] >= N) continue; if (out.some(o => k(o) === k(c)) || k(c) === k(it.start)) continue; out.push(c); }
+  return out;
+}
+function robotSVG(it, marks, S = 40) {
+  const N = it.gn || 5; let o = '';
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) o += `<rect x="${x * S}" y="${y * S}" width="${S}" height="${S}" fill="#f6f7fc" stroke="#c9cbe0"/>`;
+  const [sx, sy] = it.start; o += `<rect x="${sx * S + 3}" y="${sy * S + 3}" width="${S - 6}" height="${S - 6}" rx="8" fill="#ff8a3d"/><text x="${sx * S + S / 2}" y="${sy * S + S / 2 + 7}" text-anchor="middle" font-size="${S * .5}" fill="#fff" font-weight="900">${ARW[it.dir]}</text>`;
+  (marks || []).forEach(([c, lab, col]) => { o += `<circle cx="${c[0] * S + S / 2}" cy="${c[1] * S + S / 2}" r="${S * .36}" fill="${col || '#5b4bdb'}"/><text x="${c[0] * S + S / 2}" y="${c[1] * S + S / 2 + 6}" text-anchor="middle" font-size="${S * .42}" fill="#fff" font-weight="900" font-family="sans-serif">${lab}</text>`; });
+  return `<svg viewBox="0 0 ${N * S} ${N * S}" width="${N * S}" height="${N * S}" style="direction:ltr">${o}</svg>`;
+}
+const robotTxt = (it, ql) => it.prog.map(([k, n]) => k === 'F' ? (ql === 'ar' ? `تقدّم ${n} ${n === 1 ? 'خطوة' : n === 2 ? 'خطوتين' : 'خطوات'}` : `Forward ${n}`) : k === 'R' ? (ql === 'ar' ? 'استدر يميناً ↱' : 'Turn right ↱') : (ql === 'ar' ? 'استدر يساراً ↰' : 'Turn left ↰'));
+function boardSVG(it, S = 30) {
+  const N = it.board || 4, hole = it.hole.map(([x, y]) => [x + it.at[0], y + it.at[1]]), isH = (x, y) => hole.some(c => c[0] === x && c[1] === y); let o = '';
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) o += isH(x, y) ? `<rect x="${x * S + 2}" y="${y * S + 2}" width="${S - 4}" height="${S - 4}" rx="4" fill="#fff" stroke="#9aa0c8" stroke-dasharray="4 3"/>` : `<rect x="${x * S}" y="${y * S}" width="${S}" height="${S}" fill="#7d70e8" stroke="#2c2380" stroke-width="1.5"/>`;
+  return `<svg viewBox="0 0 ${N * S} ${N * S}" width="${N * S}" height="${N * S}">${o}</svg>`;
+}
+const pc = (hole, at, dis, board) => ({ type: 'piece', n: ['القطعة الناقصة', 'The missing piece'], t: 60, hole, at, board: board || 4, opts: [hole].concat(dis) });
+BANK.spatial[2] = [
+  pc([[0, 0], [0, 1], [1, 1]], [1, 1], [[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 0], [2, 0]], [[1, 0], [0, 1], [1, 1]]]),
+  pc([[1, 0], [0, 1], [1, 1], [2, 1]], [1, 1], [[[0, 0], [1, 0], [2, 0], [1, 1]], [[1, 0], [2, 0], [0, 1], [1, 1]], [[0, 0], [0, 1], [1, 1], [2, 1]]]),
+  pc([[0, 0], [0, 1], [1, 1], [1, 2]], [1, 0], [[[1, 0], [1, 1], [0, 1], [0, 2]], [[0, 0], [0, 1], [0, 2], [0, 3]], [[0, 0], [1, 0], [0, 1], [1, 1]]]),
+  pc([[0, 0], [0, 1], [0, 2], [1, 2]], [2, 1], [[[1, 0], [1, 1], [1, 2], [0, 2]], [[0, 0], [1, 0], [2, 0], [0, 1]], [[0, 0], [0, 1], [0, 2], [1, 1]]]),
+  pc([[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], [1, 1], [[[0, 0], [1, 0], [0, 1], [1, 1], [1, 2]], [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [0, 1], [0, 2], [1, 1], [1, 2]]])
+];
+const rb = (start, dir, prog) => ({ type: 'robot', n: ['مسار الروبوت', 'The robot\'s path'], t: 90, gn: 5, start, dir, prog });
+BANK.spatial[3] = [rb([1, 3], 0, [['F', 2], ['R'], ['F', 2]]), rb([3, 4], 0, [['F', 3], ['L'], ['F', 2]]), rb([0, 2], 1, [['F', 2], ['R'], ['F', 2]]), rb([4, 4], 3, [['F', 2], ['R'], ['F', 3]]), rb([2, 0], 2, [['F', 2], ['L'], ['F', 2]])];
+const nt = (ok, bad) => ({ type: 'net', n: ['شبكة المكعب', 'Cube net'], t: 120, opts: [NETS[ok]].concat(bad.map(b => NETS[b])) });
+BANK.spatial[9] = [nt('cross', ['rect', 'line5', 'same']), nt('stairs', ['sq2', 'hook', 'ell']), nt('s222', ['u', 'L33', 'inv2']), nt('t141', ['rect', 'hook', 'line5']), nt('zz', ['same', 'sq2', 'u'])];
+/* level 8: one version uses the horizontal mirror */
+BANK.spatial[7][4] = { type: 'transform', n: ['ماذا حدث للشكل؟', 'What happened to the shape?'], t: 90, shape: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], ans: 'fv', opts: ['fv', 'fh', 'r180', 'cw'] };
+BANK.spatial[7][1] = Object.assign({}, BANK.spatial[7][1], { opts: ['fh', 'fv', 'r180', 'ccw'] });
+
 const BIDX = {};
 DOM_ORDER.forEach(d => (BANK[d] || []).forEach((lv, li) => {
   if (!Array.isArray(lv)) { lv.dom = d; BIDX[lv.id] = lv; return; }
@@ -981,11 +1033,11 @@ function topCands(it) {
   return out;
 }
 /* shape transformations (screen: y goes down) */
-const TFL = { cw: ['دوران 90° مع عقارب الساعة ↻', 'Rotate 90° clockwise ↻'], ccw: ['دوران 90° عكس عقارب الساعة ↺', 'Rotate 90° anticlockwise ↺'], r180: ['دوران 180°', 'Rotate 180°'], fh: ['انعكاس كالمرآة (يمين ↔ يسار)', 'Mirror (flip left ↔ right)'],
-  'cw+fh': ['دوران 90° ↻ ثم انعكاس ↔', 'Rotate 90° ↻, then mirror ↔'], 'ccw+fh': ['دوران 90° ↺ ثم انعكاس ↔', 'Rotate 90° ↺, then mirror ↔'], 'r180+fh': ['دوران 180° ثم انعكاس ↔', 'Rotate 180°, then mirror ↔'] };
-const tfRaw = (cs, key) => { let r = cs.map(c => c.slice()); key.split('+').forEach(k => { const n = k === 'cw' ? 1 : k === 'ccw' ? 3 : k === 'r180' ? 2 : 0; for (let i = 0; i < n; i++) r = r.map(([x, y]) => [-y, x]); if (k === 'fh') r = r.map(([x, y]) => [-x, y]); }); const mx = Math.min(...r.map(c => c[0])), my = Math.min(...r.map(c => c[1])); return r.map(([x, y]) => [x - mx, y - my]); };
+const TFL = { cw: ['دوران 90° مع عقارب الساعة ↻', 'Rotate 90° clockwise ↻'], ccw: ['دوران 90° عكس عقارب الساعة ↺', 'Rotate 90° anticlockwise ↺'], r180: ['دوران 180°', 'Rotate 180°'], fh: ['انعكاس حول خط عمودي | (يمين ↔ يسار)', 'Mirror in a vertical line | (left ↔ right)'], fv: ['انعكاس حول خط أفقي — (أعلى ↕ أسفل)', 'Mirror in a horizontal line — (top ↕ bottom)'],
+  'cw+fh': ['دوران 90° ↻ ثم انعكاس حول خط عمودي |', 'Rotate 90° ↻, then mirror in a vertical line |'], 'ccw+fh': ['دوران 90° ↺ ثم انعكاس حول خط عمودي |', 'Rotate 90° ↺, then mirror in a vertical line |'], 'r180+fh': ['دوران 180° ثم انعكاس حول خط عمودي |', 'Rotate 180°, then mirror in a vertical line |'] };
+const tfRaw = (cs, key) => { let r = cs.map(c => c.slice()); key.split('+').forEach(k => { const n = k === 'cw' ? 1 : k === 'ccw' ? 3 : k === 'r180' ? 2 : 0; for (let i = 0; i < n; i++) r = r.map(([x, y]) => [-y, x]); if (k === 'fh') r = r.map(([x, y]) => [-x, y]); if (k === 'fv') r = r.map(([x, y]) => [x, -y]); }); const mx = Math.min(...r.map(c => c[0])), my = Math.min(...r.map(c => c[1])); return r.map(([x, y]) => [x - mx, y - my]); };
 function tfSVG(cs, size, color) { const w = Math.max(...cs.map(c => c[0])) + 1, h = Math.max(...cs.map(c => c[1])) + 1, pad = 4; return `<svg viewBox="0 0 ${w * size + pad * 2} ${h * size + pad * 2}" width="${w * size + pad * 2}" height="${h * size + pad * 2}">${cs.map(([x, y], i) => `<rect x="${pad + x * size}" y="${pad + y * size}" width="${size - 2}" height="${size - 2}" rx="${size / 5}" fill="${i ? color : '#ef4d68'}" stroke="#2c2380" stroke-width="2"/>`).join('')}</svg>`; }
-const tfApply = (cs, key) => key.split('+').reduce((s, k) => (k === 'cw' ? pRotN(s, 1) : k === 'ccw' ? pRotN(s, 3) : k === 'r180' ? pRotN(s, 2) : k === 'fh' ? pFlip(s) : s), pNorm(cs));
+const tfApply = (cs, key) => key.split('+').reduce((s, k) => (k === 'cw' ? pRotN(s, 1) : k === 'ccw' ? pRotN(s, 3) : k === 'r180' ? pRotN(s, 2) : k === 'fh' ? pFlip(s) : k === 'fv' ? pRotN(pFlip(s), 2) : s), pNorm(cs));
 const MDIG = { 'abcdef': 0, 'bc': 1, 'abdeg': 2, 'abcdg': 3, 'bcfg': 4, 'acdfg': 5, 'acdefg': 6, 'abc': 7, 'abcdefg': 8, 'abcdfg': 9 };
 const mDec = x => MDIG[[...x].sort().join('')];
 const mEq = st => { const f = v => (v == null ? '?' : v); return `${f(mDec(st.d1))} ${st.op.includes('h') ? (st.op.includes('v') ? '+' : '−') : '?'} ${f(mDec(st.d2))} = ${f(mDec(st.d3))}`; };
@@ -1022,6 +1074,9 @@ function answerParts(it, a, ql) {
     case 'fit': { const base = pNorm(it.shape), m = /^f(\d)r(\d)$/.exec(a || ''); return { q: mini(polySVG(fitTarget(it), 14, '', true)), mine: m ? mini(polySVG(pRotN(+m[1] ? pFlip(base) : base, +m[2]), 14, '#ff8a3d')) : '', right: mini(polySVG(fitTarget(it), 14, '#ff8a3d')) }; }
     case 'transform': return { q: mini(tfSVG(it.shape, 14, '#ff8a3d')) + ' ➜ ' + mini(tfSVG(tfRaw(it.shape, it.ans), 14, '#5b4bdb')), mine: has ? (TFL[a] ? (ql === 'ar' ? TFL[a][0] : TFL[a][1]) : '—') : '', right: ql === 'ar' ? TFL[it.ans][0] : TFL[it.ans][1] };
     case 'tfpick': return { q: (ql === 'ar' ? TFL[it.ans][0] : TFL[it.ans][1]) + ': ' + mini(tfSVG(it.shape, 14, '#ff8a3d')), mine: has && TFL[a] ? mini(tfSVG(tfRaw(it.shape, a), 14, '#5b4bdb')) : '', right: mini(tfSVG(tfRaw(it.shape, it.ans), 14, '#5b4bdb')) };
+    case 'piece': return { q: mini(boardSVG(it, 16)), mine: has && it.opts[+a] ? mini(polySVG(it.opts[+a], 14)) : '', right: mini(polySVG(it.hole, 14)) };
+    case 'robot': { const op = robotOpts(it), ch = has ? op[+a] : null; return { q: mini(robotSVG(it, [], 20)) + ' ' + robotTxt(it, ql).join(' → '), mine: ch ? mini(robotSVG(it, [[ch, '✕', '#ef4d68']], 20)) : '', right: mini(robotSVG(it, [[op[0], '✓', '#17b890']], 20)) }; }
+    case 'net': return { q: tr('أيّ شبكة تُطوى لتصبح مكعباً؟', 'Which net folds into a cube?'), mine: has && it.opts[+a] ? mini(netSVG(it.opts[+a], 12)) : '', right: mini(netSVG(it.opts[0], 12)) };
     case 'cubes': return { q: mini(isoSVG(it.hm)), mine: has ? a : '', right: it.hm.flat().reduce((x, y) => x + y, 0) };
     case 'topview': { const c = topCands(it), ch = c.find(o => String(o.ci) === String(a)); return { q: mini(isoSVG(it.hm, { red: it.red })), mine: ch ? mini(footSVG(ch.c, ch.r)) : '', right: mini(footSVG(c[0].c, c[0].r)) }; }
     case 'balance': { const sc = it.sc || [it.s1, it.s2]; return { q: `<span style="direction:ltr;display:inline-block">${sc.map(x => `${x[0]} = ${x[1]}`).join('<br>')}<br><b>${it.ask} = ? 🔺</b></span>`, mine: has ? a + ' 🔺' : '', right: it.opts[it.ans] + ' 🔺' }; }
