@@ -1038,6 +1038,38 @@ BANK.spatial[9] = [nt('cross', ['rect', 'line5', 'same']), nt('stairs', ['sq2', 
 BANK.spatial[7][4] = { type: 'transform', n: ['ماذا حدث للشكل؟', 'What happened to the shape?'], t: 90, shape: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], ans: 'fv', opts: ['fv', 'fh', 'r180', 'cw'] };
 BANK.spatial[7][1] = Object.assign({}, BANK.spatial[7][1], { opts: ['fh', 'fv', 'r180', 'ccw'] });
 
+/* ---------- v8: analytic ladder rebuilt so every level is clearly harder ---------- */
+const SS = [S1, S2, S3, S4, S5];
+const sub = (a, b) => a.filter(x => !b.includes(x)).sort((p, q) => p - q);
+const MX = (n, t, f, bal) => SS.map((S, k) => Object.assign({ n, t, cell: (r, c) => f(S, k, r, c) }, bal ? { bal: 1 } : {}));
+const LG = (n, t, sets, fn) => sets.map(rows => ({ n, t, bal: 1, grid: lgrid(rows, fn) }));
+BANK.analytic = [
+  MX(['مصفوفة: نفس الشكل في الصف', 'Matrix: same shape in a row'], 50, (S, k, r, c) => ({ sh: S[r], n: 1, fill: 2 })),
+  MX(['مصفوفة: العدد يزيد', 'Matrix: the number grows'], 60, (S, k, r, c) => ({ sh: S[r], n: c + 1, fill: 2 })),
+  MX(['مصفوفة: الشكل والعدد', 'Matrix: shape and number'], 75, (S, k, r, c) => ({ sh: S[c], n: r + 1, fill: k % 2 ? 1 : 2 })),
+  MX(['مصفوفة: مربع لاتيني', 'Matrix: Latin square'], 80, (S, k, r, c) => ({ sh: S[(r + c + k) % 3], n: 1, fill: 2 }), 1),
+  MX(['مصفوفة: ثلاث صفات', 'Matrix: three features'], 90, (S, k, r, c) => ({ sh: S[c], n: r + 1, fill: (r + c + k) % 3 }), 1),
+  [0, 90, 180, 270, 0].map((o, k) => ({ n: ['مصفوفة: الدوران والتعبئة', 'Matrix: rotation and fill'], t: 100, bal: 1, cell: (r, c) => ({ sh: 'arrow', n: 1, rot: (o + (k === 4 ? 3 : 1) * c * 90) % 360, fill: k % 2 ? 2 - r : r }) })),
+  MX(['مصفوفة: قاعدتان لاتينيتان', 'Matrix: two Latin rules'], 110, (S, k, r, c) => ({ sh: S[(r + c) % 3], n: 1, fill: (r + 2 * c + k) % 3 }), 1),
+  LG(['مصفوفة: جمع الخطوط', 'Matrix: adding lines'], 120, [[[[0], [1]], [[4], [3]], [[2, 6], [5]]], [[[6], [7]], [[0, 2], [4]], [[3], [1, 5]]], [[[1], [2]], [[5], [7]], [[0, 3], [6]]], [[[7], [0]], [[1, 6], [3]], [[4], [2, 5]]], [[[3], [5]], [[2], [6, 7]], [[0, 4], [1]]]], uni),
+  LG(['مصفوفة: الخطوط المختلفة فقط', 'Matrix: only the different lines'], 130, [[[[0, 1], [1, 2]], [[3, 4], [4, 6]], [[5, 7], [0, 7]]], [[[4, 5], [5, 6]], [[0, 7], [1, 7]], [[2, 3], [3, 4, 6]]], [[[1, 6], [3, 6]], [[2, 5], [0, 5]], [[4, 7], [1, 3, 7]]], [[[0, 3], [3, 7]], [[1, 4], [4, 5]], [[2, 6], [6, 0]]], [[[5, 6], [6, 2]], [[3, 7], [0, 7]], [[1, 4], [4, 0, 2]]]], xor),
+  LG(['مصفوفة: طرح الخطوط', 'Matrix: taking lines away'], 140, [[[[0, 1, 4], [1]], [[2, 3, 6], [3]], [[5, 7, 0], [7]]], [[[0, 2, 6], [0]], [[1, 3, 5], [5]], [[4, 7, 2], [2, 4]]], [[[1, 2, 7], [2]], [[0, 4, 5], [0, 4]], [[3, 6, 1], [6]]], [[[3, 4, 7], [4]], [[0, 1, 5, 6], [1, 6]], [[2, 5, 6], [5]]], [[[0, 1, 2, 3], [0, 2]], [[4, 5, 6], [5]], [[1, 6, 7], [7]]]], sub),
+  MX(['مصفوفة: ثلاث قواعد لاتينية', 'Matrix: three Latin rules'], 150, (S, k, r, c) => ({ sh: S[(r + c + k) % 3], n: (r + 2 * c + k) % 3 + 1, fill: (2 * r + c) % 3 }), 1),
+  [0, 1, 2, 3, 4].map(k => ({ n: ['مصفوفة: الدوران والعدد والتعبئة', 'Matrix: rotation, number and fill'], t: 160, bal: 1, cell: (r, c) => ({ sh: 'arrow', n: (r + c + k) % 3 + 1, rot: (((r + 2 * c + k) % 4) * 90), fill: (2 * r + c + k) % 3 }) }))
+];
+/* balanced wrong answers: each one is made from another option by changing ONE thing, so "pick the most common" does not work */
+function balDis(a) {
+  const opts = [a], seen = new Set([JSON.stringify(a)]);
+  const mut = o => {
+    if (o.lines) { const L = o.lines.slice(), x = (Math.random() * 8) | 0; const nl = L.includes(x) ? L.filter(y => y !== x) : L.concat([x]).sort((p, q) => p - q); return nl.length ? { lines: nl } : null; }
+    const keys = ['sh', 'n', 'fill'].concat(o.rot != null ? ['rot'] : []), k = keys[(Math.random() * keys.length) | 0], m = Object.assign({}, o);
+    const pool = { sh: o.sh === 'arrow' ? ['arrow'] : ['circle', 'square', 'tri', 'diamond', 'star'], n: [1, 2, 3], fill: [0, 1, 2], rot: [0, 90, 180, 270] }[k].filter(v => v !== o[k]);
+    if (!pool.length) return null; m[k] = pool[(Math.random() * pool.length) | 0]; return m;
+  };
+  for (let tries = 0; opts.length < 6 && tries < 400; tries++) { const m = mut(opts[(Math.random() * opts.length) | 0]); if (!m) continue; const s = JSON.stringify(m); if (!seen.has(s)) { seen.add(s); opts.push(m); } }
+  return opts.slice(1);
+}
+
 const BIDX = {};
 DOM_ORDER.forEach(d => (BANK[d] || []).forEach((lv, li) => {
   if (!Array.isArray(lv)) { lv.dom = d; BIDX[lv.id] = lv; return; }
@@ -1341,7 +1373,7 @@ function autoDis(a, g) {
 }
 R.matrix = (it, el) => {
   const g = it.grid || [0, 1, 2].map(r => [0, 1, 2].map(c => it.cell(r, c)));
-  const ans = g[2][2], opts = shuffle([ans].concat(it.dis || autoDis(ans, g)));
+  const ans = g[2][2], opts = shuffle([ans].concat(it.dis || (it.bal ? balDis(ans) : autoDis(ans, g))));
   const api = { sel: null, ready: () => api.sel != null, score: () => (opts[api.sel] === ans ? 1 : 0), ans: () => cellCode(opts[api.sel]) };
   el.innerHTML = `<div class="q">${tr('ما القطعة الناقصة؟', 'Which piece is missing?')}</div>
     <div class="mtx">${[0, 1, 2].map(r => [0, 1, 2].map(c => r === 2 && c === 2 ? '<div class="qm">?</div>' : `<div>${cellSVG(g[r][c])}</div>`).join('')).join('')}</div>
