@@ -158,6 +158,9 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
 .tapdots{display:flex;gap:6px;justify-content:center;min-height:16px;margin-top:10px}.tapdots i{width:12px;height:12px;border-radius:50%;border:2px solid #9aa0c8}.tapdots i.on{background:var(--yl);border-color:var(--yl);transform:scale(1.15)}
 @keyframes popin{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}.pop{animation:popin .22s ease-out}
 .scorebig{display:inline-block;color:#fff;border-radius:18px;padding:10px 26px;margin-top:8px}.scorebig b{font-size:46px;font-weight:900;display:block;line-height:1.1}
+.stdemo{display:grid;gap:10px;margin:8px 0}.stex{border:2px dashed #d9dbef;border-radius:14px;padding:8px 10px;text-align:center}.stex p{font-size:14px;margin:4px 0 8px}.stex .sw{height:44px}
+@keyframes swp{0%,100%{transform:scale(1)}50%{transform:scale(1.12);box-shadow:0 0 0 4px #2c2380}}.sw.pulse{animation:swp 1s infinite;box-shadow:0 0 0 4px #2c2380}
+.tfrule{display:inline-block;margin:6px 0;padding:6px 12px;border-radius:12px;background:#fff3e8;color:#c2410c;font-weight:900}
 </style>
 </head>
 <body>
@@ -664,7 +667,7 @@ const BANK = {
     [[[[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], 'cw', ['cw', 'ccw', 'r180', 'fh']], [[[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]], 'fh', ['fh', 'cw', 'r180', 'ccw']], [[[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], 'ccw', ['ccw', 'cw', 'fh', 'r180']]].map(([shape, ans, opts]) => ({ type: 'transform', n: ['ماذا حدث للشكل؟', 'What happened to the shape?'], t: 90, shape, ans, opts })),
     [[[[3, 3, 2], [2, 2, 1], [2, 1, 0]], [1, 1]], [[[3, 2, 2], [3, 1, 0], [1, 1, 0]], [1, 0]], [[[2, 2, 2], [2, 1, 1], [1, 1, 0]], [0, 2]]].map(([hm, red]) => ({ type: 'topview', n: ['المنظر العلوي (صعب)', 'Top view (hard)'], t: 90, hm, red })),
     [[[0, 1], [1, 0], [1, 1], [1, 2], [1, 3]], [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], [[1, 0], [1, 1], [0, 1], [0, 2], [0, 3]]].map(shape => ({ type: 'rotq', n: ['التدوير الذهني (5) صعب', 'Mental rotation (5) hard'], t: 90, shape })),
-    [[[[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], 'cw+fh', ['cw+fh', 'ccw+fh', 'fh', 'cw']], [[[0, 1], [1, 0], [1, 1], [1, 2], [1, 3]], 'r180+fh', ['r180+fh', 'fh', 'r180', 'cw+fh']], [[[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], 'ccw+fh', ['ccw+fh', 'cw+fh', 'ccw', 'fh']]].map(([shape, ans, opts]) => ({ type: 'transform', n: ['ماذا حدث للشكل؟ (خطوتان)', 'What happened to the shape? (2 steps)'], t: 120, shape, ans, opts })),
+    [[[[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], 'cw+fh', ['cw+fh', 'ccw+fh', 'fh', 'cw']], [[[0, 1], [1, 0], [1, 1], [1, 2], [1, 3]], 'r180+fh', ['r180+fh', 'fh', 'r180', 'cw+fh']], [[[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], 'ccw+fh', ['ccw+fh', 'cw+fh', 'ccw', 'fh']]].map(([shape, ans, opts]) => ({ type: 'tfpick', n: ['اختر الشكل الناتج (خطوتان)', 'Pick the result (2 steps)'], t: 120, shape, ans, opts })),
     [[[4, 3, 2, 1], [3, 2, 2, 1], [2, 2, 1, 0], [1, 1, 0, 0]], [[4, 4, 2, 1], [3, 2, 1, 1], [2, 1, 1, 0], [1, 0, 0, 0]], [[3, 3, 3, 1], [3, 2, 1, 0], [2, 2, 0, 0], [1, 1, 1, 0]]].map(hm => ({ type: 'cubes', n: ['المجسّم الكبير', 'Big model'], t: 130, hm }))
   ],
   memory: [
@@ -842,10 +845,151 @@ const BANK = {
     ]
   ]
 };
+/* ---------- two more parallel versions (D, E) for every level ---------- */
+const S4 = ['diamond', 'star', 'tri'], S5 = ['circle', 'star', 'square'];
+const SEATTXT = {
+  at: (a, s) => [`${a[0]} يجلس في المقعد ${s}.`, `${a[1]} sits in seat ${s}.`], notAt: (a, s) => [`${a[0]} لا يجلس في المقعد ${s}.`, `${a[1]} does NOT sit in seat ${s}.`],
+  next: (a, b) => [`${a[0]} يجلس بجانب ${b[0]}.`, `${a[1]} sits next to ${b[1]}.`], notNext: (a, b) => [`${a[0]} لا يجلس بجانب ${b[0]}.`, `${a[1]} does NOT sit next to ${b[1]}.`],
+  bigger: (a, b) => [`رقم مقعد ${a[0]} أكبر من رقم مقعد ${b[0]}.`, `${a[1]}'s seat number is BIGGER than ${b[1]}'s.`], smaller: (a, b) => [`رقم مقعد ${a[0]} أصغر من رقم مقعد ${b[0]}.`, `${a[1]}'s seat number is SMALLER than ${b[1]}'s.`],
+  first: a => [`${a[0]} يجلس في المقعد الأول.`, `${a[1]} sits in the FIRST seat.`], last: a => [`${a[0]} يجلس في آخر مقعد.`, `${a[1]} sits in the LAST seat.`]
+};
+function seatQ(names, clues, n, t) {
+  const N = names.en.length, nm = i => [names.ar[i], names.en[i]];
+  const perms = []; const rec = (p, left) => { if (!left.length) return perms.push(p); left.forEach((x, i) => rec(p.concat([x]), left.filter((_, j) => j !== i))); }; rec([], [...Array(N).keys()]);
+  const ok = p => clues.every(([k, a, b]) => { const sa = p.indexOf(a), sb = b == null ? 0 : p.indexOf(b);
+    return k === 'at' ? sa === b - 1 : k === 'notAt' ? sa !== b - 1 : k === 'next' ? Math.abs(sa - sb) === 1 : k === 'notNext' ? Math.abs(sa - sb) !== 1 : k === 'bigger' ? sa > sb : k === 'smaller' ? sa < sb : k === 'first' ? sa === 0 : sa === N - 1; });
+  const sols = perms.filter(ok);
+  const txt = clues.map(([k, a, b]) => (['at', 'notAt'].includes(k) ? SEATTXT[k](nm(a), b) : ['first', 'last'].includes(k) ? SEATTXT[k](nm(a)) : SEATTXT[k](nm(a), nm(b))));
+  return { type: 'seat', n, t, names, sol: sols[0], nsol: sols.length, clues: { ar: txt.map(x => x[0]), en: txt.map(x => x[1]) } };
+}
+const mcq = (n, t, big, qa, qe, opts) => ({ type: 'mc', n, t, big, q: { ar: qa, en: qe }, opts: o4(...opts), ans: 0 });
+const EXTRA = {
+  analytic: [
+    [S4, S5].map(S => ({ n: ['مصفوفة: نفس الشكل في الصف', 'Matrix: same shape in a row'], t: 60, cell: (r, c) => ({ sh: S[r], n: 1, fill: 2 }) })),
+    [S4, S5].map(S => ({ n: ['مصفوفة: نفس الشكل في العمود', 'Matrix: same shape in a column'], t: 60, cell: (r, c) => ({ sh: S[c], n: 1, fill: 2 }) })),
+    [S4, S5].map(S => ({ n: ['مصفوفة: العدد يزيد', 'Matrix: the number grows'], t: 75, cell: (r, c) => ({ sh: S[r], n: c + 1, fill: 2 }) })),
+    [S4, S5].map(S => ({ n: ['مصفوفة: الشكل والعدد', 'Matrix: shape and number'], t: 75, cell: (r, c) => ({ sh: S[c], n: r + 1, fill: 2 }) })),
+    [S4, S5].map(S => ({ n: ['مصفوفة: الشكل والتعبئة', 'Matrix: shape and fill'], t: 75, cell: (r, c) => ({ sh: S[r], n: 1, fill: c }) })),
+    [S4, S5].map(S => ({ n: ['مصفوفة: مربع لاتيني', 'Matrix: Latin square'], t: 90, cell: (r, c) => ({ sh: S[(r + c) % 3], n: 1, fill: 2 }) })),
+    [S4, S5].map(S => ({ n: ['مصفوفة: الأعداد تتبدّل', 'Matrix: rotating numbers'], t: 90, cell: (r, c) => ({ sh: S[r], n: (r + c) % 3 + 1, fill: 1 }) })),
+    [270, 0].map((o, k) => ({ n: ['مصفوفة: الدوران والتعبئة', 'Matrix: rotation and fill'], t: 100, cell: (r, c) => ({ sh: 'arrow', n: 1, rot: (o + (k ? 3 : 1) * c * 90) % 360, fill: k ? 2 - r : r }) })),
+    [S4, S5].map(S => ({ n: ['مصفوفة: قاعدتان معاً', 'Matrix: two rules together'], t: 110, cell: (r, c) => ({ sh: S[(r + c) % 3], n: 1, fill: (r + 2 * c) % 3 }) })),
+    [[[[7], [0]], [[1, 6], [3]], [[4], [2, 5]]], [[[3], [5]], [[2], [6, 7]], [[0, 4], [1]]]].map(rows => ({ n: ['مصفوفة: جمع الخطوط', 'Matrix: adding lines'], t: 120, grid: lgrid(rows, uni) })),
+    [[[[0, 3], [3, 7]], [[1, 4], [4, 5]], [[2, 6], [6, 0]]], [[[5, 6], [6, 2]], [[3, 7], [0, 7]], [[1, 4], [4, 0, 2]]]].map(rows => ({ n: ['مصفوفة: الخطوط المختلفة فقط', 'Matrix: only the different lines'], t: 130, grid: lgrid(rows, xor) })),
+    [S4, S5].map((S, k) => ({ n: ['مصفوفة: ثلاث قواعد', 'Matrix: three rules'], t: 140, cell: (r, c) => ({ sh: S[(r + 2 * c + k) % 3], n: (2 * r + c + 1) % 3 + 1, fill: (r + c + k) % 3 }) }))
+  ],
+  logic: [
+    [mcq(['الاستنتاج: الدلفين', 'Deduction: the dolphin'], 60, '🐬', 'كل الدلافين تعيش في البحر. «فليبر» دلفين.<small>إذن…</small>', 'All dolphins live in the sea. "Flipper" is a dolphin.<small>So…</small>', [['فليبر يعيش في البحر', 'Flipper lives in the sea'], ['كل ما في البحر دلافين', 'Everything in the sea is a dolphin'], ['فليبر لا يعيش في البحر', 'Flipper does not live in the sea'], ['لا نعرف', 'We can\'t know']]),
+     mcq(['الاستنتاج: المربع', 'Deduction: the square'], 60, '⬛', 'كل المربعات لها 4 أضلاع. هذا الشكل مربع.<small>إذن…</small>', 'All squares have 4 sides. This shape is a square.<small>So…</small>', [['لهذا الشكل 4 أضلاع', 'This shape has 4 sides'], ['كل شكل له 4 أضلاع مربع', 'Every shape with 4 sides is a square'], ['لهذا الشكل 3 أضلاع', 'This shape has 3 sides'], ['لا نعرف', 'We can\'t know']])],
+    [mcq(['الترتيب بالوزن', 'Ordering by weight'], 60, '📦', 'الصندوق الأحمر أثقل من الأزرق. والأزرق أثقل من الأخضر.<small>أيّها الأخفّ؟</small>', 'The red box is heavier than the blue box. The blue box is heavier than the green box.<small>Which is the LIGHTEST?</small>', [['الأخضر', 'Green'], ['الأزرق', 'Blue'], ['الأحمر', 'Red'], ['لا نعرف', 'We can\'t know']]),
+     mcq(['الترتيب بالدرجات', 'Ordering by marks'], 60, '📝', 'علي حصل على درجات أكثر من عمر. وعمر أكثر من سعيد.<small>من حصل على الأكثر؟</small>', 'Ali got more marks than Omar. Omar got more marks than Saeed.<small>Who got the MOST?</small>', [['علي', 'Ali'], ['عمر', 'Omar'], ['سعيد', 'Saeed'], ['لا نعرف', 'We can\'t know']])],
+    [mcq(['الترتيب المعكوس 4', 'Reversed order 4'], 70, '🎂', 'سيف أصغر من حمد. وحمد أصغر من راشد.<small>من الأكبر؟</small>', 'Saif is younger than Hamad. Hamad is younger than Rashid.<small>Who is the OLDEST?</small>', [['راشد', 'Rashid'], ['حمد', 'Hamad'], ['سيف', 'Saif'], ['لا نعرف', 'We can\'t know']]),
+     mcq(['الترتيب المعكوس 5', 'Reversed order 5'], 70, '🚌', 'الحافلة أبطأ من السيارة. والسيارة أبطأ من الطائرة.<small>أيّها الأسرع؟</small>', 'The bus is slower than the car. The car is slower than the plane.<small>Which is the FASTEST?</small>', [['الطائرة', 'The plane'], ['السيارة', 'The car'], ['الحافلة', 'The bus'], ['لا نعرف', 'We can\'t know']])],
+    [seatQ(NM3, [['at', 2, 1], ['notAt', 0, 3]], ['لغز المقاعد (3) ز', 'Seating puzzle (3) G'], 120), seatQ(NM3, [['at', 1, 2], ['notAt', 2, 1]], ['لغز المقاعد (3) ح', 'Seating puzzle (3) H'], 120)],
+    [seatQ(NM3, [['notNext', 0, 2], ['bigger', 2, 0]], ['لغز المقاعد (3) ط', 'Seating puzzle (3) I'], 130), seatQ(NM3, [['notNext', 1, 2], ['smaller', 1, 2]], ['لغز المقاعد (3) ي', 'Seating puzzle (3) J'], 130)],
+    [{ type: 'circuit2', nots: [0, 1], names: 'XY', n: ['الدائرة المنطقية (2) د', 'Logic circuit (2) D'], t: 120 }, { type: 'circuit2', nots: [1, 0], names: 'PQ', n: ['الدائرة المنطقية (2) هـ', 'Logic circuit (2) E'], t: 120 }],
+    [mcq(['الاستنتاج: النبتة', 'Deduction: the plant'], 75, '🌱', 'إذا لم تحصل النبتة على ماء، تموت. هذه النبتة حيّة.<small>إذن…</small>', 'If a plant gets no water, it dies. This plant is alive.<small>So…</small>', [['حصلت النبتة على ماء', 'The plant got water'], ['لم تحصل على ماء', 'It got no water'], ['ستموت غداً', 'It will die tomorrow'], ['النبتة في الظل', 'The plant is in the shade']]),
+     mcq(['الاستنتاج: الشارة', 'Deduction: the badge'], 75, '🏷️', 'كل طلاب الصف «أ» يلبسون شارة زرقاء. ماجد يلبس شارة حمراء.<small>إذن…</small>', 'Every student in Class A wears a blue badge. Majid wears a red badge.<small>So…</small>', [['ماجد ليس من الصف «أ»', 'Majid is not in Class A'], ['ماجد من الصف «أ»', 'Majid is in Class A'], ['كل الشارات زرقاء', 'All badges are blue'], ['ماجد نسي شارته', 'Majid forgot his badge']])],
+    [mcq(['السباق (4) د', 'The race (4) D'], 90, '🏃', 'فهد وصل بعد أحمد وقبل عمر. سعيد وصل أولاً.<small>من وصل أخيراً؟</small>', 'Fahad finished after Ahmed but before Omar. Saeed finished first.<small>Who finished LAST?</small>', [['عمر', 'Omar'], ['فهد', 'Fahad'], ['أحمد', 'Ahmed'], ['سعيد', 'Saeed']]),
+     mcq(['السباق (4) هـ', 'The race (4) E'], 90, '🏊', 'راشد وصل ثانياً. حمد وصل قبل راشد. خالد وصل بعد ماجد.<small>من وصل أخيراً؟</small>', 'Rashid finished second. Hamad finished before Rashid. Khalid finished after Majid.<small>Who finished LAST?</small>', [['خالد', 'Khalid'], ['ماجد', 'Majid'], ['حمد', 'Hamad'], ['راشد', 'Rashid']])],
+    [seatQ(NM4, [['first', 2], ['next', 0, 2], ['notAt', 3, 3]], ['لغز المقاعد (4) د', 'Seating puzzle (4) D'], 150), seatQ(NM4, [['last', 3], ['notNext', 0, 3], ['smaller', 1, 0]], ['لغز المقاعد (4) هـ', 'Seating puzzle (4) E'], 150)],
+    [{ type: 'circuit', g: ['OR', 'OR'], g3in: 0, multi: 1, n: ['الدائرة الكبيرة د', 'Big circuit D'], t: 150 }, { type: 'circuit', g: ['OR', 'OR'], g3in: 2, multi: 1, n: ['الدائرة الكبيرة هـ', 'Big circuit E'], t: 150 }],
+    [mcq(['الصادق والكاذب د', 'Truth and lies D'], 120, '🙂 🙃', 'سالم يقول الصدق دائماً، وفهد يكذب دائماً. سالم قال: «فهد كسر النافذة». وفهد قال: «لم أكسرها».<small>من كسر النافذة؟</small>', 'Salem ALWAYS tells the truth. Fahad ALWAYS lies. Salem said: "Fahad broke the window." Fahad said: "I did not break it."<small>Who broke the window?</small>', [['فهد', 'Fahad'], ['سالم', 'Salem'], ['لا أحد', 'Nobody'], ['لا يمكن معرفة ذلك', 'We cannot know']]),
+     mcq(['الصادق والكاذب هـ', 'Truth and lies E'], 120, '🙃', 'فهد يكذب دائماً. فهد قال: «اليوم الجمعة».<small>ماذا نعرف؟</small>', 'Fahad ALWAYS lies. Fahad said: "Today is Friday."<small>What do we know?</small>', [['اليوم ليس الجمعة', 'Today is NOT Friday'], ['اليوم الجمعة', 'Today is Friday'], ['غداً الجمعة', 'Tomorrow is Friday'], ['لا نعرف شيئاً', 'We know nothing']])],
+    [mcq(['لغز الصناديق د', 'Box puzzle D'], 140, '📦 📦 📦', 'في صندوق واحد فقط جائزة.<br>A: «الجائزة في C».<br>B: «الجائزة ليست في A».<br>C: «الجائزة ليست هنا».<small>عبارة واحدة فقط صحيحة. أين الجائزة؟</small>', 'Only ONE box has a prize.<br>A says: "The prize is in C."<br>B says: "The prize is not in A."<br>C says: "The prize is not here."<small>Only ONE sentence is true. Where is the prize?</small>', [['في A', 'In A'], ['في B', 'In B'], ['في C', 'In C'], ['لا يمكن معرفة ذلك', 'We cannot know']]),
+     mcq(['لغز الصناديق هـ', 'Box puzzle E'], 140, '📦 📦 📦', 'في صندوق واحد فقط جائزة.<br>A: «الجائزة ليست هنا».<br>B: «الجائزة في A».<br>C: «الجائزة ليست في B».<small>عبارة واحدة فقط صحيحة. أين الجائزة؟</small>', 'Only ONE box has a prize.<br>A says: "The prize is not here."<br>B says: "The prize is in A."<br>C says: "The prize is not in B."<small>Only ONE sentence is true. Where is the prize?</small>', [['في B', 'In B'], ['في A', 'In A'], ['في C', 'In C'], ['لا يمكن معرفة ذلك', 'We cannot know']])]
+  ],
+  spatial: [
+    [[[1, 1], [0, 1]], [[2, 0], [1, 0]]].map(hm => ({ type: 'cubes', n: ['عدّ المكعبات (سهل)', 'Count cubes (easy)'], t: 60, hm })),
+    [[[2, 1], [2, 0]], [[1, 1], [2, 1]]].map(hm => ({ type: 'cubes', n: ['عدّ المكعبات', 'Count cubes'], t: 60, hm })),
+    [[[0, 0], [1, 0], [1, 1], [2, 1]], [[0, 0], [1, 0], [2, 0], [0, 1]]].map(shape => ({ type: 'rotq', n: ['التدوير الذهني (4)', 'Mental rotation (4)'], t: 60, shape })),
+    [[[0, 0], [1, 0], [2, 0], [0, 1]], [[1, 0], [1, 1], [0, 1], [1, 2]]].map(shape => ({ type: 'fit', noflip: true, n: ['تدوير القطعة (4)', 'Rotate the piece (4)'], t: 90, shape })),
+    [[[[1, 1, 0], [1, 1, 0], [1, 0, 0]], [0, 1]], [[[2, 2, 1], [1, 0, 0], [0, 0, 0]], [0, 2]]].map(([hm, red]) => ({ type: 'topview', n: ['المنظر العلوي', 'Top view'], t: 75, hm, red })),
+    [[[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], [[0, 1], [1, 0], [1, 1], [1, 2], [1, 3]]].map(shape => ({ type: 'rotq', n: ['التدوير الذهني (5)', 'Mental rotation (5)'], t: 75, shape })),
+    [[[3, 1, 1], [2, 2, 0], [1, 1, 1]], [[2, 2, 2], [1, 3, 1], [1, 0, 1]]].map(hm => ({ type: 'cubes', n: ['المكعبات المخفية', 'Hidden cubes'], t: 90, hm })),
+    [[[[0, 1], [1, 0], [1, 1], [1, 2], [1, 3]], 'r180', ['r180', 'fh', 'cw', 'ccw']], [[[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], 'fh', ['fh', 'r180', 'ccw', 'cw']]].map(([shape, ans, opts]) => ({ type: 'transform', n: ['ماذا حدث للشكل؟', 'What happened to the shape?'], t: 90, shape, ans, opts })),
+    [[[[3, 2, 1], [2, 2, 1], [1, 1, 0]], [1, 1]], [[[3, 3, 1], [2, 1, 1], [2, 0, 0]], [2, 0]]].map(([hm, red]) => ({ type: 'topview', n: ['المنظر العلوي (صعب)', 'Top view (hard)'], t: 90, hm, red })),
+    [[[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [2, 3]], [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2]]].map(shape => ({ type: 'rotq', n: ['التدوير الذهني (5) صعب', 'Mental rotation (5) hard'], t: 90, shape })),
+    [[[[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]], 'cw+fh', ['cw+fh', 'ccw+fh', 'cw', 'r180']], [[[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], 'r180+fh', ['r180+fh', 'cw+fh', 'fh', 'ccw']]].map(([shape, ans, opts]) => ({ type: 'tfpick', n: ['اختر الشكل الناتج (خطوتان)', 'Pick the result (2 steps)'], t: 120, shape, ans, opts })),
+    [[[4, 3, 3, 1], [3, 3, 2, 0], [2, 1, 1, 0], [1, 1, 0, 0]], [[3, 3, 2, 2], [3, 2, 2, 1], [2, 1, 0, 0], [1, 0, 1, 0]]].map(hm => ({ type: 'cubes', n: ['المجسّم الكبير', 'Big model'], t: 130, hm }))
+  ],
+  numeric: [
+    [seq(['سلسلة +5', 'Sequence +5'], [10, 15, 20, 25], 30), seq(['سلسلة +10', 'Sequence +10'], [20, 30, 40, 50], 60)],
+    [seq(['سلسلة +5 (3)', 'Sequence +5 (3)'], [6, 11, 16, 21], 26), seq(['سلسلة +4 (2)', 'Sequence +4 (2)'], [1, 5, 9, 13], 17)],
+    [{ type: 'balance', n: ['الموازين: تعويض', 'Balance: swap'], t: 75, sc: [['🟦', '🔺🔺🔺🔺🔺'], ['🟢', '🟦']], ask: '🟢', opts: [3, 4, 5, 6], ans: 2 },
+     { type: 'balance', n: ['الموازين: تعويض', 'Balance: swap'], t: 75, sc: [['🔺🔺🔺', '🟦'], ['🟦', '🟢']], ask: '🟢', opts: [2, 3, 4, 6], ans: 1 }],
+    [seq(['سلسلة ×2 (3)', 'Sequence ×2 (3)'], [2, 4, 8, 16], 32, 75), seq(['سلسلة ×3 (2)', 'Sequence ×3 (2)'], [2, 6, 18], 54, 75)],
+    [{ type: 'ops', n: ['العمليات المفقودة (3)', 'Missing operators (3)'], t: 100, nums: [8, 4, 3], target: 5 }, { type: 'ops', n: ['العمليات المفقودة (3)', 'Missing operators (3)'], t: 100, nums: [5, 3, 2], target: 13 }],
+    [{ type: 'balance', n: ['الموازين: ضرب', 'Balance: multiply'], t: 100, sc: [['🟢', '🟦🟦🟦'], ['🟦', '🔺🔺🔺']], ask: '🟢', opts: [6, 8, 9, 12], ans: 2 },
+     { type: 'balance', n: ['الموازين: ضرب', 'Balance: multiply'], t: 100, sc: [['🟢', '🟦🟦🟦🟦'], ['🟦', '🔺🔺']], ask: '🟢', opts: [6, 8, 10, 16], ans: 1 }],
+    [{ type: 'pyramid3', n: ['هرم الأرقام (الوسط)', 'Number pyramid (middle)'], t: 100, top: 24, bot: [5, null, 7], ans: 6 }, { type: 'pyramid3', n: ['هرم الأرقام (الوسط)', 'Number pyramid (middle)'], t: 100, top: 14, bot: [2, null, 4], ans: 4 }],
+    [seq(['سلسلة المربعات +1', 'Squares plus one'], [2, 5, 10, 17, 26], 37, 90), seq(['سلسلة الفروق ×3', 'Gaps of 3, 6, 9'], [1, 4, 10, 19], 31, 90)],
+    [{ type: 'balance', n: ['الموازين: طرح', 'Balance: take away'], t: 120, sc: [['🟦🔺🔺🔺', '🔺🔺🔺🔺🔺🔺🔺'], ['🟢', '🟦🟦']], ask: '🟢', opts: [6, 7, 8, 9], ans: 2 },
+     { type: 'balance', n: ['الموازين: طرح', 'Balance: take away'], t: 120, sc: [['🟦🔺', '🔺🔺🔺🔺🔺🔺'], ['🟢', '🟦🔺🔺']], ask: '🟢', opts: [5, 6, 7, 8], ans: 2 }],
+    [{ type: 'pyramid3', n: ['هرم الأرقام (الطرف)', 'Number pyramid (edge)'], t: 120, top: 28, bot: [null, 5, 6], ans: 12 }, { type: 'pyramid3', n: ['هرم الأرقام (الطرف)', 'Number pyramid (edge)'], t: 120, top: 21, bot: [6, 4, null], ans: 7 }],
+    [{ type: 'balance', n: ['الموازين: مجهولان', 'Balance: two unknowns'], t: 140, sc: [['🟢', '🟦🟦🟦'], ['🟢🟦🟦', '🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺']], ask: '🟢', opts: [4, 5, 6, 8], ans: 2 },
+     { type: 'balance', n: ['الموازين: مجهولان', 'Balance: two unknowns'], t: 140, sc: [['🟢', '🟦🟦'], ['🟢🟢🟦', '🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺']], ask: '🟢', opts: [2, 4, 5, 8], ans: 1 }],
+    [seq(['سلسلة صعبة: ×2 ثم +1', 'Hard sequence: ×2 then +1'], [1, 3, 7, 15, 31], 63, 120), seq(['سلسلة صعبة: ×2 ثم −1 (2)', 'Hard sequence: ×2 then −1 (2)'], [3, 5, 9, 17, 33], 65, 120)]
+  ],
+  verbal: [
+    [mcq(['الكلمة المختلفة: الأدوات', 'Odd one out: school things'], 50, '', 'أيّ كلمة لا تنتمي إلى المجموعة؟', 'Which word does NOT belong?', [['موزة', 'Banana'], ['قلم', 'Pen'], ['ممحاة', 'Eraser'], ['مسطرة', 'Ruler']]),
+     mcq(['الكلمة المختلفة: المواصلات', 'Odd one out: transport'], 50, '', 'أيّ كلمة لا تنتمي إلى المجموعة؟', 'Which word does NOT belong?', [['تفاحة', 'Apple'], ['سيارة', 'Car'], ['حافلة', 'Bus'], ['قطار', 'Train']])],
+    [mcq(['التناظر: النهار والليل', 'Analogy: day and night'], 50, '', 'نهار ⟵ شمس<br>ليل ⟵ ؟', 'Day → sun<br>Night → ?', [['قمر', 'moon'], ['نوم', 'sleep'], ['أسود', 'black'], ['سماء', 'sky']]),
+     mcq(['التناظر: البيوت', 'Analogy: homes'], 50, '', 'طائر ⟵ عش<br>نحلة ⟵ ؟', 'Bird → nest<br>Bee → ?', [['خلية', 'hive'], ['عسل', 'honey'], ['زهرة', 'flower'], ['تطير', 'flies']])],
+    [{ type: 'letters', n: ['تكوين كلمة (3)', 'Make a word (3)'], t: 75, hint: { ar: 'يعيش في الماء 🐟', en: 'We wear it on our head 🎩' }, ar: { letters: ['ك', 'س', 'م'], words: ['سمك'] }, en: { letters: ['T', 'H', 'A'], words: ['HAT'] } },
+     { type: 'letters', n: ['تكوين كلمة (3)', 'Make a word (3)'], t: 75, hint: { ar: 'نلعب بها ⚽', en: 'We sleep on it 🛏️' }, ar: { letters: ['ة', 'ر', 'ك'], words: ['كرة'] }, en: { letters: ['D', 'E', 'B'], words: ['BED'] } }],
+    [{ type: 'order', n: ['ترتيب الجملة (3)', 'Build the sentence (3)'], t: 75, ar: { tiles: ['تطير', 'الطيور', 'عالياً'], ok: ['الطيور تطير عالياً', 'تطير الطيور عالياً'] }, en: { tiles: ['fly', 'can', 'Birds'], ok: ['Birds can fly'] } },
+     { type: 'order', n: ['ترتيب الجملة (3)', 'Build the sentence (3)'], t: 75, ar: { tiles: ['الحليب', 'أنا', 'أحب'], ok: ['أنا أحب الحليب'] }, en: { tiles: ['milk', 'like', 'I'], ok: ['I like milk'] } }],
+    [{ type: 'letters', n: ['تكوين كلمة (4)', 'Make a word (4)'], t: 75, hint: { ar: 'لها أغصان وأوراق 🌳', en: 'We sit at it in class 🪑' }, ar: { letters: ['ر', 'ش', 'ة', 'ج'], words: ['شجرة'] }, en: { letters: ['K', 'S', 'E', 'D'], words: ['DESK'] } },
+     { type: 'letters', n: ['تكوين كلمة (4)', 'Make a word (4)'], t: 75, hint: { ar: 'نلعب فيه كرة القدم 🏟️', en: 'It has wings and sings 🐦' }, ar: { letters: ['ع', 'ب', 'م', 'ل'], words: ['ملعب'] }, en: { letters: ['R', 'D', 'I', 'B'], words: ['BIRD'] } }],
+    [{ type: 'order', n: ['ترتيب الجملة (4)', 'Build the sentence (4)'], t: 80, ar: { tiles: ['اليوم', 'الشمس', 'جداً', 'حارة'], ok: ['الشمس حارة جداً اليوم', 'اليوم الشمس حارة جداً'] }, en: { tiles: ['hot', 'sun', 'The', 'is'], ok: ['The sun is hot'] } },
+     { type: 'order', n: ['ترتيب الجملة (4)', 'Build the sentence (4)'], t: 80, ar: { tiles: ['كل', 'نقرأ', 'يوم', 'نحن'], ok: ['نحن نقرأ كل يوم', 'كل يوم نحن نقرأ'] }, en: { tiles: ['day', 'read', 'We', 'every'], ok: ['We read every day'] } }],
+    [mcq(['التناظر: الحواس', 'Analogy: senses'], 60, '', 'عين ⟵ نرى<br>أذن ⟵ ؟', 'Eye → see<br>Ear → ?', [['نسمع', 'hear'], ['نتكلم', 'talk'], ['رأس', 'head'], ['صوت', 'sound']]),
+     mcq(['التناظر: الأضداد', 'Analogy: opposites'], 60, '', 'ساخن ⟵ بارد<br>فوق ⟵ ؟', 'Hot → cold<br>Up → ?', [['تحت', 'down'], ['عالٍ', 'high'], ['يمين', 'right'], ['سماء', 'sky']])],
+    [mcq(['الكلمة المختلفة: الذكاء', 'Odd one out: clever'], 60, '', 'أيّ كلمة لا تنتمي إلى المجموعة؟', 'Which word does NOT belong?', [['كسول', 'Lazy'], ['ذكي', 'Smart'], ['نبيه', 'Clever'], ['فطِن', 'Bright']]),
+     mcq(['الكلمة المختلفة: الهدوء', 'Odd one out: quiet'], 60, '', 'أيّ كلمة لا تنتمي إلى المجموعة؟', 'Which word does NOT belong?', [['مزعج', 'Noisy'], ['هادئ', 'Quiet'], ['ساكت', 'Silent'], ['ساكن', 'Calm']])],
+    [{ type: 'letters', n: ['تكوين كلمة (5)', 'Make a word (5)'], t: 90, hint: { ar: 'تطير في السماء ✈️', en: 'It runs on rails 🚆' }, ar: { letters: ['ر', 'ط', 'ة', 'ئ', 'ا'], words: ['طائرة'] }, en: { letters: ['N', 'A', 'R', 'I', 'T'], words: ['TRAIN'] } },
+     { type: 'letters', n: ['تكوين كلمة (5)', 'Make a word (5)'], t: 90, hint: { ar: 'فيها أشجار وأزهار 🌷', en: 'We sit on it 🪑' }, ar: { letters: ['ي', 'ح', 'ة', 'د', 'ق'], words: ['حديقة'] }, en: { letters: ['R', 'C', 'I', 'H', 'A'], words: ['CHAIR'] } }],
+    [{ type: 'order', n: ['ترتيب الجملة الطويلة', 'Build the long sentence'], t: 100, ar: { tiles: ['أمه', 'في', 'يساعد', 'البيت', 'علي'], ok: ['يساعد علي أمه في البيت', 'علي يساعد أمه في البيت'] }, en: { tiles: ['mother', 'Ali', 'at', 'his', 'home', 'helps'], ok: ['Ali helps his mother at home'] } },
+     { type: 'order', n: ['ترتيب الجملة الطويلة', 'Build the long sentence'], t: 100, ar: { tiles: ['الساحة', 'يلعب', 'بعد', 'الطلاب', 'في', 'الدرس'], ok: ['يلعب الطلاب في الساحة بعد الدرس', 'بعد الدرس يلعب الطلاب في الساحة', 'الطلاب يلعب في الساحة بعد الدرس'] }, en: { tiles: ['yard', 'The', 'in', 'students', 'the', 'play'], ok: ['The students play in the yard'] } }],
+    [mcq(['التناظر: أين تعيش', 'Analogy: where they live'], 75, '', 'سمكة ⟵ ماء<br>طائر ⟵ ؟', 'Fish → water<br>Bird → ?', [['هواء', 'air'], ['ريش', 'feathers'], ['عش', 'nest'], ['شجرة', 'tree']]),
+     mcq(['التناظر: القياس', 'Analogy: measuring'], 75, '', 'كيلوجرام ⟵ وزن<br>متر ⟵ ؟', 'Kilogram → weight<br>Metre → ?', [['طول', 'length'], ['وقت', 'time'], ['مسطرة', 'ruler'], ['رقم', 'number']])],
+    [mcq(['الكلمة المشتركة 3', 'The shared word 3'], 90, '', 'أيّ كلمة تأتي بعد الثلاثة؟<br>نظارة ___ · ضوء ___ · زهرة ___', 'Which word goes BEFORE all three?<br>___flower · ___light · ___glasses', [['الشمس', 'SUN'], ['القمر', 'MOON'], ['النهار', 'STAR'], ['الصيف', 'DAY']]),
+     { type: 'letters', n: ['تكوين كلمة (6)', 'Make a word (6)'], t: 110, hint: { ar: 'مدرسة أتعلّم فيها أنا 🏫', en: 'We learn there 🏫' }, ar: { letters: ['ت', 'م', 'ي', 'ر', 'د', 'س'], words: ['مدرستي'] }, en: { letters: ['O', 'H', 'L', 'S', 'C', 'O'], words: ['SCHOOL'] } }]
+  ],
+  creative: [
+    [mcq(['الرابط الخفي: الكرات', 'Hidden link: balls'], 50, '⚽ 🏀 🎾', 'ما الشيء المشترك بين هذه الثلاثة؟', 'What do these three have in common?', [['كلها كرات', 'They are all balls'], ['كلها بيضاء', 'They are all white'], ['كلها صغيرة جداً', 'They are all tiny'], ['كلها تُؤكل', 'We can eat them']]),
+     mcq(['الرابط الخفي: البحر', 'Hidden link: the sea'], 50, '🐟 🐬 🐙', 'ما الشيء المشترك بين هذه الثلاثة؟', 'What do these three have in common?', [['كلها تعيش في البحر', 'They all live in the sea'], ['كلها أسماك', 'They are all fish'], ['كلها لها أرجل', 'They all have legs'], ['كلها تطير', 'They can all fly']])],
+    [{ type: 'num', n: ['سؤال خادع: البيض', 'Trick question: eggs'], t: 60, ans: 2, q: { ar: 'في العلبة 6 بيضات. أخذتَ منها بيضتين.<small>كم بيضة معك أنت؟</small>', en: 'There are 6 eggs in a box. You take 2.<small>How many eggs do YOU have?</small>' }, big: '🥚🥚🥚🥚🥚🥚' },
+     mcq(['سؤال خادع: الطول', 'Trick question: length'], 50, '📏', 'أيّهما أطول: متر من الحبل أم 100 سنتيمتر من الحبل؟', 'Which is longer: 1 metre of rope or 100 cm of rope?', [['طولهما متساوٍ', 'They are the same'], ['المتر', 'The metre'], ['100 سنتيمتر', 'The 100 cm'], ['لا يمكن معرفة ذلك', 'We cannot know']])],
+    [{ type: 'num', n: ['سؤال خادع: البالونات', 'Trick question: balloons'], t: 60, ans: 5, q: { ar: 'معك 12 بالوناً. انفجرت كلها ما عدا 5.<small>كم بالوناً بقي؟</small>', en: 'You have 12 balloons. All but 5 pop.<small>How many balloons are left?</small>' }, big: '🎈🎈🎈🎈🎈' },
+     { type: 'num', n: ['سؤال خادع: الأقلام', 'Trick question: pens'], t: 60, ans: 1, q: { ar: 'عندك 8 أقلام. ضاعت كلها ما عدا قلم واحد.<small>كم قلماً بقي معك؟</small>', en: 'You have 8 pens. You lose all but 1.<small>How many pens do you still have?</small>' }, big: '🖊️🖊️🖊️🖊️' }],
+    [mcq(['سؤال خادع: السباق 4', 'Trick question: race 4'], 60, '🏁', 'في سباق، أنت في المركز الثالث، ثم تجاوزك متسابق.<small>في أي مركز أنت الآن؟</small>', 'In a race you are 3rd. Then one runner passes you.<small>What place are you in now?</small>', [['الرابع', '4th'], ['الثالث', '3rd'], ['الثاني', '2nd'], ['الخامس', '5th']]),
+     mcq(['سؤال خادع: السباق 5', 'Trick question: race 5'], 60, '🏁', 'في سباق، تجاوزتَ المتسابق الأخير.<small>في أي مركز أنت الآن؟</small>', 'In a race, you pass the LAST runner.<small>What place are you in now?</small>', [['لا يمكن أن تتجاوز الأخير', 'You cannot pass the last runner'], ['الأخير', 'Last'], ['قبل الأخير', 'Second to last'], ['الأول', '1st']])],
+    [mcq(['سؤال خادع: الديك', 'Trick question: the rooster'], 75, '🐓', 'باض ديك بيضة على سطح مائل.<small>إلى أي جهة تتدحرج البيضة؟</small>', 'A rooster lays an egg on a sloping roof.<small>Which way does the egg roll?</small>', [['الديك لا يبيض!', 'Roosters do not lay eggs!'], ['إلى اليمين', 'To the right'], ['إلى اليسار', 'To the left'], ['تبقى مكانها', 'It stays there']]),
+     mcq(['سؤال خادع: الطرح', 'Trick question: taking away'], 75, '➖', 'كم مرة تستطيع أن تطرح 5 من 25؟', 'How many times can you take 5 away from 25?', [['مرة واحدة فقط', 'Only once'], ['5 مرات', '5 times'], ['4 مرات', '4 times'], ['20 مرة', '20 times']])],
+    [{ type: 'num', n: ['سؤال خادع: الحبل', 'Trick question: the rope'], t: 90, ans: 4, q: { ar: 'تقطع حبلاً طوله 10 أمتار إلى قطع، طول كل قطعة مترين.<small>كم قصّة تحتاج؟</small>', en: 'You cut a 10-metre rope into pieces 2 metres long.<small>How many CUTS do you need?</small>' }, big: '✂️ 〰️〰️〰️〰️〰️' },
+     { type: 'num', n: ['سؤال خادع: السور', 'Trick question: the fence'], t: 90, ans: 4, q: { ar: 'سور طوله 6 أمتار، وتضع عموداً كل 2 متر، من أوله إلى آخره.<small>كم عموداً تحتاج؟</small>', en: 'A fence is 6 metres long. You put a post every 2 metres, from the start to the end.<small>How many posts do you need?</small>' }, big: '🪵 🪵 🪵' }],
+    [{ type: 'matches', n: ['أعواد الثقاب (سهل)', 'Matchsticks (easy)'], t: 150, init: { d1: 'bc', op: 'hv', d2: 'abdeg', d3: 'bcfg' } },
+     { type: 'matches', n: ['أعواد الثقاب (سهل)', 'Matchsticks (easy)'], t: 150, init: { d1: 'abdeg', op: 'hv', d2: 'bc', d3: 'bcfg' } }],
+    [mcq(['البنات والأخ', 'Sisters and brother'], 90, '👧👧👧👧👦', 'عند رجل 4 بنات، ولكل بنت أخ واحد فقط.<small>كم طفلاً عنده؟</small>', 'A man has 4 daughters. Each daughter has only ONE brother.<small>How many children does he have?</small>', [['5', '5'], ['8', '8'], ['4', '4'], ['6', '6']]),
+     mcq(['الجد والأب والابن', 'Grandfather, father, son'], 90, '👴👨👦', 'ذهب «أبَوان» و«ابنان» في رحلة. ما أقل عدد ممكن من الأشخاص؟', 'Two fathers and two sons went on a trip. What is the SMALLEST number of people there could be?', [['3', '3'], ['4', '4'], ['2', '2'], ['5', '5']])],
+    [mcq(['الدفتر والقلم', 'Notebook and pen'], 100, '📒 + 🖊️ = 13', 'ثمن دفتر وقلم معاً 13 درهماً. الدفتر أغلى من القلم بـ 12 درهماً.<small>كم ثمن القلم؟</small>', 'A notebook and a pen cost 13 dirhams together. The notebook costs 12 dirhams MORE than the pen.<small>How much is the pen?</small>', [['نصف درهم', 'Half a dirham'], ['درهم واحد', '1 dirham'], ['12 درهماً', '12 dirhams'], ['3 دراهم', '3 dirhams']]),
+     mcq(['الحقيبة والقبعة', 'Bag and hat'], 100, '🎒 + 🧢 = 30', 'ثمن حقيبة وقبعة معاً 30 درهماً. الحقيبة أغلى من القبعة بـ 20 درهماً.<small>كم ثمن القبعة؟</small>', 'A bag and a hat cost 30 dirhams together. The bag costs 20 dirhams MORE than the hat.<small>How much is the hat?</small>', [['5 دراهم', '5 dirhams'], ['10 دراهم', '10 dirhams'], ['20 درهماً', '20 dirhams'], ['15 درهماً', '15 dirhams']])],
+    [{ type: 'matches', n: ['أعواد الثقاب (صعب)', 'Matchsticks (hard)'], t: 180, init: { d1: 'abcdef', op: 'h', d2: 'abc', d3: 'bc' } },
+     { type: 'matches', n: ['أعواد الثقاب (صعب)', 'Matchsticks (hard)'], t: 180, init: { d1: 'bc', op: 'h', d2: 'abc', d3: 'acdefg' } }],
+    [mcq(['الساعة', 'The clock'], 90, '🙌', 'ما الشيء الذي له يدان (عقربان) ولا يستطيع أن يصفّق؟', 'What has hands but cannot clap?', [['الساعة', 'A clock'], ['الكرسي', 'A chair'], ['الروبوت', 'A robot'], ['الدمية', 'A doll']]),
+     mcq(['الزجاجة', 'The bottle'], 90, '🤔', 'ما الشيء الذي له رقبة وليس له رأس؟', 'What has a neck but no head?', [['الزجاجة', 'A bottle'], ['الزرافة', 'A giraffe'], ['القميص', 'A shirt'], ['الشجرة', 'A tree']])],
+    [{ type: 'matches', n: ['أعواد الثقاب (صعب جداً)', 'Matchsticks (very hard)'], t: 180, init: { d1: 'abcdef', op: 'hv', d2: 'abcdg', d3: 'abcdefg' } },
+     { type: 'matches', n: ['أعواد الثقاب (صعب جداً)', 'Matchsticks (very hard)'], t: 180, init: { d1: 'bc', op: 'hv', d2: 'abcdef', d3: 'abcdefg' } }]
+  ]
+};
+Object.keys(EXTRA).forEach(d => EXTRA[d].forEach((pair, i) => BANK[d][i].push(...pair)));
+
 const BIDX = {};
 DOM_ORDER.forEach(d => (BANK[d] || []).forEach((lv, li) => {
   if (!Array.isArray(lv)) { lv.dom = d; BIDX[lv.id] = lv; return; }
-  lv.forEach((it, k) => { it.dom = d; it.lv = li + 1; it.alt = k; it.id = d[0] + (li + 1) + 'abc'[k]; if (!it.type) it.type = 'matrix'; BIDX[it.id] = it; });
+  lv.forEach((it, k) => { it.dom = d; it.lv = li + 1; it.alt = k; it.id = d[0] + (li + 1) + 'abcde'[k]; if (!it.type) it.type = 'matrix'; BIDX[it.id] = it; });
 }));
 /* ---------- answer codes & the detailed answer report ---------- */
 const SHC = { circle: 'c', square: 's', tri: 't', diamond: 'd', star: 'r', arrow: 'a' }, SHD = { c: 'circle', s: 'square', t: 'tri', d: 'diamond', r: 'star', a: 'arrow' };
@@ -877,6 +1021,8 @@ function topCands(it) {
 /* shape transformations (screen: y goes down) */
 const TFL = { cw: ['دوران 90° مع عقارب الساعة ↻', 'Rotate 90° clockwise ↻'], ccw: ['دوران 90° عكس عقارب الساعة ↺', 'Rotate 90° anticlockwise ↺'], r180: ['دوران 180°', 'Rotate 180°'], fh: ['انعكاس كالمرآة (يمين ↔ يسار)', 'Mirror (flip left ↔ right)'],
   'cw+fh': ['دوران 90° ↻ ثم انعكاس ↔', 'Rotate 90° ↻, then mirror ↔'], 'ccw+fh': ['دوران 90° ↺ ثم انعكاس ↔', 'Rotate 90° ↺, then mirror ↔'], 'r180+fh': ['دوران 180° ثم انعكاس ↔', 'Rotate 180°, then mirror ↔'] };
+const tfRaw = (cs, key) => { let r = cs.map(c => c.slice()); key.split('+').forEach(k => { const n = k === 'cw' ? 1 : k === 'ccw' ? 3 : k === 'r180' ? 2 : 0; for (let i = 0; i < n; i++) r = r.map(([x, y]) => [-y, x]); if (k === 'fh') r = r.map(([x, y]) => [-x, y]); }); const mx = Math.min(...r.map(c => c[0])), my = Math.min(...r.map(c => c[1])); return r.map(([x, y]) => [x - mx, y - my]); };
+function tfSVG(cs, size, color) { const w = Math.max(...cs.map(c => c[0])) + 1, h = Math.max(...cs.map(c => c[1])) + 1, pad = 4; return `<svg viewBox="0 0 ${w * size + pad * 2} ${h * size + pad * 2}" width="${w * size + pad * 2}" height="${h * size + pad * 2}">${cs.map(([x, y], i) => `<rect x="${pad + x * size}" y="${pad + y * size}" width="${size - 2}" height="${size - 2}" rx="${size / 5}" fill="${i ? color : '#ef4d68'}" stroke="#2c2380" stroke-width="2"/>`).join('')}</svg>`; }
 const tfApply = (cs, key) => key.split('+').reduce((s, k) => (k === 'cw' ? pRotN(s, 1) : k === 'ccw' ? pRotN(s, 3) : k === 'r180' ? pRotN(s, 2) : k === 'fh' ? pFlip(s) : s), pNorm(cs));
 const MDIG = { 'abcdef': 0, 'bc': 1, 'abdeg': 2, 'abcdg': 3, 'bcfg': 4, 'acdfg': 5, 'acdefg': 6, 'abc': 7, 'abcdefg': 8, 'abcdfg': 9 };
 const mDec = x => MDIG[[...x].sort().join('')];
@@ -908,11 +1054,12 @@ function answerParts(it, a, ql) {
     case 'mc': return { q: Q(it.q) + (it.big ? `<div style="direction:ltr">${it.big}</div>` : ''), mine: has ? Q(it.opts[+a]) : '', right: Q(it.opts[it.ans]) };
     case 'matrix': { const g = it.grid || [0, 1, 2].map(r => [0, 1, 2].map(c => it.cell(r, c))); return { q: `<span class="mtxmini">${[0, 1, 2].map(r => [0, 1, 2].map(c => r === 2 && c === 2 ? '<i>?</i>' : `<i>${cellSVG(g[r][c])}</i>`).join('')).join('')}</span>`, mine: has ? `<span class="ansv cell">${cellSVG(cellDecode(a))}</span>` : '', right: `<span class="ansv cell">${cellSVG(g[2][2])}</span>` }; }
     case 'seat': { const nm = Q(it.names); return { q: '<ol style="margin:0;padding-inline-start:18px">' + Q(it.clues).map(c => `<li>${c}</li>`).join('') + '</ol>', mine: has ? String(a).split('').map((x, i) => `${i + 1}: ${x === '-' ? '—' : nm[+x]}`).join(' · ') : '', right: it.sol.map((x, i) => `${i + 1}: ${nm[x]}`).join(' · ') }; }
-    case 'circuit2': { const nots = it.nots || [0, 1]; return { q: `💡 = ${nots[0] ? 'NOT A' : 'A'} AND ${nots[1] ? 'NOT B' : 'B'}`, mine: has ? swTxt(a) : '', right: swTxt(circSolve(it)) }; }
+    case 'circuit2': { const nots = it.nots || [0, 1], N2 = it.names || 'AB'; const sw2 = v => String(v || '').split('').map((x, i) => `${N2[i]}=${x}`).join('  '); return { q: `💡 = ${nots[0] ? 'NOT ' : ''}${N2[0]} AND ${nots[1] ? 'NOT ' : ''}${N2[1]}`, mine: has ? sw2(a) : '', right: sw2(circSolve(it)) }; }
     case 'circuit': { const G = it.g || ['AND', 'OR'], g3 = it.g3in == null ? 2 : it.g3in; return { q: `💡 = (A ${G[0]} B) AND (B ${G[1]} C) AND (NOT ${'ABC'[g3]})`, mine: has ? swTxt(a) : '', right: swTxt(circSolve(it)) }; }
     case 'rotq': { const base = pNorm(it.shape), m = /^([rm])(\d)\.(\d)$/.exec(a || ''), ck = m ? +m[3] : 1; return { q: mini(polySVG(base, 16, '#ff8a3d')), mine: m ? mini(polySVG(pRotN(m[1] === 'r' ? base : pFlip(base), +m[2]), 14)) + (m[1] === 'm' ? ' (mirror)' : '') : '', right: mini(polySVG(pRotN(base, ck), 14)) }; }
     case 'fit': { const base = pNorm(it.shape), m = /^f(\d)r(\d)$/.exec(a || ''); return { q: mini(polySVG(fitTarget(it), 14, '', true)), mine: m ? mini(polySVG(pRotN(+m[1] ? pFlip(base) : base, +m[2]), 14, '#ff8a3d')) : '', right: mini(polySVG(fitTarget(it), 14, '#ff8a3d')) }; }
-    case 'transform': return { q: mini(polySVG(it.shape, 14, '#ff8a3d')) + ' ➜ ' + mini(polySVG(tfApply(it.shape, it.ans), 14)), mine: has ? (TFL[a] ? (ql === 'ar' ? TFL[a][0] : TFL[a][1]) : '—') : '', right: ql === 'ar' ? TFL[it.ans][0] : TFL[it.ans][1] };
+    case 'transform': return { q: mini(tfSVG(it.shape, 14, '#ff8a3d')) + ' ➜ ' + mini(tfSVG(tfRaw(it.shape, it.ans), 14, '#5b4bdb')), mine: has ? (TFL[a] ? (ql === 'ar' ? TFL[a][0] : TFL[a][1]) : '—') : '', right: ql === 'ar' ? TFL[it.ans][0] : TFL[it.ans][1] };
+    case 'tfpick': return { q: (ql === 'ar' ? TFL[it.ans][0] : TFL[it.ans][1]) + ': ' + mini(tfSVG(it.shape, 14, '#ff8a3d')), mine: has && TFL[a] ? mini(tfSVG(tfRaw(it.shape, a), 14, '#5b4bdb')) : '', right: mini(tfSVG(tfRaw(it.shape, it.ans), 14, '#5b4bdb')) };
     case 'cubes': return { q: mini(isoSVG(it.hm)), mine: has ? a : '', right: it.hm.flat().reduce((x, y) => x + y, 0) };
     case 'topview': { const c = topCands(it), ch = c.find(o => String(o.ci) === String(a)); return { q: mini(isoSVG(it.hm, { red: it.red })), mine: ch ? mini(footSVG(ch.c, ch.r)) : '', right: mini(footSVG(c[0].c, c[0].r)) }; }
     case 'balance': { const sc = it.sc || [it.s1, it.s2]; return { q: `<span style="direction:ltr;display:inline-block">${sc.map(x => `${x[0]} = ${x[1]}`).join('<br>')}<br><b>${it.ask} = ? 🔺</b></span>`, mine: has ? a + ' 🔺' : '', right: it.opts[it.ans] + ' 🔺' }; }
@@ -947,12 +1094,12 @@ function answersHTML(A, teacher) {
       const x = (A.x || {})[it.id] || {};
       const txt = it.id === 'corsi' ? L(`تذكّر تسلسلاً من ${x.span || 0} مربعات (المستوى ${x.lv || 0} من ${NLV})`, `Remembered a sequence of ${x.span || 0} squares (level ${x.lv || 0} of ${NLV})`)
         : it.id === 'grid' ? L(`وصل إلى المستوى ${x.lv || 0} من ${NLV}`, `Reached level ${x.lv || 0} of ${NLV}`)
-          : L(`${x.c || 0} صحيحة و${x.w || 0} خاطئة`, `${x.c || 0} correct and ${x.w || 0} wrong`);
+          : L(`${x.c || 0} صحيحة و${x.w || 0} خاطئة`, `${x.c || 0} correct and ${x.w || 0} wrong`) + (x.random ? L(' · ✋ أُوقفت اللعبة بسبب إجابات عشوائية', ' · ✋ Stopped: random answers') : '');
       return head + `<div class="ansc"><div class="ansh">${L2(it.n)} <span class="mu">· ${e[1]}% · ${e[2]}s</span></div><div class="ansq">${txt}</div></div>`;
     }
     let P; try { P = answerParts(it, e[3], ql); } catch (err) { P = { q: '', mine: '—', right: '—' }; }
     const mine = P.mine !== '' && P.mine != null ? P.mine : (e[2] >= (it.t || 999) - 1 ? L('⏱️ انتهى الوقت', '⏱️ Time ran out') : '—');
-    return head + `<div class="ansc ${ok ? 'ok' : 'no'}"><div class="ansh">${ok ? '✅' : '❌'} ${L('المستوى', 'Level')} ${it.lv} · ${L2(it.n)}${it.alt != null ? ` <span class="mu">(${L('نموذج', 'version')} ${'ABC'[it.alt]})</span>` : ''} <span class="mu">· ${e[2]}s / ${it.t}s</span></div>
+    return head + `<div class="ansc ${ok ? 'ok' : 'no'}"><div class="ansh">${ok ? '✅' : '❌'} ${L('المستوى', 'Level')} ${it.lv} · ${L2(it.n)}${it.alt != null ? ` <span class="mu">(${L('نموذج', 'version')} ${'ABCDE'[it.alt]})</span>` : ''} <span class="mu">· ${e[2]}s / ${it.t}s</span></div>
       <div class="ansq">${P.q}</div>
       <div class="ansr"><div><b>${L('إجابته', teacher ? 'His answer' : 'Your answer')}:</b> ${mine}</div>${teacher || ok ? '' : ''}${teacher && !ok ? `<div><b>${tr('الصحيح', 'Correct')}:</b> ${P.right}</div>` : ''}</div></div>`;
   }).join('');
@@ -1045,7 +1192,7 @@ function curItem() {
   const d = DOM_ORDER[ST.di];
   if (TASKS[d]) return BANK[d][ST.ti];
   const L = BANK[d][ST.lv - 1];
-  if (ST.cv == null) { const used = ST.usedL || [], free = [0, 1, 2].filter(k => !used.includes(k)); ST.cv = free[(Math.random() * free.length) | 0]; save(); }
+  if (ST.cv == null) { const used = ST.usedL || [], free = L.map((_, k) => k).filter(k => !used.includes(k)); ST.cv = free[(Math.random() * free.length) | 0]; save(); }
   return L[ST.cv];
 }
 function next() {
@@ -1162,12 +1309,12 @@ R.seat = (it, el) => {
   draw(); return api;
 };
 R.circuit2 = (it, el) => {
-  const sw = [0, 0], nots = it.nots || [0, 1];
+  const sw = [0, 0], nots = it.nots || [0, 1], NMS = it.names || 'AB';
   const val = i => (nots[i] ? !sw[i] : !!sw[i]);
   const api = { ready: () => true, score: () => (val(0) && val(1) ? 1 : 0), ans: () => sw.join('') };
   const gate = (x, y, label, col) => `<rect x="${x}" y="${y}" width="64" height="40" rx="10" fill="${col}" stroke="#2c2380" stroke-width="2"/><text x="${x + 32}" y="${y + 26}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="sans-serif">${label}</text>`;
   const draw = () => {
-    const S = (i, y) => `<g class="sw" data-i="${i}" style="cursor:pointer"><rect x="8" y="${y - 18}" width="62" height="36" rx="18" fill="${sw[i] ? '#17b890' : '#c9cbe0'}"/><circle cx="${sw[i] ? 52 : 26}" cy="${y}" r="14" fill="#fff"/><text x="${sw[i] ? 22 : 50}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="sans-serif">${'AB'[i]}</text><text x="39" y="${y + 33}" text-anchor="middle" font-size="12" font-weight="700" fill="#6a7090" font-family="sans-serif">${sw[i] ? '1 ON' : '0 OFF'}</text></g>`;
+    const S = (i, y) => `<g class="sw" data-i="${i}" style="cursor:pointer"><rect x="8" y="${y - 18}" width="62" height="36" rx="18" fill="${sw[i] ? '#17b890' : '#c9cbe0'}"/><circle cx="${sw[i] ? 52 : 26}" cy="${y}" r="14" fill="#fff"/><text x="${sw[i] ? 22 : 50}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="sans-serif">${NMS[i]}</text><text x="39" y="${y + 33}" text-anchor="middle" font-size="12" font-weight="700" fill="#6a7090" font-family="sans-serif">${sw[i] ? '1 ON' : '0 OFF'}</text></g>`;
     const wire = d => `<path d="${d}" fill="none" stroke="#3b3f8f" stroke-width="2.5"/>`;
     const line = (i, y, py) => nots[i] ? wire(`M70 ${y} H120`) + gate(120, y - 20, 'NOT', '#ef4d68') + wire(`M184 ${y} H230 V${py} H250`) : wire(`M70 ${y} H230 V${py} H250`);
     const svg = `<svg viewBox="0 0 380 200" width="380" height="200" style="direction:ltr">
@@ -1175,7 +1322,7 @@ R.circuit2 = (it, el) => {
       ${gate(250, 80, 'AND', '#ff8a3d')}${wire('M314 100 H332')}
       <circle cx="350" cy="100" r="16" fill="#fff7d6" stroke="#c9a227" stroke-width="2.5"/><text x="350" y="106" text-anchor="middle" font-size="16">💡</text>
       ${S(0, 50)}${S(1, 150)}</svg>`;
-    el.innerHTML = `<div class="q">${tr('اختر وضع المفتاحين A وB بحيث يُضيء المصباح 💡', 'Set switches A and B so that the lamp 💡 turns ON')}<small>${tr('اضغط على المفتاح لتغييره. فكّر أولاً!', 'Tap a switch to change it. Think first!')}</small></div>
+    el.innerHTML = `<div class="q">${tr(`اختر وضع المفتاحين ${NMS[0]} و${NMS[1]} بحيث يُضيء المصباح 💡`, `Set switches ${NMS[0]} and ${NMS[1]} so that the lamp 💡 turns ON`)}<small>${tr('اضغط على المفتاح لتغييره. فكّر أولاً!', 'Tap a switch to change it. Think first!')}</small></div>
       <div class="svgbox">${svg}</div>
       <div class="legend">
         <div><b>AND</b>: ${tr('يعمل فقط إذا كان المدخلان 1', 'ON only if BOTH inputs are 1')}</div>
@@ -1235,8 +1382,16 @@ R.transform = (it, el) => {
   const opts = shuffle(it.opts.slice());
   const api = { sel: null, ready: () => api.sel != null, score: () => (opts[api.sel] === it.ans ? 1 : 0), ans: () => opts[api.sel] };
   el.innerHTML = `<div class="q">${tr('ماذا حدث للشكل 1 حتى أصبح الشكل 2؟', 'What was done to shape 1 to make shape 2?')}<small>${tr('↻ = مع عقارب الساعة · ↺ = عكس عقارب الساعة', '↻ = clockwise · ↺ = anticlockwise')}</small></div>
-    <div class="row" style="justify-content:center;align-items:center;gap:14px;margin:8px 0;direction:ltr"><div class="center"><div class="mu" style="font-size:13px">1</div>${polySVG(it.shape, 24, '#ff8a3d')}</div><div style="font-size:28px">➜</div><div class="center"><div class="mu" style="font-size:13px">2</div>${polySVG(tfApply(it.shape, it.ans), 24)}</div></div>
+    <div class="row" style="justify-content:center;align-items:center;gap:14px;margin:8px 0;direction:ltr"><div class="center"><div class="mu" style="font-size:13px">1</div>${tfSVG(it.shape, 24, '#ff8a3d')}</div><div style="font-size:28px">➜</div><div class="center"><div class="mu" style="font-size:13px">2</div>${tfSVG(tfRaw(it.shape, it.ans), 24, '#5b4bdb')}</div></div><p class="mu center" style="font-size:12.5px;margin:0 0 6px">${tr('المربع الأحمر نفسه في الشكلين، تابِعه!', 'The RED square is the same square in both shapes. Follow it!')}</p>
     <div class="opts" style="grid-template-columns:1fr">${opts.map((k, i) => `<button class="opt" data-i="${i}" style="font-size:15px">${tr(TFL[k][0], TFL[k][1])}</button>`).join('')}</div>`;
+  selectable(el, '.opt', api); return api;
+};
+R.tfpick = (it, el) => {
+  const opts = shuffle(it.opts.slice());
+  const api = { sel: null, ready: () => api.sel != null, score: () => (opts[api.sel] === it.ans ? 1 : 0), ans: () => opts[api.sel] };
+  el.innerHTML = `<div class="q">${tr('طبّقنا على الشكل 1 ما يلي:', 'We did this to shape 1:')}<div class="tfrule">${tr(TFL[it.ans][0], TFL[it.ans][1])}</div>${tr('أيّ شكل هو النتيجة؟', 'Which shape is the result?')}<small>${tr('↻ = مع عقارب الساعة · ↺ = عكس عقارب الساعة · المربع الأحمر يساعدك', '↻ = clockwise · ↺ = anticlockwise · the red square helps you')}</small></div>
+    <div class="center" style="margin:6px 0"><div class="mu" style="font-size:13px">1</div>${tfSVG(it.shape, 24, '#ff8a3d')}</div>
+    <div class="opts">${opts.map((k, i) => `<button class="opt" data-i="${i}">${tfSVG(tfRaw(it.shape, k), 16, '#5b4bdb')}</button>`).join('')}</div>`;
   selectable(el, '.opt', api); return api;
 };
 R.fit = (it, el) => {
@@ -1355,36 +1510,59 @@ R.symbols = (it, el, finish) => {
         if (--practice <= 0) { mode = 'w'; setTimeout(startReal, 1300); } else setTimeout(() => { seen = 8; nextPair(); }, 600);
         return;
       }
-      if (mode !== 'r') return; if (ok) c++; else w++; nextPair();
+      if (mode !== 'r') return; if (ok) c++; else w++;
+      if (c + w >= 12 && c / (c + w) < .65) { clearInterval(timerH); mode = 'x'; $('#st').textContent = tr('✋ إجابات عشوائية! انتهت اللعبة', '✋ Random answers! The game has ended'); return finish(Math.max(0, (c - w) / 45) * .5, { c, w, random: 1 }); }
+      nextPair();
     };
     $('#yes').onclick = () => ans(true); $('#no').onclick = () => ans(false);
   };
 };
 R.stroop = (it, el, finish) => {
   const C = [['#e53935', 'أحمر', 'RED'], ['#1e88e5', 'أزرق', 'BLUE'], ['#43a047', 'أخضر', 'GREEN'], ['#fdd835', 'أصفر', 'YELLOW']];
-  let c = 0, w = 0, ink = 0, word = 0, practice = 3, mode = 'p';
-  el.innerHTML = `<div class="q">${tr('اضغط على <u>لون الحبر</u>، وليس على معنى الكلمة!', 'Tap the <u>INK colour</u>, not what the word says!')}<small>${tr('مثال: كلمة «أزرق» مكتوبة باللون الأحمر ← اضغط المربع الأحمر', 'Example: the word "BLUE" written in red → tap the RED box')}</small></div>
-    <div class="big" id="word" style="font-size:56px;text-shadow:0 2px 0 rgba(0,0,0,.15)"></div>
-    <p class="status" id="fb">${tr('🎯 تدريب: 3 محاولات قبل البدء', '🎯 Practice: 3 tries before we start')}</p>
-    <div class="swatches">${shuffle([0, 1, 2, 3]).map(i => `<button class="sw" data-i="${i}" style="background:${C[i][0]}"></button>`).join('')}</div>`;
-  const nextW = () => { do { word = (Math.random() * 4) | 0; ink = (Math.random() * 4) | 0; } while (word === ink && Math.random() < .75); const we = $('#word'); we.textContent = LANG === 'ar' ? C[word][1] : C[word][2]; we.style.color = C[ink][0]; we.classList.remove('pop'); void we.offsetWidth; we.classList.add('pop'); };
+  const W = k => (LANG === 'ar' ? C[k][1] : C[k][2]);
+  let c = 0, w = 0, ink = 0, word = 0, practice = 3, mode = 'demo';
+  const order = shuffle([0, 1, 2, 3]);
+  const sws = mark => `<div class="swatches">${order.map(i => `<button class="sw ${mark === i ? 'pulse' : ''}" data-i="${i}" style="background:${C[i][0]}"></button>`).join('')}</div>`;
+  el.innerHTML = `<div class="q">${tr('اضغط على <u>لون الحبر</u>، وليس على معنى الكلمة!', 'Tap the <u>INK colour</u>, not what the word says!')}</div>
+    <div class="stdemo">
+      <div class="stex"><div class="mu" style="font-size:13px">${tr('مثال 1', 'Example 1')}</div><div class="big" style="font-size:46px;color:${C[0][0]}">${W(1)}</div>
+        <p>${tr(`الكلمة تقول «${C[1][1]}»، لكن لونها <b style="color:${C[0][0]}">أحمر</b> ← اضغط المربع <b style="color:${C[0][0]}">الأحمر</b> 👇`, `The word says "${C[1][2]}", but its colour is <b style="color:${C[0][0]}">RED</b> → tap the <b style="color:${C[0][0]}">RED</b> box 👇`)}</p>${sws(0)}</div>
+      <div class="stex"><div class="mu" style="font-size:13px">${tr('مثال 2', 'Example 2')}</div><div class="big" style="font-size:46px;color:${C[2][0]}">${W(3)}</div>
+        <p>${tr(`الكلمة تقول «${C[3][1]}»، لكن لونها <b style="color:${C[2][0]}">أخضر</b> ← اضغط المربع <b style="color:${C[2][0]}">الأخضر</b>`, `The word says "${C[3][2]}", but its colour is <b style="color:${C[2][0]}">GREEN</b> → tap the <b style="color:${C[2][0]}">GREEN</b> box`)}</p>${sws(2)}</div>
+    </div>
+    <div class="center"><button class="btn ac" id="stgo">${tr('فهمت، لنتدرّب ▶', 'I understand, let\'s practise ▶')}</button></div>`;
+  el.querySelectorAll('.stdemo .sw').forEach(b => b.disabled = true);
+  const nextW = () => { do { word = (Math.random() * 4) | 0; ink = (Math.random() * 4) | 0; } while (word === ink && Math.random() < .75); const we = $('#word'); we.textContent = W(word); we.style.color = C[ink][0]; we.classList.remove('pop'); void we.offsetWidth; we.classList.add('pop'); };
+  const stop = random => { clearInterval(timerH); mode = 'x'; finish(random ? Math.max(0, (c - w) / 35) * .5 : (c - w) / 35, random ? { c, w, random: 1 } : { c, w }); };
   const startReal = () => {
-    mode = 'r'; $('#fb').textContent = tr('⏱️ انطلق! بسرعة ودقة', '⏱️ Go! Fast and accurate');
+    mode = 'r'; c = 0; w = 0; $('#fb').textContent = tr('⏱️ انطلق! بسرعة ودقة', '⏱️ Go! Fast and accurate');
     const tm = $('#timer'); tm.classList.remove('hide'); let left = it.dur;
     const tick = () => { tm.textContent = left + 's'; tm.classList.toggle('low', left <= 5); };
     tick(); nextW();
-    timerH = setInterval(() => { left--; tick(); if (left <= 0) { clearInterval(timerH); finish((c - w) / 35, { c, w }); } }, 1000);
+    timerH = setInterval(() => { left--; tick(); if (left <= 0) stop(false); }, 1000);
   };
-  el.querySelectorAll('.sw').forEach(b => b.onclick = () => {
-    const ok = +b.dataset.i === ink;
-    if (mode === 'p') {
-      $('#fb').innerHTML = ok ? tr('✔ أحسنت! هذا لون الحبر', '✔ Great! That is the ink colour') : tr(`✖ انتبه: لون الحبر كان <b style="color:${C[ink][0]}">${C[ink][1]}</b>`, `✖ Careful: the ink was <b style="color:${C[ink][0]}">${C[ink][2]}</b>`);
-      if (--practice <= 0) { el.querySelectorAll('.sw').forEach(x => x.disabled = true); setTimeout(() => { el.querySelectorAll('.sw').forEach(x => x.disabled = false); startReal(); }, 1200); } else setTimeout(nextW, 500);
-      return;
-    }
-    if (mode !== 'r') return; beep(700); if (ok) c++; else w++; nextW();
-  });
-  nextW();
+  $('#stgo').onclick = () => {
+    mode = 'p';
+    el.innerHTML = `<div class="q">${tr('اضغط على <u>لون الحبر</u>', 'Tap the <u>INK colour</u>')}</div>
+      <div class="big" id="word" style="font-size:56px;text-shadow:0 2px 0 rgba(0,0,0,.15)"></div>
+      <p class="status" id="fb">${tr('🎯 تدريب: 3 محاولات', '🎯 Practice: 3 tries')}</p>${sws(-1)}
+      <div class="center"><button class="btn ac hide" id="streal">${tr('أنا جاهز، ابدأ ⏱️', 'I\'m ready, start ⏱️')}</button></div>`;
+    $('#streal').onclick = () => { $('#streal').classList.add('hide'); el.querySelectorAll('.sw').forEach(x => x.disabled = false); startReal(); };
+    el.querySelectorAll('.sw').forEach(b => b.onclick = () => {
+      const ok = +b.dataset.i === ink;
+      if (mode === 'p') {
+        beep(ok ? 760 : 300);
+        $('#fb').innerHTML = ok ? tr('✔ أحسنت! هذا لون الحبر', '✔ Great! That is the ink colour') : tr(`✖ انتبه: الكلمة «${C[word][1]}» لكن لون الحبر <b style="color:${C[ink][0]}">${C[ink][1]}</b>`, `✖ Careful: the word says ${C[word][2]}, but the ink is <b style="color:${C[ink][0]}">${C[ink][2]}</b>`);
+        if (--practice <= 0) { mode = 'w'; el.querySelectorAll('.sw').forEach(x => x.disabled = true); setTimeout(() => { $('#fb').textContent = tr(`الآن ${it.dur} ثانية: أجب عن أكبر عدد بدقة`, `Now ${it.dur} seconds: answer as many as you can, carefully`); $('#streal').classList.remove('hide'); $('#word').textContent = ''; }, 1100); }
+        else setTimeout(nextW, 600);
+        return;
+      }
+      if (mode !== 'r') return; beep(700); if (ok) c++; else w++;
+      if (c + w >= 10 && c / (c + w) < .5) { $('#fb').textContent = tr('✋ إجابات عشوائية! انتهت اللعبة', '✋ Random answers! The game has ended'); return stop(true); }
+      nextW();
+    });
+    nextW();
+  };
 };
 R.balance = (it, el) => {
   const fs = t => { const n = Array.from(t).length; return n <= 2 ? 22 : n <= 4 ? 18 : 14; };
