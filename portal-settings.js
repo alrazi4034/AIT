@@ -16,25 +16,14 @@ window.AIT_SETTINGS = {
  ],
  "activities": [
   {
-   "id": "mind56",
-   "icon": "🎯",
-   "title": "Mind Challenge",
-   "desc": "Fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.",
-   "url": "mind-challenge-56.html",
-   "grades": [
-    5,
-    6
-   ],
-   "status": "open",
-   "pin": ""
-  },
-  {
    "id": "mind",
    "icon": "🎯",
    "title": "Mind Challenge",
-   "desc": "31 fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.",
+   "desc": "Smart puzzles and games in 8 thinking areas. Every area starts easy and gets harder, level by level.",
    "url": "mind-challenge.html",
    "grades": [
+    5,
+    6,
     7,
     8
    ],

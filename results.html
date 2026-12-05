@@ -153,6 +153,9 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
 .disc{font-size:12px;color:var(--mu);margin-top:12px;border-top:1px dashed var(--ln);padding-top:8px}
 @media(min-width:720px){.two{grid-template-columns:1fr 1fr}}
 @media print{body::before,.noprint{display:none!important}.modal{position:static;background:none;padding:0}.report{box-shadow:none;padding:0}body>*:not(.modal){display:none!important}.modal{display:block!important}}
+.lvdots{display:inline-flex;gap:3px;margin-inline-start:6px}.lvdots i{width:8px;height:8px;border-radius:50%;background:#d9dbef}.lvdots i.ok{background:#17b890}.lvdots i.now{background:#ff8a3d}
+.askbig{font-size:26px;letter-spacing:4px}
+.symrule{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px;font-size:13px}.symrule span{background:#f1f2f9;border-radius:10px;padding:4px 10px}.symrule b{font-size:22px;font-weight:400}
 
 .wrap{max-width:1100px}
 .drop{border:3px dashed var(--pr2);border-radius:16px;padding:14px;text-align:center;background:#f7f6ff;cursor:pointer;margin-top:10px}
@@ -185,7 +188,7 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
    2) Locks activities with a 4-digit PIN (status "locked" / "closed").
    3) Builds the result code:  AIT|Activity|Class|Student|<encrypted result>|check
    4) Steps: 1 Copy → 2 Send in the form → 3 Show certificate. */
-window.AIT_DEFAULT_SETTINGS = {"version": 1, "updated": "2026-12-04T11:34:48.947Z", "formUrl": "", "portal": {"title": "AI & Technology Portal", "school": "Alrazi School", "subtitle": "Choose your grade to start."}, "grades": [5, 6, 7, 8], "activities": [{"id": "mind56", "icon": "🎯", "title": "Mind Challenge", "desc": "Fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.", "url": "mind-challenge-56.html", "grades": [5, 6], "status": "open", "pin": ""}, {"id": "mind", "icon": "🎯", "title": "Mind Challenge", "desc": "31 fun puzzles and games in 8 thinking areas: logic, patterns, shapes, memory, speed, numbers, words and creativity.", "url": "mind-challenge.html", "grades": [7, 8], "status": "open", "pin": ""}, {"id": "brainlab", "icon": "🧠", "title": "Brain Lab", "desc": "Make your own data and train a real AI to read the letters of your name. Test it, then submit your work to earn your certificate.", "url": "brain-lab.html", "grades": [5, 6, 7, 8], "status": "open", "pin": ""}, {"id": "td5", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "td6", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "td7", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g7.html", "grades": [7], "status": "open", "pin": ""}, {"id": "td8", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "makecode", "icon": "🧩", "title": "MakeCode Quest", "desc": "Learn algorithms and block coding with the robot Byte. 8 missions, quizzes and certificates.", "url": "makecode-quest.html", "grades": [5], "status": "open", "pin": ""}, {"id": "baseline56", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Easy AI practice: 6 stages, 10 questions each. Get 7 or more to open the next stage, then earn your certificate.", "url": "ai-baseline-practice-56.html", "grades": [5, 6], "status": "open", "pin": ""}, {"id": "etp5", "icon": "🏆", "title": "End of Term Project", "desc": "Build a multiplication calculator with micro:bit blocks, step by step.", "url": "end-of-term-project-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "rlp5", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four useful micro:bit projects for home and school. Do them in any order.", "url": "real-life-projects-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "microbit", "icon": "📟", "title": "Microbit Quest", "desc": "Build smart devices with the micro:bit: sensors, a servo motor and a smart gate. 8 missions, quizzes and certificates.", "url": "microbit-quest.html", "grades": [6], "status": "open", "pin": ""}, {"id": "etp6", "icon": "🏆", "title": "End of Term Project", "desc": "Build a smart gate with a motion sensor and a servo motor, step by step.", "url": "end-of-term-project-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "rlp6", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four smart sensor projects: street light, window, library and steps. Any order.", "url": "real-life-projects-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "baseline78", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Practice AI in 6 stages of 10 questions. Score 7 or more to unlock the next stage, then earn your certificate.", "url": "ai-baseline-practice.html", "grades": [7, 8], "status": "open", "pin": ""}, {"id": "python", "icon": "🤖", "title": "Python Quest", "desc": "Learn Python step by step with the robot Byte. 7 missions, quizzes and certificates.", "url": "python-quest.html", "grades": [8], "status": "open", "pin": ""}, {"id": "etp8", "icon": "🏆", "title": "End of Term Project", "desc": "Build a report card program in Python, step by step.", "url": "end-of-term-project-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "rlp8", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four Python projects with drag and drop: bill, taxi, weather and passwords.", "url": "real-life-projects-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "python-g7", "icon": "🤖", "title": "Python Quest", "desc": "Learn Python step by step with the robot Byte. 7 missions, quizzes and certificates.", "url": "python-quest.html", "grades": [7], "status": "hidden", "pin": ""}, {"id": "etp8-g7", "icon": "🏆", "title": "End of Term Project", "desc": "Build a report card program in Python, step by step.", "url": "end-of-term-project-g8.html", "grades": [7], "status": "hidden", "pin": ""}, {"id": "rlp8-g7", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four Python projects with drag and drop: bill, taxi, weather and passwords.", "url": "real-life-projects-g8.html", "grades": [7], "status": "hidden", "pin": ""}]};
+window.AIT_DEFAULT_SETTINGS = {"version": 1, "updated": "2026-12-04T11:34:48.947Z", "formUrl": "", "portal": {"title": "AI & Technology Portal", "school": "Alrazi School", "subtitle": "Choose your grade to start."}, "grades": [5, 6, 7, 8], "activities": [{"id": "mind", "icon": "🎯", "title": "Mind Challenge", "desc": "Smart puzzles and games in 8 thinking areas. Every area starts easy and gets harder, level by level.", "url": "mind-challenge.html", "grades": [5, 6, 7, 8], "status": "open", "pin": ""}, {"id": "brainlab", "icon": "🧠", "title": "Brain Lab", "desc": "Make your own data and train a real AI to read the letters of your name. Test it, then submit your work to earn your certificate.", "url": "brain-lab.html", "grades": [5, 6, 7, 8], "status": "open", "pin": ""}, {"id": "td5", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "td6", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "td7", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g7.html", "grades": [7], "status": "open", "pin": ""}, {"id": "td8", "icon": "📐", "title": "Technical Drawing Lab", "desc": "Isometric drawing, 3 views and one- and two-point perspective: watch an example, then draw, colour and shade it yourself. 6 missions.", "url": "technical-drawing-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "makecode", "icon": "🧩", "title": "MakeCode Quest", "desc": "Learn algorithms and block coding with the robot Byte. 8 missions, quizzes and certificates.", "url": "makecode-quest.html", "grades": [5], "status": "open", "pin": ""}, {"id": "baseline56", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Easy AI practice: 6 stages, 10 questions each. Get 7 or more to open the next stage, then earn your certificate.", "url": "ai-baseline-practice-56.html", "grades": [5, 6], "status": "open", "pin": ""}, {"id": "etp5", "icon": "🏆", "title": "End of Term Project", "desc": "Build a multiplication calculator with micro:bit blocks, step by step.", "url": "end-of-term-project-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "rlp5", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four useful micro:bit projects for home and school. Do them in any order.", "url": "real-life-projects-g5.html", "grades": [5], "status": "open", "pin": ""}, {"id": "microbit", "icon": "📟", "title": "Microbit Quest", "desc": "Build smart devices with the micro:bit: sensors, a servo motor and a smart gate. 8 missions, quizzes and certificates.", "url": "microbit-quest.html", "grades": [6], "status": "open", "pin": ""}, {"id": "etp6", "icon": "🏆", "title": "End of Term Project", "desc": "Build a smart gate with a motion sensor and a servo motor, step by step.", "url": "end-of-term-project-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "rlp6", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four smart sensor projects: street light, window, library and steps. Any order.", "url": "real-life-projects-g6.html", "grades": [6], "status": "open", "pin": ""}, {"id": "baseline78", "icon": "🧠", "title": "AI Baseline Practice", "desc": "Practice AI in 6 stages of 10 questions. Score 7 or more to unlock the next stage, then earn your certificate.", "url": "ai-baseline-practice.html", "grades": [7, 8], "status": "open", "pin": ""}, {"id": "python", "icon": "🤖", "title": "Python Quest", "desc": "Learn Python step by step with the robot Byte. 7 missions, quizzes and certificates.", "url": "python-quest.html", "grades": [8], "status": "open", "pin": ""}, {"id": "etp8", "icon": "🏆", "title": "End of Term Project", "desc": "Build a report card program in Python, step by step.", "url": "end-of-term-project-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "rlp8", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four Python projects with drag and drop: bill, taxi, weather and passwords.", "url": "real-life-projects-g8.html", "grades": [8], "status": "open", "pin": ""}, {"id": "python-g7", "icon": "🤖", "title": "Python Quest", "desc": "Learn Python step by step with the robot Byte. 7 missions, quizzes and certificates.", "url": "python-quest.html", "grades": [7], "status": "hidden", "pin": ""}, {"id": "etp8-g7", "icon": "🏆", "title": "End of Term Project", "desc": "Build a report card program in Python, step by step.", "url": "end-of-term-project-g8.html", "grades": [7], "status": "hidden", "pin": ""}, {"id": "rlp8-g7", "icon": "🌍", "title": "Real-Life Projects", "desc": "Four Python projects with drag and drop: bill, taxi, weather and passwords.", "url": "real-life-projects-g8.html", "grades": [7], "status": "hidden", "pin": ""}]};
 (function () {
   var S = window.AIT_SETTINGS && Array.isArray(window.AIT_SETTINGS.activities) ? window.AIT_SETTINGS : window.AIT_DEFAULT_SETTINGS;
   window.AIT_SETTINGS_IN_USE = S;
@@ -433,6 +436,135 @@ const ITEM_NAMES = {
   match: ['أعواد الثقاب', 'Matchsticks'], link: ['الرابط الخفي 1', 'Hidden link 1'], sky: ['الرابط الخفي 2', 'Hidden link 2'], kg: ['سؤال خادع: الوزن', 'Trick question: weight'], apple: ['سؤال خادع: التفاح', 'Trick question: apples']
 };
 
+
+/* =========================================================
+   ADAPTIVE BANK: every area has 6 levels (easy -> hard).
+   Each level has a main item [0] and a second-chance item [1].
+   ========================================================= */
+const NLV = 6, STRIKES = 2;
+const TASKS = { memory: 1, speed: 1 };
+const BANK = {
+  analytic: [
+    [{ id: 'a1a', t: 60, n: ['مصفوفة: نفس الشكل في الصف', 'Matrix: same shape in a row'], cell: (r, c) => ({ sh: SH3[r], n: 1, fill: 2 }) },
+     { id: 'a1b', t: 60, n: ['مصفوفة: نفس الشكل في العمود', 'Matrix: same shape in a column'], cell: (r, c) => ({ sh: ['star', 'diamond', 'circle'][c], n: 1, fill: 2 }) }],
+    [{ id: 'a2a', t: 75, n: ['مصفوفة: الشكل والعدد', 'Matrix: shape and number'], cell: (r, c) => ({ sh: SH3[c], n: r + 1, fill: 2 }) },
+     { id: 'a2b', t: 75, n: ['مصفوفة: الشكل والعدد 2', 'Matrix: shape and number 2'], cell: (r, c) => ({ sh: ['star', 'circle', 'square'][r], n: c + 1, fill: 2 }) }],
+    [{ id: 'a3a', t: 75, n: ['مصفوفة: الشكل والتعبئة', 'Matrix: shape and fill'], cell: (r, c) => ({ sh: ['diamond', 'circle', 'star'][r], n: 1, fill: c }) },
+     { id: 'a3b', t: 75, n: ['مصفوفة: الشكل والتعبئة 2', 'Matrix: shape and fill 2'], cell: (r, c) => ({ sh: ['tri', 'square', 'diamond'][c], n: 1, fill: r }) }],
+    [{ id: 'a4a', t: 90, n: ['مصفوفة: مربع لاتيني', 'Matrix: Latin square'], cell: (r, c) => ({ sh: SH3[(r + c) % 3], n: 1, fill: 2 }) },
+     { id: 'a4b', t: 90, n: ['مصفوفة: الأعداد تتبدّل', 'Matrix: rotating numbers'], cell: (r, c) => ({ sh: 'star', n: (r + c) % 3 + 1, fill: 1 }) }],
+    [{ id: 'a5a', t: 100, n: ['مصفوفة: الدوران والتعبئة', 'Matrix: rotation and fill'], cell: (r, c) => ({ sh: 'arrow', n: 1, rot: c * 90, fill: r }) },
+     { id: 'a5b', t: 100, n: ['مصفوفة: قاعدتان معاً', 'Matrix: two rules together'], cell: (r, c) => ({ sh: SH3[(r + c) % 3], n: 1, fill: (r + 2 * c) % 3 }) }],
+    [{ id: 'a6a', t: 120, n: ['مصفوفة: جمع الخطوط', 'Matrix: adding lines'], grid: [[{ lines: [0] }, { lines: [1] }, { lines: [0, 1] }], [{ lines: [4] }, { lines: [3] }, { lines: [3, 4] }], [{ lines: [2, 6] }, { lines: [5] }, { lines: [2, 5, 6] }]] },
+     { id: 'a6b', t: 120, n: ['مصفوفة: الخطوط المختلفة فقط', 'Matrix: only the different lines'], grid: [[{ lines: [0, 1] }, { lines: [1, 2] }, { lines: [0, 2] }], [{ lines: [3, 4] }, { lines: [4, 6] }, { lines: [3, 6] }], [{ lines: [5, 7] }, { lines: [0, 7] }, { lines: [0, 5] }]] }]
+  ],
+  logic: [
+    [{ id: 'l1a', type: 'mc', t: 60, n: ['الاستنتاج: القطة', 'Deduction: the cat'], big: '🐱', q: { ar: 'كل القطط حيوانات. «ميمي» قطة.<small>إذن…</small>', en: 'All cats are animals. "Mimi" is a cat.<small>So…</small>' },
+      opts: [{ ar: 'ميمي حيوان', en: 'Mimi is an animal' }, { ar: 'كل الحيوانات قطط', en: 'All animals are cats' }, { ar: 'ميمي ليست حيواناً', en: 'Mimi is not an animal' }, { ar: 'لا نعرف', en: 'We can\'t know' }], ans: 0 },
+     { id: 'l1b', type: 'mc', t: 60, n: ['الاستنتاج: الطائر', 'Deduction: the bird'], big: '🦜', q: { ar: 'كل الطيور لها ريش. الببغاء طائر.<small>إذن…</small>', en: 'All birds have feathers. A parrot is a bird.<small>So…</small>' },
+      opts: [{ ar: 'للببغاء ريش', en: 'A parrot has feathers' }, { ar: 'كل ما له ريش ببغاء', en: 'Everything with feathers is a parrot' }, { ar: 'ليس للببغاء ريش', en: 'A parrot has no feathers' }, { ar: 'لا نعرف', en: 'We can\'t know' }], ans: 0 }],
+    [{ id: 'l2a', type: 'mc', t: 60, n: ['الترتيب بالطول', 'Ordering by height'], big: '📏', q: { ar: 'أحمد أطول من سعيد. وسعيد أطول من علي.<small>من الأقصر؟</small>', en: 'Ahmed is taller than Saeed. Saeed is taller than Ali.<small>Who is the SHORTEST?</small>' },
+      opts: [{ ar: 'علي', en: 'Ali' }, { ar: 'سعيد', en: 'Saeed' }, { ar: 'أحمد', en: 'Ahmed' }, { ar: 'كلهم بنفس الطول', en: 'They are all the same' }], ans: 0 },
+     { id: 'l2b', type: 'mc', t: 60, n: ['الترتيب بالعمر', 'Ordering by age'], big: '🎂', q: { ar: 'خالد أكبر من ماجد. وماجد أكبر من راشد.<small>من الأكبر؟</small>', en: 'Khalid is older than Majid. Majid is older than Rashid.<small>Who is the OLDEST?</small>' },
+      opts: [{ ar: 'خالد', en: 'Khalid' }, { ar: 'ماجد', en: 'Majid' }, { ar: 'راشد', en: 'Rashid' }, { ar: 'لا نعرف', en: 'We can\'t know' }], ans: 0 }],
+    [{ id: 'l3a', type: 'seat', t: 120, n: ['لغز المقاعد 1', 'Seating puzzle 1'], names: { ar: ['علي', 'عمر', 'سعيد'], en: ['Ali', 'Omar', 'Saeed'] }, sol: [0, 2, 1],
+      clues: { ar: ['عمر يجلس في المقعد 3.', 'علي لا يجلس في المقعد 2.'], en: ['Omar sits in seat 3.', 'Ali does NOT sit in seat 2.'] } },
+     { id: 'l3b', type: 'seat', t: 120, n: ['لغز المقاعد 2', 'Seating puzzle 2'], names: { ar: ['علي', 'عمر', 'سعيد'], en: ['Ali', 'Omar', 'Saeed'] }, sol: [1, 2, 0],
+      clues: { ar: ['علي لا يجلس بجانب عمر.', 'رقم مقعد علي أكبر من رقم مقعد عمر.'], en: ['Ali does NOT sit next to Omar.', 'Ali\'s seat number is BIGGER than Omar\'s.'] } }],
+    [{ id: 'l4a', type: 'circuit2', t: 120, n: ['الدائرة المنطقية', 'Logic circuit'] },
+     { id: 'l4b', type: 'mc', t: 75, n: ['الاستنتاج: المطر', 'Deduction: the rain'], big: '🌧️', q: { ar: 'إذا نزل المطر، يصبح الشارع مبلّلاً. اليوم الشارع ليس مبلّلاً.<small>إذن…</small>', en: 'If it rains, the street gets wet. Today the street is NOT wet.<small>So…</small>' },
+      opts: [{ ar: 'لم ينزل المطر اليوم', en: 'It did not rain today' }, { ar: 'نزل المطر اليوم', en: 'It rained today' }, { ar: 'الشارع مبلّل', en: 'The street is wet' }, { ar: 'سينزل المطر غداً', en: 'It will rain tomorrow' }], ans: 0 }],
+    [{ id: 'l5a', type: 'seat', t: 150, n: ['لغز المقاعد (4)', 'Seating puzzle (4)'], names: { ar: ['علي', 'عمر', 'سعيد', 'حمد'], en: ['Ali', 'Omar', 'Saeed', 'Hamad'] }, sol: [3, 1, 0, 2],
+      clues: { ar: ['حمد يجلس في المقعد 1.', 'عمر يجلس بجانب حمد.', 'علي لا يجلس في المقعد 4.'], en: ['Hamad sits in seat 1.', 'Omar sits next to Hamad.', 'Ali does NOT sit in seat 4.'] } },
+     { id: 'l5b', type: 'mc', t: 90, n: ['السباق', 'The race'], big: '🏃', q: { ar: 'أحمد وصل قبل سعيد. علي وصل بعد سعيد. عمر وصل أولاً.<small>من وصل أخيراً؟</small>', en: 'Ahmed finished before Saeed. Ali finished after Saeed. Omar finished first.<small>Who finished LAST?</small>' },
+      opts: [{ ar: 'علي', en: 'Ali' }, { ar: 'سعيد', en: 'Saeed' }, { ar: 'أحمد', en: 'Ahmed' }, { ar: 'عمر', en: 'Omar' }], ans: 0 }],
+    [{ id: 'l6a', type: 'circuit', t: 150, n: ['الدائرة المنطقية الكبيرة', 'Big logic circuit'] },
+     { id: 'l6b', type: 'mc', t: 120, n: ['لغز الصناديق', 'Box puzzle'], big: '📦 📦 📦', q: { ar: 'في صندوق واحد فقط جائزة.<br>A: «الجائزة في B».<br>B: «الجائزة ليست هنا».<br>C: «الجائزة ليست في A».<small>عبارة واحدة فقط صحيحة. أين الجائزة؟</small>', en: 'Only ONE box has a prize.<br>A says: "The prize is in B."<br>B says: "The prize is not here."<br>C says: "The prize is not in A."<small>Only ONE sentence is true. Where is the prize?</small>' },
+      opts: [{ ar: 'في A', en: 'In A' }, { ar: 'في B', en: 'In B' }, { ar: 'في C', en: 'In C' }, { ar: 'لا يمكن معرفة ذلك', en: 'We cannot know' }], ans: 0 }]
+  ],
+  spatial: [
+    [{ id: 's1a', type: 'cubes', t: 60, n: ['عدّ المكعبات 1', 'Count cubes 1'], hm: [[1, 1], [1, 0]] },
+     { id: 's1b', type: 'cubes', t: 60, n: ['عدّ المكعبات 2', 'Count cubes 2'], hm: [[2, 1], [1, 0]] }],
+    [{ id: 's2a', type: 'rotq', t: 60, n: ['التدوير الذهني L', 'Mental rotation L'], shape: [[0, 0], [0, 1], [0, 2], [1, 2]] },
+     { id: 's2b', type: 'rotq', t: 60, n: ['التدوير الذهني S', 'Mental rotation S'], shape: [[1, 0], [2, 0], [0, 1], [1, 1]] }],
+    [{ id: 's3a', type: 'fit', t: 90, n: ['تدوير القطعة 1', 'Rotate the piece 1'], shape: [[0, 0], [0, 1], [0, 2], [1, 2]], noflip: true },
+     { id: 's3b', type: 'fit', t: 90, n: ['تدوير القطعة 2', 'Rotate the piece 2'], shape: [[0, 0], [1, 0], [2, 0], [2, 1], [3, 1]], noflip: true }],
+    [{ id: 's4a', type: 'topview', t: 75, n: ['المنظر العلوي 1', 'Top view 1'], hm: [[2, 1, 1], [0, 1, 0], [0, 0, 1]], red: [2, 2] },
+     { id: 's4b', type: 'topview', t: 75, n: ['المنظر العلوي 2', 'Top view 2'], hm: [[1, 0, 2], [1, 1, 0], [0, 1, 0]], red: [0, 2] }],
+    [{ id: 's5a', type: 'rotq', t: 75, n: ['التدوير الذهني F', 'Mental rotation F'], shape: [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]] },
+     { id: 's5b', type: 'rotq', t: 75, n: ['التدوير الذهني N', 'Mental rotation N'], shape: [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]] }],
+    [{ id: 's6a', type: 'cubes', t: 90, n: ['المكعبات المخفية', 'Hidden cubes'], hm: [[3, 2, 1], [2, 1, 1], [1, 1, 0]] },
+     { id: 's6b', type: 'fit', t: 120, n: ['تدوير وقلب القطعة', 'Rotate and flip'], shape: [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]] }]
+  ],
+  memory: [
+    { id: 'corsi', type: 'corsi', start: 2, n: ['مدى الذاكرة (كورسي)', 'Memory span (Corsi)'] },
+    { id: 'grid', type: 'gridmem', n: ['ذاكرة الشبكة', 'Grid memory'] }
+  ],
+  speed: [
+    { id: 'sym', type: 'symbols', dur: 40, n: ['مطابقة الرموز', 'Symbol match'] },
+    { id: 'stroop', type: 'stroop', dur: 30, n: ['تحدّي الألوان', 'Colour challenge'] }
+  ],
+  numeric: [
+    [{ id: 'n1a', type: 'num', t: 60, n: ['سلسلة +10', 'Sequence +10'], ans: 50, q: { ar: 'ما العدد التالي؟', en: 'What number comes next?' }, big: '10 , 20 , 30 , 40 , ?' },
+     { id: 'n1b', type: 'num', t: 60, n: ['سلسلة +2', 'Sequence +2'], ans: 10, q: { ar: 'ما العدد التالي؟', en: 'What number comes next?' }, big: '2 , 4 , 6 , 8 , ?' }],
+    [{ id: 'n2a', type: 'balance', t: 75, n: ['الموازين 1', 'Balance scales 1'], s1: ['🟦', '🔺🔺'], s2: ['🟢', '🟦'], ask: '🟢', opts: [1, 2, 3, 4], ans: 1 },
+     { id: 'n2b', type: 'num', t: 60, n: ['سلسلة +3', 'Sequence +3'], ans: 15, q: { ar: 'ما العدد التالي؟', en: 'What number comes next?' }, big: '3 , 6 , 9 , 12 , ?' }],
+    [{ id: 'n3a', type: 'balance', t: 90, n: ['الموازين 2', 'Balance scales 2'], s1: ['🟦', '🔺🔺'], s2: ['🟢', '🟦'], ask: '🟢🟢', opts: [2, 3, 4, 6], ans: 2 },
+     { id: 'n3b', type: 'ops', t: 100, n: ['العمليات المفقودة 1', 'Missing operators 1'], nums: [7, 2, 3], target: 8 }],
+    [{ id: 'n4a', type: 'num', t: 75, n: ['سلسلة ×2', 'Sequence ×2'], ans: 32, q: { ar: 'ما العدد التالي؟', en: 'What number comes next?' }, big: '1 , 2 , 4 , 8 , 16 , ?' },
+     { id: 'n4b', type: 'balance', t: 90, n: ['الموازين 3', 'Balance scales 3'], s1: ['🟦', '🔺🔺'], s2: ['🟢', '🟦🟦'], ask: '🟢', opts: [2, 3, 4, 6], ans: 2 }],
+    [{ id: 'n5a', type: 'ops', t: 100, n: ['العمليات المفقودة 2', 'Missing operators 2'], nums: [4, 2, 5], target: 13 },
+     { id: 'n5b', type: 'pyramid3', t: 100, n: ['هرم الأرقام', 'Number pyramid'] }],
+    [{ id: 'n6a', type: 'pyramid', t: 120, n: ['هرم الأرقام الكبير', 'Big number pyramid'] },
+     { id: 'n6b', type: 'num', t: 90, n: ['سلسلة صعبة', 'Hard sequence'], ans: 33, q: { ar: 'ما العدد التالي؟', en: 'What number comes next?' }, big: '2 , 3 , 5 , 9 , 17 , ?' }]
+  ],
+  verbal: [
+    [{ id: 'v1a', type: 'mc', t: 50, n: ['الكلمة المختلفة: الألوان', 'Odd one out: colours'], q: { ar: 'أيّ كلمة لا تنتمي إلى المجموعة؟', en: 'Which word does NOT belong?' },
+      opts: [{ ar: 'أحمر', en: 'Red' }, { ar: 'أزرق', en: 'Blue' }, { ar: 'تفاحة', en: 'Apple' }, { ar: 'أخضر', en: 'Green' }], ans: 2 },
+     { id: 'v1b', type: 'mc', t: 50, n: ['التناظر: صغار الحيوانات', 'Analogy: baby animals'], q: { ar: 'قطة ⟵ هُرَيرة<br>كلب ⟵ ؟', en: 'Cat → kitten<br>Dog → ?' },
+      opts: [{ ar: 'جرو', en: 'puppy' }, { ar: 'عظمة', en: 'bone' }, { ar: 'نباح', en: 'bark' }, { ar: 'قطة', en: 'cat' }], ans: 0 }],
+    [{ id: 'v2a', type: 'mc', t: 50, n: ['التناظر: الحركة', 'Analogy: movement'], q: { ar: 'طائر ⟵ يطير<br>سمكة ⟵ ؟', en: 'Bird → flies<br>Fish → ?' },
+      opts: [{ ar: 'تسبح', en: 'swims' }, { ar: 'تأكل', en: 'eats' }, { ar: 'بحر', en: 'sea' }, { ar: 'تمشي', en: 'walks' }], ans: 0 },
+     { id: 'v2b', type: 'mc', t: 50, n: ['الكلمة المختلفة: الفواكه', 'Odd one out: fruit'], q: { ar: 'أيّ كلمة لا تنتمي إلى المجموعة؟', en: 'Which word does NOT belong?' },
+      opts: [{ ar: 'تفاحة', en: 'Apple' }, { ar: 'موز', en: 'Banana' }, { ar: 'جزر', en: 'Carrot' }, { ar: 'عنب', en: 'Grapes' }], ans: 2 }],
+    [{ id: 'v3a', type: 'letters', t: 75, n: ['تكوين كلمة (3)', 'Make a word (3)'], hint: { ar: 'شيء نكتب به ✏️', en: 'It shines in the sky ☀️' }, ar: { letters: ['م', 'ل', 'ق'], words: ['قلم'] }, en: { letters: ['N', 'U', 'S'], words: ['SUN'] } },
+     { id: 'v3b', type: 'order', t: 75, n: ['ترتيب الجملة (3)', 'Build the sentence (3)'], ar: { tiles: ['مدرستي', 'أحب', 'أنا'], ok: ['أنا أحب مدرستي'] }, en: { tiles: ['school', 'I', 'love'], ok: ['I love school'] } }],
+    [{ id: 'v4a', type: 'letters', t: 75, n: ['تكوين كلمة (4)', 'Make a word (4)'], hint: { ar: 'شيء نقرأ فيه 📚', en: 'Something we read 📚' }, ar: { letters: ['ا', 'ك', 'ب', 'ت'], words: ['كتاب'] }, en: { letters: ['O', 'K', 'B', 'O'], words: ['BOOK'] } },
+     { id: 'v4b', type: 'order', t: 75, n: ['ترتيب الجملة (4)', 'Build the sentence (4)'], ar: { tiles: ['المدرسة', 'إلى', 'ذهب', 'أحمد'], ok: ['ذهب أحمد إلى المدرسة', 'أحمد ذهب إلى المدرسة'] }, en: { tiles: ['to', 'Ahmed', 'school', 'went'], ok: ['Ahmed went to school'] } }],
+    [{ id: 'v5a', type: 'mc', t: 60, n: ['التناظر: أجزاء الجسم', 'Analogy: body parts'], q: { ar: 'قفّاز ⟵ يد<br>حذاء ⟵ ؟', en: 'Glove → hand<br>Shoe → ?' },
+      opts: [{ ar: 'قدم', en: 'foot' }, { ar: 'جورب', en: 'sock' }, { ar: 'يمشي', en: 'walk' }, { ar: 'رأس', en: 'head' }], ans: 0 },
+     { id: 'v5b', type: 'mc', t: 60, n: ['الكلمة المختلفة: المشاعر', 'Odd one out: feelings'], q: { ar: 'أيّ كلمة لا تنتمي إلى المجموعة؟', en: 'Which word does NOT belong?' },
+      opts: [{ ar: 'سعيد', en: 'Happy' }, { ar: 'فرحان', en: 'Glad' }, { ar: 'غاضب', en: 'Angry' }, { ar: 'مسرور', en: 'Joyful' }], ans: 2 }],
+    [{ id: 'v6a', type: 'letters', t: 90, n: ['تكوين كلمة (5)', 'Make a word (5)'], hint: { ar: 'مكان نتعلّم فيه 🏫', en: 'We drink it every day 💧' }, ar: { letters: ['س', 'م', 'ة', 'د', 'ر'], words: ['مدرسة'] }, en: { letters: ['T', 'A', 'W', 'R', 'E'], words: ['WATER'] } },
+     { id: 'v6b', type: 'order', t: 100, n: ['ترتيب الجملة (الطويلة)', 'Build the long sentence'], ar: { tiles: ['كتاباً', 'كل', 'يقرأ', 'يوم', 'الولد'], ok: ['يقرأ الولد كتاباً كل يوم', 'الولد يقرأ كتاباً كل يوم', 'كل يوم يقرأ الولد كتاباً'] }, en: { tiles: ['book', 'The', 'every', 'reads', 'a', 'boy', 'day'], ok: ['The boy reads a book every day'] } }]
+  ],
+  creative: [
+    [{ id: 'c1a', type: 'mc', t: 50, n: ['الرابط الخفي: السماء', 'Hidden link: the sky'], q: { ar: 'ما الشيء المشترك بين هذه الثلاثة؟', en: 'What do these three have in common?' }, big: '🌙 ⭐ ☀️',
+      opts: [{ ar: 'نراها في السماء', en: 'We see them in the sky' }, { ar: 'كلها تظهر في الليل', en: 'They all appear at night' }, { ar: 'كلها صفراء', en: 'They are all yellow' }, { ar: 'كلها كواكب', en: 'They are all planets' }], ans: 0 },
+     { id: 'c1b', type: 'mc', t: 50, n: ['الرابط الخفي: المفاتيح', 'Hidden link: keys'], q: { ar: 'ما الشيء المشترك بين هذه الثلاثة؟', en: 'What do these three have in common?' }, big: '🚪 🎹 ⌨️',
+      opts: [{ ar: 'كلها لها مفاتيح', en: 'They all have keys' }, { ar: 'كلها من الخشب', en: 'They are all wooden' }, { ar: 'كلها تُصدر موسيقى', en: 'They all make music' }, { ar: 'كلها تحتاج كهرباء', en: 'They all need electricity' }], ans: 0 }],
+    [{ id: 'c2a', type: 'num', t: 60, n: ['سؤال خادع: التفاح', 'Trick question: apples'], ans: 2, q: { ar: 'في السلة 3 تفاحات. أخذتَ منها تفاحتين.<small>كم تفاحة معك أنت؟</small>', en: 'There are 3 apples in a basket. You take 2.<small>How many apples do YOU have?</small>' }, big: '🍎🍎🍎' },
+     { id: 'c2b', type: 'mc', t: 50, n: ['سؤال خادع: الوزن', 'Trick question: weight'], q: { ar: 'أيّهما أثقل: كيلو من القطن أم كيلو من الحديد؟', en: 'Which is heavier: 1 kg of cotton or 1 kg of iron?' }, big: '☁️ ⚖️ 🔩',
+      opts: [{ ar: 'الحديد', en: 'The iron' }, { ar: 'القطن', en: 'The cotton' }, { ar: 'وزنهما متساوٍ', en: 'They weigh the same' }, { ar: 'لا يمكن معرفة ذلك', en: 'We cannot know' }], ans: 2 }],
+    [{ id: 'c3a', type: 'matches', t: 120, n: ['أعواد الثقاب 1', 'Matchsticks 1'], init: { d1: 'bc', op: 'hv', d2: 'abcdg', d3: 'acdefg' } },
+     { id: 'c3b', type: 'matches', t: 120, n: ['أعواد الثقاب 2', 'Matchsticks 2'], init: { d1: 'abdeg', op: 'h', d2: 'bc', d3: 'abdeg' } }],
+    [{ id: 'c4a', type: 'num', t: 60, n: ['سؤال خادع: الخراف', 'Trick question: sheep'], ans: 3, q: { ar: 'عند مزارع 7 خراف. هربت كلها ما عدا 3.<small>كم خروفاً بقي؟</small>', en: 'A farmer has 7 sheep. All but 3 run away.<small>How many sheep are left?</small>' }, big: '🐑🐑🐑🐑🐑🐑🐑' },
+     { id: 'c4b', type: 'mc', t: 60, n: ['سؤال خادع: السباق', 'Trick question: the race'], q: { ar: 'في سباق، تجاوزتَ المتسابق الذي في المركز الثاني.<small>في أي مركز أنت الآن؟</small>', en: 'In a race, you pass the runner in 2nd place.<small>What place are you in now?</small>' }, big: '🏁',
+      opts: [{ ar: 'الثاني', en: '2nd' }, { ar: 'الأول', en: '1st' }, { ar: 'الثالث', en: '3rd' }, { ar: 'الأخير', en: 'Last' }], ans: 0 }],
+    [{ id: 'c5a', type: 'matches', t: 150, n: ['أعواد الثقاب 3', 'Matchsticks 3'], init: { d1: 'abcdef', op: 'hv', d2: 'acdefg', d3: 'abdeg' } },
+     { id: 'c5b', type: 'matches', t: 150, n: ['أعواد الثقاب 4', 'Matchsticks 4'], init: { d1: 'bc', op: 'hv', d2: 'acdfg', d3: 'abdeg' } }],
+    [{ id: 'c6a', type: 'ninedots', t: 180, n: ['النقاط التسع', 'Nine dots'] },
+     { id: 'c6b', type: 'mc', t: 90, n: ['القلم والممحاة', 'Pen and eraser'], q: { ar: 'ثمن قلم وممحاة معاً 11 درهماً. القلم أغلى من الممحاة بـ 10 دراهم.<small>كم ثمن الممحاة؟</small>', en: 'A pen and an eraser cost 11 dirhams together. The pen costs 10 dirhams MORE than the eraser.<small>How much is the eraser?</small>' }, big: '🖊️ + 🧽 = 11',
+      opts: [{ ar: 'نصف درهم', en: 'Half a dirham' }, { ar: 'درهم واحد', en: '1 dirham' }, { ar: '10 دراهم', en: '10 dirhams' }, { ar: '5 دراهم', en: '5 dirhams' }], ans: 0 }]
+  ]
+};
+const BIDX = {};
+DOM_ORDER.forEach(d => (BANK[d] || []).forEach((lv, li) => (Array.isArray(lv) ? lv : [lv]).forEach((it, k) => {
+  it.dom = d; if (!it.type) it.type = 'matrix';
+  if (Array.isArray(lv)) { it.lv = li + 1; it.alt = k; }
+  BIDX[it.id] = it;
+})));
+
 /* =========================================================
    ANALYSIS (relative to the group, not IQ)
    ========================================================= */
@@ -440,7 +572,19 @@ const LEVELS = [[80, 'نجم متألّق', 'Shining star', '🌟', '#7c3aed'], 
 const levelOf = v => LEVELS.find(l => v >= l[0]);
 const colorOf = v => levelOf(v)[4];
 const stars = v => '★'.repeat(Math.min(5, 1 + Math.floor(v / 20))) + '☆'.repeat(5 - Math.min(5, 1 + Math.floor(v / 20)));
-function analyse(o) {
+function analyse(o) { if (o.v === 2) return analyse2(o); return analyse1(o); }
+function analyse2(o) {
+  const g = gradeOf(o.c), byId = {}, log = o.r || [];
+  log.forEach(([id, sc, t]) => { const it = BIDX[id] || { id, dom: '', t: 0 }; byId[id] = { s: sc / 100, t, it }; });
+  const p = {}; DOM_ORDER.forEach(d => p[d] = ((o.dp || {})[d] || 0) / 100);
+  const timed = log.map(e => byId[e[0]]).filter(b => b.it.t);
+  let fastWrong = 0, timeouts = 0, useSum = 0, accSum = 0;
+  timed.forEach(b => { const use = b.t / b.it.t; useSum += use; accSum += b.s; if (b.s < .5 && use < .15) fastWrong++; if (b.t >= b.it.t - 1) timeouts++; });
+  const n = Math.max(1, timed.length);
+  const total = o.p != null ? o.p : Math.round(DOM_ORDER.reduce((a, d) => a + p[d], 0) / 8 * 100);
+  return { v: 2, g, p, byId, log, lv: o.lv || {}, acc: accSum / n, use: useSum / n, fastWrong, timeouts, total, x: o.x || {} };
+}
+function analyse1(o) {
   const g = gradeOf(o.c), byId = {}; ITEMS.forEach((it, i) => byId[it.id] = { s: (o.r[i] || [0, 0])[0] / 100, t: (o.r[i] || [0, 0])[1], it });
   const p = {}; DOM_ORDER.forEach(d => { const its = ITEMS.filter(x => x.dom === d); p[d] = its.reduce((a, x) => a + byId[x.id].s, 0) / its.length; });
   const timed = ITEMS.filter(it => it.t);
@@ -490,9 +634,10 @@ function reportHTML(x) {
   else if (A.acc >= .6) style = tr('🎯 متأنٍّ ودقيق: يأخذ وقته ويصل غالباً للإجابة الصحيحة.', '🎯 Careful and accurate: takes his time and usually gets it right.');
   else if (A.use > .7) style = tr('🐢 يحتاج وقتاً أطول، ويستفيد من تعلّم خطوات حل المشكلات.', '🐢 Needs more time and benefits from learning problem-solving steps.');
   else style = tr('🔄 أسلوب متوازن، ويتحسّن بالتدريب.', '🔄 Balanced style that improves with practice.');
-  const notes = [], s = id => A.byId[id].s;
-  if (s('match') >= 1) notes.push(tr('✨ حلّ لغز أعواد الثقاب: يرى المشكلة من زاوية جديدة.', '✨ Solved the matchstick puzzle: sees problems from a new angle.'));
-  if (s('kg') >= 1 && s('apple') >= 1) notes.push(tr('🧘 لم تخدعه الأسئلة الماكرة: يقرأ السؤال بتركيز.', '🧘 Not fooled by the trick questions: reads carefully.'));
+  const notes = [], s = id => (A.byId[id] ? A.byId[id].s : 0);
+  if (A.v === 2) { const lvAll = DOM_ORDER.filter(d => !TASKS[d]).map(d => `${DOMS[d].ic} ${A.lv[d] || 0}/6`).join(' · '); notes.push(tr(`📈 المستويات التي اجتازها: ${lvAll}`, `📈 Levels passed: ${lvAll}`)); if (A.lv.memory != null) notes.push(tr(`💡 مستويات الذاكرة: ${A.lv.memory} / 12`, `💡 Memory levels: ${A.lv.memory} / 12`)); }
+  if (A.v !== 2 && s('match') >= 1) notes.push(tr('✨ حلّ لغز أعواد الثقاب: يرى المشكلة من زاوية جديدة.', '✨ Solved the matchstick puzzle: sees problems from a new angle.'));
+  if ((A.v === 2 ? (s('c2a') >= 1 && (s('c4a') >= 1 || s('c4b') >= 1)) : (s('kg') >= 1 && s('apple') >= 1))) notes.push(tr('🧘 لم تخدعه الأسئلة الماكرة: يقرأ السؤال بتركيز.', '🧘 Not fooled by the trick questions: reads carefully.'));
   if (A.x.corsi && A.x.corsi.span) notes.push(tr(`🧠 مدى الذاكرة البصرية: ${A.x.corsi.span} عناصر.`, `🧠 Visual memory span: ${A.x.corsi.span} items.`));
   if (A.x.sym) notes.push(tr(`⚡ مطابقة الرموز: ${A.x.sym.c} صحيحة و${A.x.sym.w} خاطئة في 40 ثانية.`, `⚡ Symbol match: ${A.x.sym.c} correct, ${A.x.sym.w} wrong in 40 s.`));
   if (A.x.stroop) notes.push(tr(`🎨 تحدي الألوان: ${A.x.stroop.c} صحيحة و${A.x.stroop.w} خاطئة في 30 ثانية.`, `🎨 Colour challenge: ${A.x.stroop.c} correct, ${A.x.stroop.w} wrong in 30 s.`));
@@ -509,7 +654,7 @@ function reportHTML(x) {
     </div>
     <div class="two" style="margin-top:12px">
       <div class="center">${radarSVG(x.rel)}</div>
-      <div>${sorted.map(dd => { const v = x.rel[dd]; return `<div class="dbar"><span>${DOMS[dd].ic} ${T(DOMS[dd])}</span><span class="t"><i style="width:${Math.max(3, v)}%;background:${colorOf(v)}"></i></span><b style="color:${colorOf(v)}">${v}</b></div><div class="mu" style="font-size:11.5px;margin:-4px 0 4px;padding-inline-start:4px">${tr('الإنجاز', 'Achieved')}: ${Math.round(A.p[dd] * 100)}%</div>`; }).join('')}
+      <div>${sorted.map(dd => { const v = x.rel[dd]; return `<div class="dbar"><span>${DOMS[dd].ic} ${T(DOMS[dd])}</span><span class="t"><i style="width:${Math.max(3, v)}%;background:${colorOf(v)}"></i></span><b style="color:${colorOf(v)}">${v}</b></div><div class="mu" style="font-size:11.5px;margin:-4px 0 4px;padding-inline-start:4px">${tr('الإنجاز', 'Achieved')}: ${Math.round(A.p[dd] * 100)}%${A.v === 2 && !TASKS[dd] ? ' · ' + tr('المستوى', 'Level') + ' ' + (A.lv[dd] || 0) + '/6' : ''}</div>`; }).join('')}
         <p class="mu" style="font-size:12px">${x.peerType === 'abs' ? tr('الأرقام = نسبة ما أنجزه في كل مجال', 'Numbers = % achieved in each area') : tr('الرقم = ترتيبه النسبي بين زملائه من 100 (50 = في المنتصف)', 'Number = relative standing among peers out of 100 (50 = middle)')}</p></div>
     </div>
     <div class="two" style="margin-top:12px">
@@ -519,7 +664,7 @@ function reportHTML(x) {
     <div class="box" style="margin-top:12px"><h3>🧭 ${tr('أسلوب التفكير والملاحظات', 'Thinking style & notes')}</h3><ul><li>${style}</li>${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">${tr('تفاصيل كل سؤال', 'Item details')}</summary>
       <table class="tbl" style="margin-top:8px"><tr><th>#</th><th>${tr('السؤال', 'Item')}</th><th>${tr('المجال', 'Area')}</th><th>${tr('النتيجة', 'Result')}</th><th>${tr('الوقت', 'Time')}</th></tr>
-      ${ITEMS.map((it, i) => { const b = A.byId[it.id]; return `<tr><td>${i + 1}</td><td class="nm">${L2(ITEM_NAMES[it.id])}</td><td>${DOMS[it.dom].ic}</td><td>${b.s >= 1 ? '✅' : b.s <= 0 ? '❌' : Math.round(b.s * 100) + '%'}</td><td>${b.t}${'s'}${it.t ? ' / ' + it.t : ''}</td></tr>`; }).join('')}</table></details>
+      ${A.v === 2 ? A.log.map((e, i) => { const it = BIDX[e[0]] || { dom: '' }, nm = it.n || [e[0], e[0]]; return `<tr><td>${i + 1}</td><td class="nm">${L2(nm)}${it.lv ? ` <span class="mu">(L${it.lv}${it.alt ? ' · ' + tr('فرصة ثانية', '2nd chance') : ''})</span>` : ''}</td><td>${DOMS[it.dom] ? DOMS[it.dom].ic : ''}</td><td>${e[1] >= 100 ? '✅' : e[1] <= 0 ? '❌' : e[1] + '%'}</td><td>${e[2]}s${it.t ? ' / ' + it.t : ''}</td></tr>`; }).join('') : ITEMS.map((it, i) => { const b = A.byId[it.id]; return `<tr><td>${i + 1}</td><td class="nm">${L2(ITEM_NAMES[it.id])}</td><td>${DOMS[it.dom].ic}</td><td>${b.s >= 1 ? '✅' : b.s <= 0 ? '❌' : Math.round(b.s * 100) + '%'}</td><td>${b.t}${'s'}${it.t ? ' / ' + it.t : ''}</td></tr>`; }).join('')}</table></details>
     <p class="disc">${tr('ℹ️ هذا مؤشر نسبي يقارن أداء الطالب بزملائه في المجموعة نفسها، وليس اختبار ذكاء (IQ) ولا يُستخدم للتشخيص. الهدف: اكتشاف نقاط القوة وتوجيه الدعم بطريقة إيجابية.', 'ℹ️ This is a relative index comparing the student with peers in the same group. It is NOT an IQ test and must not be used for diagnosis. Its purpose is to discover strengths and guide support positively.')}</p>
   </div>`;
 }
@@ -552,7 +697,7 @@ function parseAll(text) {
   }
   DATA = [...best.values()]; DUP = found - REJ - DATA.length;
   // Mind Challenge relative analysis
-  MIND = DATA.filter(e => String(e.d.a || '').startsWith('mind')).map(e => { const o = { c: e.cls, n: e.name, l: e.d.l, ts: e.d.ts, du: e.d.du, r: e.d.r, x: e.d.x }; return { e, o, A: analyse(o) }; });
+  MIND = DATA.filter(e => String(e.d.a || '').startsWith('mind')).map(e => { const o = Object.assign({}, e.d, { c: e.cls, n: e.name }); return { e, o, A: analyse(o) }; });
   relate(MIND);
   MIND.forEach(x => x.e.mind = x);
 }
@@ -661,7 +806,7 @@ function certOpts(e) {
   const d = e.d, a = e.act, date = new Date(d.t || d.ts || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const o = { icon: ACT_ICON[a] || '🏅', brand: a.toUpperCase(), name: e.name, cls: e.cls, date, by: a + ' by Mahmoud Shehada · Alrazi School' };
   const avgStars = Array.isArray(d.m) && d.mk === 'stars' ? Math.round(d.m.filter(Boolean).reduce((s, v) => s + v, 0) / Math.max(1, d.m.filter(Boolean).length)) : 0;
-  if (String(d.a || '').startsWith('mind')) Object.assign(o, { achievement: 'the Mind Challenge: 31 challenges in 8 thinking areas', boxes: [['Challenges', '31 / 31 ✔'], ['Thinking areas', '8']] });
+  if (String(d.a || '').startsWith('mind')) Object.assign(o, d.v === 2 ? { achievement: 'the Mind Challenge: smart levels in 8 thinking areas', boxes: [['Levels passed', Object.values(d.lv || {}).reduce((x, y) => x + y, 0) + ' / 48'], ['Thinking areas', '8']] } : { achievement: 'the Mind Challenge: 31 challenges in 8 thinking areas', boxes: [['Challenges', '31 / 31 ✔'], ['Thinking areas', '8']] });
   else if (d.a === 'brainlab') Object.assign(o, { achievement: d.L ? 'the Brain Lab mission: training an AI to read the letters of my name<br><span style="letter-spacing:6px">' + esc(d.L.split('').join(' ')) + '</span>' : 'the Brain Lab mission', stars: d.q >= 95 ? 3 : d.q >= 88 ? 2 : 1, boxes: [['Drawings made', d.d || '—'], ['Quiz score', d.q + '%'], ['Result', '100%']] });
   else if (d.mk === 'attempts') { const tot = (d.m || []).reduce((s, v) => s + v, 0); Object.assign(o, { achievement: `all ${d.n} stages of the ${esc(a)}`, stars: tot <= d.n ? 3 : tot <= d.n + 3 ? 2 : 1, boxes: [['Stages passed', `${d.k} of ${d.n} ✔`], ['Total attempts', tot], ['Result', '100%']] }); }
   else Object.assign(o, { achievement: d.k >= d.n ? `all ${d.n} ${esc((d.u || 'missions').toLowerCase())} of the ${esc(a)}` : `${d.k} of ${d.n} ${esc((d.u || 'missions').toLowerCase())} of the ${esc(a)}`, stars: avgStars, boxes: [[(d.u || 'Missions') + ' passed', `${d.k} of ${d.n}${d.k >= d.n ? ' ✔' : ''}`], ['Result', d.p + '%']] });
