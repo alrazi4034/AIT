@@ -82,7 +82,7 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);border-radius:5
 .clue input{flex:3}.clue select{flex:1;min-width:58px}.clue button{flex:1.4;padding:8px 4px;font-size:15px}
 .cluebox{display:none;text-align:center;border:2.5px dashed var(--ink);border-radius:6px;padding:7px;font-weight:900;font-size:19px;background:#fff}
 .hint{text-align:center;color:var(--ink2);font-size:13px;margin:0;font-weight:700}
-.bar{display:flex;gap:8px}.bar button{flex:1}
+.bar{display:flex;gap:8px;flex-wrap:wrap}.bar button{flex:1;min-width:220px}
 .lists{display:flex;gap:8px}
 .lists>div{flex:1;border:2px solid var(--ink);border-radius:6px;padding:8px;background:#fff}
 .lists h4{margin:0 0 6px;font-size:14px;text-align:center}
@@ -164,7 +164,8 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);border-radius:5
     <div><h4 id="lb-title" style="color:var(--blue)"></h4><div class="chips" id="lb"></div></div>
   </div>
   <div class="bar">
-    <button class="share" onclick="shareKey()" data-t="share"></button>
+    <button class="share" onclick="shareKey(true)" data-t="share"></button>
+    <button onclick="shareKey(false)" data-t="sharePlain"></button>
   </div>
   <button class="go" id="key-done"></button>
 </section>
@@ -196,6 +197,7 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);border-radius:5
   <div class="folder">
     <h2 data-t="menu"></h2>
     <button onclick="askKey()" data-t="showKeyAgain"></button>
+    <button onclick="closeM('m-menu');shareKey(false)" data-t="sharePlain"></button>
     <button onclick="closeM('m-menu');newGame()" data-t="newGame"></button>
     <button onclick="closeM('m-menu');show('s-setup')" data-t="settings"></button>
     <button onclick="closeM('m-menu')" data-t="close"></button>
@@ -270,7 +272,7 @@ const T = {
  ar:{fs:"⛶ ملء الشاشة",title:"كود نيمز",secret:"سرّي للغاية",setup:"📁 إعدادات المهمة",t1:"الفريق الأحمر",t2:"الفريق الأزرق",
   wlang:"لغة الكلمات",mix:"مختلط",starter:"من يبدأ؟",rand:"عشوائي",red:"الأحمر",blue:"الأزرق",start:"🕵️ ابدأ المهمة",howTitle:"📄 طريقة اللعب",
   rules:`• لكل فريق <b>قائد</b>، والقائدان يشاهدان المفتاح السري معاً مرة واحدة ويصورانه أو يرسلانه لهاتفيهما.<br>• يقول القائد <b>كلمة واحدة ورقماً</b> (مثال: «بحر 2») ويخمّن فريقه.<br>• كلمة فريقك ← استمر • محايدة أو للخصم ← ينتهي الدور.<br>• <b>☠️ الكلمة السوداء = خسارة فورية.</b><br>• يفوز أول فريق يكشف كل كلماته.`,
-  topSecret:"سري",keyTitle:"🔑 المفتاح السري للقائدين",share:"📤 مشاركة صورة المفتاح",menu:"☰ القائمة",clueph:"التلميح (اختياري)",ok:"تأكيد",
+  topSecret:"سري",keyTitle:"🔑 المفتاح السري للقائدين",share:"📤 مشاركة المفتاح الملوّن (للقائد)",sharePlain:"📋 مشاركة الكلمات بدون ألوان (للفريق)",imgPlain:"كلمات اللعبة — كود نيمز",menu:"☰ القائمة",clueph:"التلميح (اختياري)",ok:"تأكيد",
   tapHint:"اضغط البطاقة مرة لتحديدها، ومرة ثانية لكشفها",endTurn:"⏭ إنهاء الدور",newGame:"🔄 لعبة جديدة",settings:"⚙️ الإعدادات",close:"إغلاق",
   showAll:"👁 كشف كل البطاقات",again:"🔄 العب مرة أخرى",showKeyAgain:"🔑 عرض المفتاح للقائدين",
   passTitle:"مرّر الهاتف للقائدين", passMsg:"على باقي اللاعبين ألا ينظروا إلى الشاشة", showKey:"👁 عرض المفتاح",
@@ -284,7 +286,7 @@ const T = {
  en:{fs:"⛶ Fullscreen",title:"Codenames",secret:"TOP SECRET",setup:"📁 Mission setup",t1:"Red team",t2:"Blue team",
   wlang:"Word language",mix:"Mixed",starter:"Who starts?",rand:"Random",red:"Red",blue:"Blue",start:"🕵️ Start mission",howTitle:"📄 How to play",
   rules:`• Each team has a <b>spymaster</b>. Both spymasters view the secret key together once and screenshot it or send it to their phones.<br>• A spymaster says <b>one word + a number</b> (e.g. "Sea 2"); the team guesses.<br>• Your word → keep going • Neutral or opponent → turn ends.<br>• <b>☠️ The black word = instant loss.</b><br>• First team to reveal all its words wins.`,
-  topSecret:"SECRET",keyTitle:"🔑 Spymasters' secret key",share:"📤 Share key image",menu:"☰ Menu",clueph:"Clue (optional)",ok:"Set",
+  topSecret:"SECRET",keyTitle:"🔑 Spymasters' secret key",share:"📤 Share colored key (spymaster)",sharePlain:"📋 Share words, no colors (team)",imgPlain:"Game words — Codenames",menu:"☰ Menu",clueph:"Clue (optional)",ok:"Set",
   tapHint:"Tap a card once to select, again to reveal",endTurn:"⏭ End turn",newGame:"🔄 New game",settings:"⚙️ Settings",close:"Close",
   showAll:"👁 Reveal all cards",again:"🔄 Play again",showKeyAgain:"🔑 Show key to spymasters",
   passTitle:"Pass the phone to both spymasters", passMsg:"Other players must not look at the screen", showKey:"👁 Show key",
@@ -435,34 +437,35 @@ function wrapText(c,text,maxW){
   words.forEach(w=>{const tst=cur?cur+' '+w:w; if(c.measureText(tst).width>maxW && cur){lines.push(cur);cur=w;} else cur=tst;});
   lines.push(cur); return lines;
 }
-function buildKeyCanvas(){
+function buildKeyCanvas(colored=true){
   const W=1200, pad=40, gap=14, cols=5, cw=(W-pad*2-gap*4)/cols, ch=cw*0.62;
-  const H= 150 + ch*5 + gap*4 + 120 + pad;
+  const H= 150 + ch*5 + gap*4 + (colored?120:20) + pad;
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   const c=cv.getContext('2d'); const rtl=lang==='ar';
   c.fillStyle='#ece4d0'; c.fillRect(0,0,W,H);
   c.direction=rtl?'rtl':'ltr'; c.textAlign='center'; c.textBaseline='middle';
   c.fillStyle='#1d1a16'; c.font='900 46px Cairo, Tahoma, sans-serif';
-  c.fillText(t('imgTitle'), W/2, 60);
-  c.save(); c.translate(W-130,55); c.rotate(-0.08); c.strokeStyle='#c1272d'; c.lineWidth=4; c.strokeRect(-80,-24,160,48);
-  c.fillStyle='#c1272d'; c.font='900 26px Cairo, Tahoma, sans-serif'; c.fillText(t('topSecret'),0,2); c.restore();
+  c.fillText(colored?t('imgTitle'):t('imgPlain'), W/2, 60);
+  if(colored){ c.save(); c.translate(W-130,55); c.rotate(-0.08); c.strokeStyle='#c1272d'; c.lineWidth=4; c.strokeRect(-80,-24,160,48);
+  c.fillStyle='#c1272d'; c.font='900 26px Cairo, Tahoma, sans-serif'; c.fillText(t('topSecret'),0,2); c.restore(); }
   c.font='700 26px Cairo, Tahoma, sans-serif'; c.fillStyle=`#${G.first==='red'?'c1272d':'1f4e9c'}`;
   c.fillText(`★ ${tn(G.first)} ${t('starts')}`, W/2, 112);
-  const colors={red:['#c1272d','#fff'],blue:['#1f4e9c','#fff'],neutral:['#cdbf9c','#1d1a16'],assassin:['#1d1a16','#fff']};
+  const colors={red:['#c1272d','#fff'],blue:['#1f4e9c','#fff'],neutral:['#cdbf9c','#1d1a16'],assassin:['#1d1a16','#fff'],plain:['#fbf8f0','#1d1a16']};
   G.words.forEach((w,i)=>{
     let col=i%cols, row=Math.floor(i/cols);
     if(rtl) col=cols-1-col;
-    const x=pad+col*(cw+gap), y=150+row*(ch+gap), r=G.roles[i];
+    const x=pad+col*(cw+gap), y=150+row*(ch+gap), r=colored?G.roles[i]:'plain';
     roundRect(c,x,y,cw,ch,10); c.fillStyle=colors[r][0]; c.fill();
     c.lineWidth=3; c.strokeStyle='#1d1a16'; c.stroke();
-    if(G.revealed[i]){ c.globalAlpha=.4; }
+    if(colored && G.revealed[i]){ c.globalAlpha=.4; }
     c.fillStyle=colors[r][1];
     let fs=34; c.font=`900 ${fs}px Cairo, Tahoma, sans-serif`;
-    let lines=wrapText(c,(r==='assassin'?'☠ ':'')+w,cw-16);
-    while((lines.length>2 || lines.some(l=>c.measureText(l).width>cw-16)) && fs>16){ fs-=2; c.font=`900 ${fs}px Cairo, Tahoma, sans-serif`; lines=wrapText(c,(r==='assassin'?'☠ ':'')+w,cw-16); }
+    const lab=(r==='assassin'?'☠ ':'')+w; let lines=wrapText(c,lab,cw-16);
+    while((lines.length>2 || lines.some(l=>c.measureText(l).width>cw-16)) && fs>16){ fs-=2; c.font=`900 ${fs}px Cairo, Tahoma, sans-serif`; lines=wrapText(c,lab,cw-16); }
     lines.forEach((l,k)=>c.fillText(l, x+cw/2, y+ch/2 + (k-(lines.length-1)/2)*fs*1.15));
     c.globalAlpha=1;
   });
+  if(!colored) return cv;
   const ly=150+ch*5+gap*4+60;
   const items=[['#c1272d',`${tn('red')} (${G.roles.filter(r=>r==='red').length})`],['#1f4e9c',`${tn('blue')} (${G.roles.filter(r=>r==='blue').length})`],['#cdbf9c',t('lgNeu')],['#1d1a16',t('lgAss')]];
   c.font='700 26px Cairo, Tahoma, sans-serif';
@@ -476,15 +479,16 @@ function buildKeyCanvas(){
   });
   return cv;
 }
-async function shareKey(){
+async function shareKey(colored=true){
   try{ if(document.fonts) await document.fonts.ready; }catch(e){}
-  const cv=buildKeyCanvas();
+  const cv=buildKeyCanvas(colored);
   cv.toBlob(async blob=>{
-    const file=new File([blob],'codenames-key.png',{type:'image/png'});
+    const fname=colored?'codenames-key.png':'codenames-words.png';
+    const file=new File([blob],fname,{type:'image/png'});
     if(navigator.canShare && navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file], title:t('imgTitle')}); return; }catch(e){ if(e.name==='AbortError') return; }
+      try{ await navigator.share({files:[file], title:colored?t('imgTitle'):t('imgPlain')}); return; }catch(e){ if(e.name==='AbortError') return; }
     }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='codenames-key.png';
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname;
     document.body.appendChild(a); a.click(); a.remove(); toast(t('shared'));
   },'image/png');
 }
