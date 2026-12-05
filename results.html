@@ -874,7 +874,7 @@ function answerParts(it, a, ql) {
     case 'circuit': { const G = it.g || ['AND', 'OR'], g3 = it.g3in == null ? 2 : it.g3in; return { q: `💡 = (A ${G[0]} B) AND (B ${G[1]} C) AND (NOT ${'ABC'[g3]})`, mine: has ? swTxt(a) : '', right: swTxt(circSolve(it)) }; }
     case 'rotq': { const base = pNorm(it.shape), m = /^([rm])(\d)\.(\d)$/.exec(a || ''), ck = m ? +m[3] : 1; return { q: mini(polySVG(base, 16, '#ff8a3d')), mine: m ? mini(polySVG(pRotN(m[1] === 'r' ? base : pFlip(base), +m[2]), 14)) + (m[1] === 'm' ? ' (mirror)' : '') : '', right: mini(polySVG(pRotN(base, ck), 14)) }; }
     case 'fit': { const base = pNorm(it.shape), m = /^f(\d)r(\d)$/.exec(a || ''); return { q: mini(polySVG(fitTarget(it), 14, '', true)), mine: m ? mini(polySVG(pRotN(+m[1] ? pFlip(base) : base, +m[2]), 14, '#ff8a3d')) : '', right: mini(polySVG(fitTarget(it), 14, '#ff8a3d')) }; }
-    case 'transform': return { q: mini(polySVG(it.shape, 14, '#ff8a3d')) + ' ➜ ' + mini(polySVG(tfApply(it.shape, it.ans), 14)), mine: has ? (ql === 'ar' ? TFL[a][0] : TFL[a][1]) : '', right: ql === 'ar' ? TFL[it.ans][0] : TFL[it.ans][1] };
+    case 'transform': return { q: mini(polySVG(it.shape, 14, '#ff8a3d')) + ' ➜ ' + mini(polySVG(tfApply(it.shape, it.ans), 14)), mine: has ? (TFL[a] ? (ql === 'ar' ? TFL[a][0] : TFL[a][1]) : '—') : '', right: ql === 'ar' ? TFL[it.ans][0] : TFL[it.ans][1] };
     case 'cubes': return { q: mini(isoSVG(it.hm)), mine: has ? a : '', right: it.hm.flat().reduce((x, y) => x + y, 0) };
     case 'topview': { const c = topCands(it), ch = c.find(o => String(o.ci) === String(a)); return { q: mini(isoSVG(it.hm, { red: it.red })), mine: ch ? mini(footSVG(ch.c, ch.r)) : '', right: mini(footSVG(c[0].c, c[0].r)) }; }
     case 'balance': { const sc = it.sc || [it.s1, it.s2]; return { q: `<span style="direction:ltr;display:inline-block">${sc.map(x => `${x[0]} = ${x[1]}`).join('<br>')}<br><b>${it.ask} = ? 🔺</b></span>`, mine: has ? a + ' 🔺' : '', right: it.opts[it.ans] + ' 🔺' }; }
@@ -912,7 +912,7 @@ function answersHTML(A, teacher) {
           : L(`${x.c || 0} صحيحة و${x.w || 0} خاطئة`, `${x.c || 0} correct and ${x.w || 0} wrong`);
       return head + `<div class="ansc"><div class="ansh">${L2(it.n)} <span class="mu">· ${e[1]}% · ${e[2]}s</span></div><div class="ansq">${txt}</div></div>`;
     }
-    const P = answerParts(it, e[3], ql);
+    let P; try { P = answerParts(it, e[3], ql); } catch (err) { P = { q: '', mine: '—', right: '—' }; }
     const mine = P.mine !== '' && P.mine != null ? P.mine : (e[2] >= (it.t || 999) - 1 ? L('⏱️ انتهى الوقت', '⏱️ Time ran out') : '—');
     return head + `<div class="ansc ${ok ? 'ok' : 'no'}"><div class="ansh">${ok ? '✅' : '❌'} ${L('المستوى', 'Level')} ${it.lv} · ${L2(it.n)}${it.alt != null ? ` <span class="mu">(${L('نموذج', 'version')} ${'ABC'[it.alt]})</span>` : ''} <span class="mu">· ${e[2]}s / ${it.t}s</span></div>
       <div class="ansq">${P.q}</div>
