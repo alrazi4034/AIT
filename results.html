@@ -407,8 +407,11 @@ function polySVG(cs, size = 22, color = '#5b4bdb', ghost) {
 }
 /* isometric cubes */
 function isoSVG(hm, opts = {}) {
-  const n = hm.length, S = 26, cx = 150, cy = 70; let out = '';
-  const P = (x, y, z) => [cx + (x - y) * S * .87, cy + (x + y) * S * .5 - z * S];
+  const n = hm.length, S = 26; let out = '';
+  const P = (x, y, z) => [(x - y) * S * .87, (x + y) * S * .5 - z * S];
+  const pp = a => a.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+  const pts = [];
+  if (opts.floor) for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) { const f = [P(x, y, 0), P(x + 1, y, 0), P(x + 1, y + 1, 0), P(x, y + 1, 0)]; pts.push(...f); out += `<polygon points="${pp(f)}" fill="#f1f2f9" stroke="#c9cbe0" stroke-width="1"/>`; }
   const cells = []; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < hm[x][y]; z++) cells.push([x, y, z]);
   cells.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[2] - b[2]);
   for (const [x, y, z] of cells) {
@@ -416,12 +419,13 @@ function isoSVG(hm, opts = {}) {
     const top = [P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)];
     const left = [P(x, y + 1, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y + 1, z), P(x, y + 1, z)];
     const right = [P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y + 1, z), P(x + 1, y, z)];
-    const pp = a => a.map(p => p.join(',')).join(' ');
+    pts.push(...top, ...left, ...right);
     out += `<polygon points="${pp(top)}" fill="${red ? '#ff6b6b' : '#b9b2ff'}" stroke="#2c2380" stroke-width="1.3"/>`;
     out += `<polygon points="${pp(left)}" fill="${red ? '#d94848' : '#7d70e8'}" stroke="#2c2380" stroke-width="1.3"/>`;
     out += `<polygon points="${pp(right)}" fill="${red ? '#b83636' : '#5b4bdb'}" stroke="#2c2380" stroke-width="1.3"/>`;
   }
-  return `<svg viewBox="0 0 300 230" width="300" height="230">${out}</svg>`;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs) - 6, y0 = Math.min(...ys) - 6, w = Math.max(...xs) - x0 + 6, h = Math.max(...ys) - y0 + 6, sc = Math.min(1.25, 280 / w, 250 / h);
+  return `<svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" width="${(w * sc).toFixed(0)}" height="${(h * sc).toFixed(0)}">${out}</svg>`;
 }
 function footSVG(cells, red) {
   const n = 3, S = 22, cx = 60, cy = 12; const P = (x, y) => [cx + (x - y) * S * .87, cy + (x + y) * S * .5];
@@ -616,13 +620,13 @@ const BANK = {
     [[[2, 1], [1, 0]], [[2, 2], [1, 0]], [[1, 2], [1, 1]]].map(hm => ({ type: 'cubes', n: ['عدّ المكعبات', 'Count cubes'], t: 60, hm })),
     [[[0, 0], [0, 1], [0, 2], [1, 2]], [[1, 0], [1, 1], [1, 2], [0, 2]], [[1, 0], [2, 0], [0, 1], [1, 1]]].map(shape => ({ type: 'rotq', n: ['التدوير الذهني (4)', 'Mental rotation (4)'], t: 60, shape })),
     [[[0, 0], [0, 1], [0, 2], [1, 2]], [[1, 0], [1, 1], [1, 2], [0, 2]], [[0, 0], [1, 0], [2, 0], [1, 1]]].map(shape => ({ type: 'fit', noflip: true, n: ['تدوير القطعة (4)', 'Rotate the piece (4)'], t: 90, shape })),
-    [[[[2, 1, 1], [0, 1, 0], [0, 0, 1]], [2, 2]], [[[1, 0, 2], [1, 1, 0], [0, 1, 0]], [0, 2]], [[[0, 1, 1], [2, 1, 0], [1, 0, 0]], [1, 0]]].map(([hm, red]) => ({ type: 'topview', n: ['المنظر العلوي', 'Top view'], t: 75, hm, red })),
+    [[[[2, 1, 1], [1, 1, 0], [1, 0, 0]], [0, 0]], [[[1, 1, 1], [1, 1, 0], [0, 0, 0]], [1, 1]], [[[2, 1, 0], [1, 1, 0], [1, 0, 0]], [0, 1]]].map(([hm, red]) => ({ type: 'topview', n: ['المنظر العلوي', 'Top view'], t: 75, hm, red })),
     [[[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]]].map(shape => ({ type: 'rotq', n: ['التدوير الذهني (5)', 'Mental rotation (5)'], t: 75, shape })),
     [[[3, 2, 1], [2, 1, 1], [1, 1, 0]], [[3, 3, 1], [2, 1, 0], [2, 1, 1]], [[2, 3, 1], [2, 2, 1], [1, 0, 1]]].map(hm => ({ type: 'cubes', n: ['المكعبات المخفية', 'Hidden cubes'], t: 90, hm })),
-    [[[0, 0], [0, 1], [0, 2], [1, 2]], [[1, 0], [2, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [2, 1], [3, 1]]].map(shape => ({ type: 'fit', n: ['تدوير وقلب القطعة (سهل)', 'Rotate and flip (easy)'], t: 110, shape })),
-    [[[[3, 1, 0], [1, 2, 1], [0, 1, 2]], [1, 1]], [[[2, 2, 0], [0, 1, 3], [1, 0, 1]], [1, 2]], [[[1, 3, 1], [0, 2, 0], [2, 1, 1]], [0, 1]]].map(([hm, red]) => ({ type: 'topview', n: ['المنظر العلوي (صعب)', 'Top view (hard)'], t: 90, hm, red })),
+    [[[[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], 'cw', ['cw', 'ccw', 'r180', 'fh']], [[[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]], 'fh', ['fh', 'cw', 'r180', 'ccw']], [[[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], 'ccw', ['ccw', 'cw', 'fh', 'r180']]].map(([shape, ans, opts]) => ({ type: 'transform', n: ['ماذا حدث للشكل؟', 'What happened to the shape?'], t: 90, shape, ans, opts })),
+    [[[[3, 3, 2], [2, 2, 1], [2, 1, 0]], [1, 1]], [[[3, 2, 2], [3, 1, 0], [1, 1, 0]], [1, 0]], [[[2, 2, 2], [2, 1, 1], [1, 1, 0]], [0, 2]]].map(([hm, red]) => ({ type: 'topview', n: ['المنظر العلوي (صعب)', 'Top view (hard)'], t: 90, hm, red })),
     [[[0, 1], [1, 0], [1, 1], [1, 2], [1, 3]], [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], [[1, 0], [1, 1], [0, 1], [0, 2], [0, 3]]].map(shape => ({ type: 'rotq', n: ['التدوير الذهني (5) صعب', 'Mental rotation (5) hard'], t: 90, shape })),
-    [[[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]], [[0, 1], [1, 0], [1, 1], [1, 2], [1, 3]]].map(shape => ({ type: 'fit', n: ['تدوير وقلب القطعة (5)', 'Rotate and flip (5)'], t: 130, shape })),
+    [[[[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], 'cw+fh', ['cw+fh', 'ccw+fh', 'fh', 'cw']], [[[0, 1], [1, 0], [1, 1], [1, 2], [1, 3]], 'r180+fh', ['r180+fh', 'fh', 'r180', 'cw+fh']], [[[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], 'ccw+fh', ['ccw+fh', 'cw+fh', 'ccw', 'fh']]].map(([shape, ans, opts]) => ({ type: 'transform', n: ['ماذا حدث للشكل؟ (خطوتان)', 'What happened to the shape? (2 steps)'], t: 120, shape, ans, opts })),
     [[[4, 3, 2, 1], [3, 2, 2, 1], [2, 2, 1, 0], [1, 1, 0, 0]], [[4, 4, 2, 1], [3, 2, 1, 1], [2, 1, 1, 0], [1, 0, 0, 0]], [[3, 3, 3, 1], [3, 2, 1, 0], [2, 2, 0, 0], [1, 1, 1, 0]]].map(hm => ({ type: 'cubes', n: ['المجسّم الكبير', 'Big model'], t: 130, hm }))
   ],
   memory: [
@@ -813,13 +817,29 @@ const fitCode = (base, cur) => { for (let f = 0; f < 2; f++) for (let k = 0; k <
 const fitTarget = it => { const base = pNorm(it.shape); return it.noflip ? pRotN(base, 2) : pRotN(pFlip(base), 1); };
 function topCands(it) {
   const occ = []; it.hm.forEach((row, x) => row.forEach((h, y) => { if (h) occ.push([x, y]); }));
-  const red = it.red, mirror = occ.map(([x, y]) => [y, x]), rot = occ.map(([x, y]) => [2 - y, x]);
-  const nonRed = occ.filter(c => !(c[0] === red[0] && c[1] === red[1])), missing = occ.filter(c => c !== nonRed[nonRed.length - 1]);
-  const fk = o => o.c.map(c => c.join(',')).sort().join(';') + '|' + o.r.join(',');
-  const cand = [{ c: occ, r: red, ok: 1 }, { c: mirror, r: [red[1], red[0]] }, { c: rot, r: [2 - red[1], red[0]] }, { c: missing, r: red }, { c: occ.map(([x, y]) => [2 - x, 2 - y]), r: [2 - red[0], 2 - red[1]] }];
+  const red = it.red, has = (cs, c) => cs.some(q => q[0] === c[0] && q[1] === c[1]);
+  const empty = []; for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) if (!has(occ, [x, y])) empty.push([x, y]);
+  const nonRed = occ.filter(c => !(c[0] === red[0] && c[1] === red[1]));
+  const key = o => o.c.map(c => c.join(',')).sort().join(';') + '|' + o.r.join(',');
+  const T8 = [([x, y]) => [x, y], ([x, y]) => [2 - y, x], ([x, y]) => [2 - x, 2 - y], ([x, y]) => [y, 2 - x], ([x, y]) => [y, x], ([x, y]) => [2 - x, y], ([x, y]) => [x, 2 - y], ([x, y]) => [2 - y, 2 - x]];
+  const sym = new Set(T8.map(f => key({ c: occ.map(f), r: f(red) })));
+  const far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+  const cand = [{ c: occ, r: red, ok: 1 },
+    { c: nonRed.length ? occ.filter(c => c !== nonRed[nonRed.length - 1]) : occ, r: red },
+    { c: empty.length ? occ.concat([empty[0]]) : occ, r: red },
+    { c: occ, r: nonRed.length ? nonRed.slice().sort((a, b) => far(b, red) - far(a, red))[0] : red },
+    { c: nonRed.length && empty.length ? occ.filter(c => c !== nonRed[0]).concat([empty[empty.length - 1]]) : occ, r: red },
+    { c: empty.length > 1 ? occ.concat([empty[1]]) : occ, r: red },
+    { c: nonRed.length > 1 ? occ.filter(c => c !== nonRed[0]) : occ, r: red }];
   cand.forEach((o, i) => o.ci = i);
-  const seen = new Set(); return cand.filter(o => { const k = fk(o); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
+  const seen = new Set([key(cand[0])]), out = [cand[0]];
+  for (const o of cand.slice(1)) { const k = key(o); if (seen.has(k) || sym.has(k)) continue; seen.add(k); out.push(o); if (out.length === 4) break; }
+  return out;
 }
+/* shape transformations (screen: y goes down) */
+const TFL = { cw: ['دوران 90° مع عقارب الساعة ↻', 'Rotate 90° clockwise ↻'], ccw: ['دوران 90° عكس عقارب الساعة ↺', 'Rotate 90° anticlockwise ↺'], r180: ['دوران 180°', 'Rotate 180°'], fh: ['انعكاس كالمرآة (يمين ↔ يسار)', 'Mirror (flip left ↔ right)'],
+  'cw+fh': ['دوران 90° ↻ ثم انعكاس ↔', 'Rotate 90° ↻, then mirror ↔'], 'ccw+fh': ['دوران 90° ↺ ثم انعكاس ↔', 'Rotate 90° ↺, then mirror ↔'], 'r180+fh': ['دوران 180° ثم انعكاس ↔', 'Rotate 180°, then mirror ↔'] };
+const tfApply = (cs, key) => key.split('+').reduce((s, k) => (k === 'cw' ? pRotN(s, 1) : k === 'ccw' ? pRotN(s, 3) : k === 'r180' ? pRotN(s, 2) : k === 'fh' ? pFlip(s) : s), pNorm(cs));
 const MDIG = { 'abcdef': 0, 'bc': 1, 'abdeg': 2, 'abcdg': 3, 'bcfg': 4, 'acdfg': 5, 'acdefg': 6, 'abc': 7, 'abcdefg': 8, 'abcdfg': 9 };
 const mDec = x => MDIG[[...x].sort().join('')];
 const mEq = st => { const f = v => (v == null ? '?' : v); return `${f(mDec(st.d1))} ${st.op.includes('h') ? (st.op.includes('v') ? '+' : '−') : '?'} ${f(mDec(st.d2))} = ${f(mDec(st.d3))}`; };
@@ -854,6 +874,7 @@ function answerParts(it, a, ql) {
     case 'circuit': { const G = it.g || ['AND', 'OR'], g3 = it.g3in == null ? 2 : it.g3in; return { q: `💡 = (A ${G[0]} B) AND (B ${G[1]} C) AND (NOT ${'ABC'[g3]})`, mine: has ? swTxt(a) : '', right: swTxt(circSolve(it)) }; }
     case 'rotq': { const base = pNorm(it.shape), m = /^([rm])(\d)\.(\d)$/.exec(a || ''), ck = m ? +m[3] : 1; return { q: mini(polySVG(base, 16, '#ff8a3d')), mine: m ? mini(polySVG(pRotN(m[1] === 'r' ? base : pFlip(base), +m[2]), 14)) + (m[1] === 'm' ? ' (mirror)' : '') : '', right: mini(polySVG(pRotN(base, ck), 14)) }; }
     case 'fit': { const base = pNorm(it.shape), m = /^f(\d)r(\d)$/.exec(a || ''); return { q: mini(polySVG(fitTarget(it), 14, '', true)), mine: m ? mini(polySVG(pRotN(+m[1] ? pFlip(base) : base, +m[2]), 14, '#ff8a3d')) : '', right: mini(polySVG(fitTarget(it), 14, '#ff8a3d')) }; }
+    case 'transform': return { q: mini(polySVG(it.shape, 14, '#ff8a3d')) + ' ➜ ' + mini(polySVG(tfApply(it.shape, it.ans), 14)), mine: has ? (ql === 'ar' ? TFL[a][0] : TFL[a][1]) : '', right: ql === 'ar' ? TFL[it.ans][0] : TFL[it.ans][1] };
     case 'cubes': return { q: mini(isoSVG(it.hm)), mine: has ? a : '', right: it.hm.flat().reduce((x, y) => x + y, 0) };
     case 'topview': { const c = topCands(it), ch = c.find(o => String(o.ci) === String(a)); return { q: mini(isoSVG(it.hm, { red: it.red })), mine: ch ? mini(footSVG(ch.c, ch.r)) : '', right: mini(footSVG(c[0].c, c[0].r)) }; }
     case 'balance': { const sc = it.sc || [it.s1, it.s2]; return { q: `<span style="direction:ltr;display:inline-block">${sc.map(x => `${x[0]} = ${x[1]}`).join('<br>')}<br><b>${it.ask} = ? 🔺</b></span>`, mine: has ? a + ' 🔺' : '', right: it.opts[it.ans] + ' 🔺' }; }
