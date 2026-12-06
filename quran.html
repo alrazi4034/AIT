@@ -44,7 +44,7 @@ dialog{border:0;border-radius:16px;max-width:320px;line-height:1.8}
 .ctl{display:flex;justify-content:center;align-items:center;gap:10px}.ctl #eye,.ctl #hint{font-size:1.3rem;padding:9px 14px;border-radius:50%}#eye.off{opacity:.45;text-decoration:line-through}
 .note{font-size:.75rem;color:#777;line-height:1.7}
 </style></head><body>
-<header><button id="back" hidden aria-label="رجوع">→</button><h1 id="title">سَمِّعْ</h1><button id="install">⬇️ تثبيت</button><button id="night" aria-label="الوضع الليلي">🌙</button><button id="share">🔗 مشاركة</button></header>
+<header><button id="back" hidden aria-label="رجوع">→</button><h1 id="title">سَمِّعْ</h1><button id="gear" aria-label="الخيارات" hidden>⚙️</button><button id="install">⬇️ تثبيت</button><button id="night" aria-label="الوضع الليلي">🌙</button><button id="share">🔗 مشاركة</button></header>
 <main>
 <section id="home">
 <input id="q" type="search" placeholder="ابحث باسم السورة أو رقمها أو بكلمة من آية">
@@ -53,12 +53,12 @@ dialog{border:0;border-radius:16px;max-width:320px;line-height:1.8}
 </section>
 <section id="reader" hidden>
 <div class="row" id="range"><label>من الآية<select id="from"></select></label><label>إلى الآية<select id="to"></select></label></div>
-<details><summary>⚙️ الخيارات</summary>
+<div id="opts" class="card" hidden>
 <label><input id="snd" type="checkbox" checked> تنبيه صوتي عند الخطأ</label>
 <label><input id="strict" type="checkbox"> مطابقة دقيقة (أي حرف مختلف يعد خطأ)</label>
-<label><input id="glyph" type="checkbox"> رسم مصحف المدينة (تجريبي، يحمّل خط الصفحة من الإنترنت)</label>
+<label><input id="glyph" type="checkbox" checked> رسم مصحف المدينة (ألغِ التحديد للعودة إلى الخط التقليدي)</label>
 <label>حجم الخط (للعرض المبسط) <input id="size" type="range" min="1.3" max="2.8" step="0.15" value="1.75"></label>
-<button id="test">تجربة صوت التنبيه</button><button id="wipe">🗑️ حذف نموذج القرآن القديم</button> <span id="wiped"></span></details>
+<button id="test">تجربة صوت التنبيه</button><button id="wipe">🗑️ حذف نموذج القرآن القديم</button> <span id="wiped"></span></div>
 <div class="row"><button id="load">↺ من جديد</button></div>
 <div class="stats"><div><b id="sPct">0%</b>نسبة الحفظ</div><div><b id="sAcc">—</b>الدقة</div><div><b id="sOk">0</b>صحيحة</div><div><b id="sBad">0</b>أخطاء</div></div>
 <div id="page" class="hide"></div><div class="pager"><button id="prev">→ السابقة</button><span id="pno"></span><button id="next">التالية ←</button></div><div id="report" hidden></div>
@@ -170,7 +170,7 @@ function start(){if(!SR){$('msg').textContent='المتصفح لا يدعم ال
 if(p>=W.length)load();on=true;fails=0;restarted=false;audio();wake();$('mic').textContent='⏹️ إيقاف';$('mic').classList.add('on');$('msg').textContent='أستمع إليك…';run()}
 function stop(){clearTimeout(timer);if(on){on=false;sync(true)}on=false;last='';used=0;unwake();save();if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}$('mic').textContent='🎙️ ابدأ التسميع';$('mic').classList.remove('on')}
 /* navigation and search */
-function view(reading){if(!reading){stop();search()}$('home').hidden=reading;$('reader').hidden=!reading;$('bar').hidden=!reading;$('back').hidden=!reading;document.body.classList.toggle('reading',reading);if(!reading)$('title').textContent='سَمِّعْ';scrollTo(0,0)}
+function view(reading){if(!reading){stop();search()}$('home').hidden=reading;$('reader').hidden=!reading;$('bar').hidden=!reading;$('back').hidden=!reading;$('gear').hidden=!reading;$('opts').hidden=true;document.body.classList.toggle('reading',reading);if(!reading)$('title').textContent='سَمِّعْ';scrollTo(0,0)}
 const all=s=>D.s[s].map((a,i)=>[s,i+1]);
 function openList(list,range){sel={list};$('range').hidden=!range;view(true);load();history.pushState({r:1},'')}
 function setRange(s,a,b){$('from').innerHTML='';$('to').innerHTML='';D.s[s].forEach((_,i)=>{$('from').add(new Option(ar(i+1),i+1));$('to').add(new Option(ar(i+1),i+1))});$('from').value=a;$('to').value=b;$('range').dataset.s=s}
@@ -212,6 +212,7 @@ addEventListener('pagehide',save);
 $('load').onclick=load;
 $('mic').onclick=()=>on?(stop(),$('msg').textContent='متوقف'):start();
 const hideT=v=>{store('hide',v);$('page').classList.toggle('hide',v);$('eye').classList.toggle('off',!v)};hideT(store('hide')!==false);$('eye').onclick=()=>hideT(!$('page').classList.contains('hide'));
+$('gear').onclick=()=>{$('opts').hidden=!$('opts').hidden;scrollTo(0,0)};
 $('hint').onclick=()=>{hi=Math.max(hi,p);if(hi<W.length){W[hi].els.forEach(e=>e.classList.add('hint'));W[hi].el.scrollIntoView({block:'center',behavior:'smooth'});hi++}};
 $('glyph').onchange=()=>{if(sel)load()};
 $('test').onclick=()=>beep(true);
