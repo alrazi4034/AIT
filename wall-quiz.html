@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wall Quiz · 3D Drawing · اختبار الحائط</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b0f2a;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#fff;user-select:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#bg{z-index:0}#fg{z-index:2;pointer-events:none}
+video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;z-index:10;background:rgba(8,10,35,.82);padding:3vh 3vw}
+.screen.on{display:flex}
+h1{font-size:clamp(32px,4.4vw,80px);text-align:center;text-shadow:0 .4vw 0 #000}
+.sub{font-size:clamp(15px,1.8vw,30px);text-align:center;opacity:.92;max-width:88vw;line-height:1.5}
+button,select{font:inherit;border:none;cursor:pointer}
+.btn{background:linear-gradient(180deg,#ffe36e,#ffb627);color:#2a1a00;font-weight:800;border-radius:999px;padding:1.2vh 4vw;font-size:clamp(20px,2.5vw,42px);box-shadow:0 .6vw 0 #b87400}
+.btn:focus,.btn:hover{outline:.35vw solid #fff}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2vw;width:min(96vw,1700px)}
+.card{color:#fff;border-radius:2vw;padding:2vh .8vw;font-weight:800;font-size:clamp(15px,1.6vw,28px);background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 .6vw 0 rgba(0,0,0,.3);transition:transform .15s}
+.card .em{display:block;font-size:clamp(40px,4.6vw,86px)}
+.card small{display:block;font-weight:600;font-size:.62em;opacity:.92;margin-top:.4em}
+.card:focus,.card:hover{outline:.4vw solid #fff;transform:scale(1.04)}
+.opts{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center;font-size:clamp(14px,1.5vw,26px)}
+.opts label{display:flex;align-items:center;gap:.5vw}
+select{padding:.3vh .6vw;border-radius:.8vw;background:#fff;color:#000}
+#hud{position:fixed;top:1.8vh;left:0;right:0;display:none;justify-content:space-between;align-items:center;padding:0 2vw;z-index:5;pointer-events:none;gap:1vw}
+.pill{background:rgba(0,0,0,.55);padding:.5vh 1.4vw;border-radius:99px;font-size:clamp(18px,2.2vw,38px);font-weight:800}
+#qtxt{position:fixed;top:9vh;left:50%;transform:translateX(-50%);z-index:4;display:none;max-width:90vw;text-align:center;font-size:clamp(24px,3.6vw,62px);font-weight:800;background:rgba(10,12,40,.78);padding:1.2vh 2.5vw;border-radius:2vw;text-shadow:0 .25vw 0 #000;line-height:1.25}
+#fact{position:fixed;bottom:1.5vh;left:50%;transform:translateX(-50%);z-index:4;display:none;max-width:90vw;text-align:center;font-size:clamp(20px,2.6vw,44px);font-weight:700;background:rgba(0,0,0,.65);padding:1vh 2vw;border-radius:99px}
+#err{display:none;color:#ffb3b3;font-weight:700;text-align:center}
+</style>
+</head>
+<body>
+<video id="video" playsinline muted autoplay></video>
+<canvas id="bg"></canvas>
+<canvas id="fg"></canvas>
+
+<div id="hud"><div class="pill" id="hScore">⭐ 0</div><div class="pill" id="hMode"></div><div class="pill" id="hQ"></div></div>
+<div id="qtxt"></div>
+<div id="fact"></div>
+
+<section class="screen on" id="start">
+  <h1>Wall Quiz · 3D Drawing</h1>
+  <p class="sub">Questions appear on the wall. Move your hand over an answer to choose it.<br>أسئلة تظهر على الحائط. حرّك يدك فوق الإجابة لتختارها.</p>
+  <button class="btn" id="startBtn">▶ Start · ابدأ</button>
+  <p id="err" class="sub"></p>
+</section>
+
+<section class="screen" id="menu">
+  <h1>Choose a game · اختر اللعبة</h1>
+  <div class="cards" id="cards"></div>
+  <div class="opts">
+    <label>Sensitivity <select id="sens"><option value="low">Low · قليل</option><option value="medium">Medium · متوسط</option><option value="high">High · عالٍ</option></select></label>
+    <label>Questions <select id="count"><option value="5">5</option><option value="10">10</option><option value="all">All · الكل</option></select></label>
+    <label><input type="checkbox" id="showCam"> Show camera picture · إظهار الكاميرا</label>
+    <label><input type="checkbox" id="snd"> Sound · صوت</label>
+    <label><input type="checkbox" id="voc"> Read aloud · قراءة بصوت</label>
+  </div>
+  <p class="sub">Point the camera at the kids and the wall, not at the TV. Stand 1–2 m away. Keys 1 · 2 · 3 also choose an answer.</p>
+</section>
+
+<section class="screen" id="result">
+  <h1 id="resT"></h1>
+  <p class="sub" id="resS"></p>
+  <div style="display:flex;gap:2vw">
+    <button class="btn" id="againB">🔁 Again · مرة ثانية</button>
+    <button class="btn" id="menuB">🏠 Menu · القائمة</button>
+  </div>
+</section>
+
+<script>
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+/* ============ settings ============ */
+const S={cam:true,sound:true,voice:true,sens:'medium',count:'10'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('wallquiz-v1')||'{}'))}catch(e){}
+const saveS=()=>{try{localStorage.setItem('wallquiz-v1',JSON.stringify(S))}catch(e){}};
+const TH={low:42,medium:28,high:16};          // pixel change needed to count as motion
+const RATIO={low:.22,medium:.12,high:.07};    // share of a box that must move
+const HOLD=.25;                               // seconds a hand must stay over a box
+
+/* ============ canvases & layout ============ */
+const bgC=$('#bg'),fgC=$('#fg'),bgX=bgC.getContext('2d'),fgX=fgC.getContext('2d'),video=$('#video');
+let W=1,H=1,DPR=1,paintC=null,paintX=null;
+function resize(){
+  W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,1.5);
+  const old=paintC;
+  paintC=document.createElement('canvas');paintC.width=W*DPR;paintC.height=H*DPR;
+  paintX=paintC.getContext('2d');paintX.setTransform(DPR,0,0,DPR,0,0);
+  if(old&&old.width)paintX.drawImage(old,0,0,W,H);
+  for(const c of[bgC,fgC]){c.width=W*DPR;c.height=H*DPR}
+  bgX.setTransform(DPR,0,0,DPR,0,0);fgX.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener('resize',resize);resize();
+
+/* ============ sound & speech ============ */
+let AC=null;
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.15,type='sine',v=.2,when=0,slide=0){if(!S.sound)return;const a=au();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,v,hp){if(!S.sound)return;const a=au();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
+const SFX={
+  shoot(){noise(.18,.45,600);tone(180,.15,'square',.12,0,.4)},
+  ball(){tone(120,.25,'sine',.35,0,.5);noise(.05,.15,300)},
+  egg(){tone(900,.08,'triangle',.18,0,.5);tone(300,.2,'sine',.1,.05)},
+  paint(){tone(660,.12,'sine',.12,0,1.5);tone(990,.1,'sine',.08,.06)},
+  good(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.18,i*.1))},
+  bad(){tone(180,.35,'sawtooth',.12,0,.6)}
+};
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^en/i.test(v.lang)&&/google|natural|samantha|zira|aria/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){if(!S.voice||!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.95;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+
+/* ============ questions (English, 3D drawing) ============ */
+const QS=[
+{q:'How many faces does a cube have?',shape:'cube',opts:['4','6','8'],ans:1,fact:'A cube has 6 square faces.'},
+{q:'Which 3D shape has ONE square base and triangle sides?',shape:'pyramid',opts:['Cube','Pyramid','Cylinder'],ans:1,fact:'A square pyramid has 4 triangle faces and 1 square base.'},
+{q:'Which 3D shape has 2 triangle faces and 3 rectangle faces?',shape:'prism',opts:['Triangular prism','Sphere','Cylinder'],ans:0,fact:'A triangular prism has 2 triangles and 3 rectangles.'},
+{q:'How many curved surfaces does a cylinder have?',shape:'cylinder',opts:['0','1','2'],ans:1,fact:'A cylinder has one curved side and two flat circles.'},
+{q:'How many corners (vertices) does a cube have?',shape:'cube',opts:['6','8','12'],ans:1,fact:'A cube has 8 vertices.'},
+{q:'How many edges does a cube have?',shape:'cube',opts:['8','12','16'],ans:1,fact:'A cube has 12 edges.'},
+{q:'How many vertices does a square pyramid have?',shape:'pyramid',opts:['4','5','6'],ans:1,fact:'4 base corners + 1 tip = 5 vertices.'},
+{q:'Which shape has no edges and no flat faces?',shape:'sphere',opts:['Cube','Cone','Sphere'],ans:2,fact:'A sphere is perfectly round with no edges or flat faces.'},
+{q:'Which shape rolls easily?',shape:'cylinder',opts:['Cube','Cylinder','Pyramid'],ans:1,fact:'A cylinder rolls along its curved side.'},
+{q:'Which 3D shape has the most faces?',shape:'cube',opts:['Cube','Square pyramid','Triangular prism'],ans:0,fact:'A cube has 6 faces. The other two have 5.'},
+{q:'In 3D design, what is an EDGE?',shape:'cube',opts:['A line where two faces meet','A flat side','A corner point'],ans:0,fact:'An edge is a straight line where two faces meet.'},
+{q:'In 3D design, what is a VERTEX?',shape:'pyramid',opts:['A corner point','A flat side','A straight line'],ans:0,fact:'A vertex is a corner point. Plural: vertices.'},
+{q:'In 3D design, what is a FACE?',shape:'cube',opts:['A flat side of a shape','A corner point','A hole'],ans:0,fact:'A face is one flat side of a 3D shape.'},
+{q:'Which tool makes an object bigger or smaller?',shape:'cube',opts:['Scale','Colour','Move'],ans:0,fact:'Scale changes the size of an object.'},
+{q:'What does "Extrude" do to a 2D shape?',shape:'prism',opts:['Pushes it up to make 3D','Deletes it','Paints it'],ans:0,fact:'Extrude pulls a flat 2D shape out into a 3D solid.'},
+{q:'What is an isometric view?',shape:'cube',opts:['All 3 axes shown equally tilted','A flat top view','A view from inside'],ans:0,fact:'An isometric view shows a 3D object at equal angles.'},
+{q:'What is shading used for in a 3D drawing?',shape:'sphere',opts:['To make it look solid','To delete it','To change its speed'],ans:0,fact:'Light and dark shades make a flat drawing look 3D.'},
+{q:'What is perspective in a drawing?',shape:'cube',opts:['Far objects look smaller','Objects are always the same size','Objects are coloured'],ans:0,fact:'Perspective makes far objects look smaller, like real life.'},
+{q:'Which of these is a 3D shape?',shape:'cube',opts:['Circle','Square','Cube'],ans:2,fact:'A cube has length, width and height.'}
+];
+
+/* ============ 3D shapes (wireframe, rotating) ============ */
+function mkCyl(n=16){const v=[],f=[];
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;v.push([Math.cos(a)*.8,-1,Math.sin(a)*.8])}
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;v.push([Math.cos(a)*.8,1,Math.sin(a)*.8])}
+  f.push([...Array(n).keys()],[...Array(n).keys()].map(i=>i+n).reverse());
+  for(let i=0;i<n;i++){const j=(i+1)%n;f.push([i,j,j+n,i+n])}
+  return{v,f}}
+const SH={
+  cube:{v:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],f:[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]]},
+  pyramid:{v:[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1],[0,-1.3,0]],f:[[0,1,2,3],[0,4,1],[1,4,2],[2,4,3],[3,4,0]]},
+  prism:{v:[[-1,1,-1],[1,1,-1],[0,-1,-1],[-1,1,1],[1,1,1],[0,-1,1]],f:[[0,2,1],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]]},
+  cylinder:mkCyl(),
+  sphere:null
+};
+for(const k in SH){const m=SH[k];if(!m)continue;
+  const c=m.v.reduce((a,p)=>[a[0]+p[0],a[1]+p[1],a[2]+p[2]],[0,0,0]).map(x=>x/m.v.length);
+  m.n=m.f.map(f=>{const a=m.v[f[0]],b=m.v[f[1]],d=m.v[f[2]];
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+    let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+    const fc=f.reduce((s,i)=>[s[0]+m.v[i][0],s[1]+m.v[i][1],s[2]+m.v[i][2]],[0,0,0]).map(x=>x/f.length);
+    if(n[0]*(fc[0]-c[0])+n[1]*(fc[1]-c[1])+n[2]*(fc[2]-c[2])<0)n=n.map(x=>-x);
+    const L=Math.hypot(...n)||1;return n.map(x=>x/L)})}
+function rot(p,a,b){const x=p[0],y=p[1],z=p[2];
+  const x1=x*Math.cos(a)+z*Math.sin(a),z1=-x*Math.sin(a)+z*Math.cos(a);
+  const y2=y*Math.cos(b)-z1*Math.sin(b),z2=y*Math.sin(b)+z1*Math.cos(b);
+  return[x1,y2,z2]}
+let shapeRot=0;
+function drawShape(key,cx,cy,s,reveal=1){
+  fgX.save();fgX.lineJoin='round';fgX.lineCap='round';
+  const a=shapeRot,b=.35;
+  if(!SH[key]){ // sphere: wireframe rings
+    fgX.strokeStyle='#7FDBFF';fgX.lineWidth=Math.max(3,s*.035);
+    fgX.beginPath();fgX.arc(cx,cy,s,0,Math.PI*2);fgX.stroke();
+    for(let k=0;k<4;k++){const ang=a+k*Math.PI/4;fgX.beginPath();
+      for(let i=0;i<=48;i++){const t=i/48*Math.PI*2,p=rot([Math.cos(t),Math.sin(t),0],ang,b);
+        const X=cx+p[0]*s,Y=cy+p[1]*s;i?fgX.lineTo(X,Y):fgX.moveTo(X,Y)}
+      fgX.stroke()}
+    fgX.restore();return}
+  const m=SH[key],P=m.v.map(p=>rot(p,a,b));
+  const vis=m.f.map((f,i)=>({i,z:f.reduce((t,j)=>t+P[j][2],0)/f.length,n:rot(m.n[i],a,b)}))
+    .filter(o=>o.n[2]>0).sort((p,q)=>p.z-q.z);
+  const count=Math.ceil(vis.length*reveal-1e-6);
+  for(let k=0;k<count;k++){const o=vis[k],f=m.f[o.i];
+    fgX.beginPath();f.forEach((j,t)=>{const X=cx+P[j][0]*s,Y=cy+P[j][1]*s;t?fgX.lineTo(X,Y):fgX.moveTo(X,Y)});fgX.closePath();
+    fgX.fillStyle=`hsla(200,85%,${28+o.n[2]*44}%,.92)`;fgX.fill();
+    fgX.strokeStyle='rgba(255,255,255,.95)';fgX.lineWidth=Math.max(2,s*.025);fgX.stroke()}
+  fgX.restore()}
+
+/* ============ camera & motion detection ============ */
+const MW=160,MH=90;
+const mC=document.createElement('canvas');mC.width=MW;mC.height=MH;
+const mX=mC.getContext('2d',{willReadFrequently:true});
+let prevG=null,mask=new Uint8Array(MW*MH),mCount=0,mcx=0,mcy=0,camRunning=false,lastVT=-1,stream=null;
+function sampleMotion(){
+  if(!camRunning||video.readyState<2||video.currentTime===lastVT)return;
+  lastVT=video.currentTime;
+  mX.save();mX.translate(MW,0);mX.scale(-1,1);mX.drawImage(video,0,0,MW,MH);mX.restore();
+  const d=mX.getImageData(0,0,MW,MH).data,n=MW*MH,g=new Uint8Array(n);
+  for(let i=0,j=0;i<n;i++,j+=4)g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;
+  const th=TH[S.sens];let c=0,sx=0,sy=0;
+  for(let i=0;i<n;i++){const m=prevG&&Math.abs(g[i]-prevG[i])>th?1:0;mask[i]=m;if(m){c++;sx+=i%MW;sy+=(i/MW)|0}}
+  prevG=g;mCount=c;
+  if(c){mcx=sx/c/MW*W;mcy=sy/c/MH*H}
+}
+function rectOf(i){const w=W*.24,h=H*.15;return{x:W*[.2,.5,.8][i]-w/2,y:H*.64,w,h}}
+function ratioOf(r){const x0=clamp(Math.floor(r.x/W*MW),0,MW),x1=clamp(Math.ceil((r.x+r.w)/W*MW),0,MW),
+  y0=clamp(Math.floor(r.y/H*MH),0,MH),y1=clamp(Math.ceil((r.y+r.h)/H*MH),0,MH);
+  let c=0,n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){n++;c+=mask[y*MW+x]}return n?c/n:0}
+
+/* ============ game state ============ */
+let scr='start',mode='shoot',curMode='shoot',queue=[],qi=0,cur=null,score=0,tries=0,
+    phase='idle',pe=0,dwell=[0,0,0],wrongI=-1,revealed=false,freeT=0,fxs=[],lastCent=null,hue=0;
+const COL=['#ff8fab','#4dabf7','#ffd43b'];
+const MODE_NAME={shoot:'🔫 Shoot',ball:'⚽ Ball',egg:'🥚 Egg',draw:'🖌️ Draw',mix:'🎲 Mix',free:'🎨 Free play'};
+const MODE_ICON={shoot:'🎯',ball:'🥅',egg:'🥚',draw:'🖌️'};
+const kindOf=m=>m==='draw'?'paint':m;
+function setPhase(p){phase=p;pe=0}
+
+/* ============ effects on the wall ============ */
+function fireXY(x,y,good,kind,quiet){
+  fxs.push({k:kind,x,y,good,t:0,life:kind==='ball'?1.3:1.2,st:false,
+    dots:Array.from({length:14},()=>({a:rnd(0,6.28),r:rnd(.1,1),c:pick(['#ff6b6b','#ffd43b','#69db7c','#4dabf7','#da77f2'])}))});
+  if(!quiet){SFX[kind]();if(good!==null)setTimeout(()=>(good?SFX.good:SFX.bad)(),kind==='paint'?80:380)}}
+function fireBox(i,good){const r=rectOf(i);fireXY(r.x+r.w/2,r.y+r.h/2,good,kindOf(curMode))}
+function updFx(dt){
+  for(let i=fxs.length-1;i>=0;i--){const e=fxs[i];e.t+=dt;
+    if(e.t>e.life){fxs.splice(i,1);continue}
+    if(!e.st){const at={shoot:.3,ball:.62,egg:.5,paint:.05}[e.k];if(e.t>=at){e.st=true;stamp(e)}}}}
+function stamp(e){
+  const r=H*.035;paintX.save();
+  if(e.k==='shoot'){
+    paintX.fillStyle='rgba(15,15,20,.9)';paintX.beginPath();paintX.arc(e.x,e.y,r*(e.good?.9:.6),0,7);paintX.fill();
+    paintX.strokeStyle='rgba(255,255,255,.55)';paintX.lineWidth=2;
+    for(let k=0;k<6;k++){const a=k/6*6.28;paintX.beginPath();paintX.moveTo(e.x,e.y);paintX.lineTo(e.x+Math.cos(a)*r*1.4,e.y+Math.sin(a)*r*1.4);paintX.stroke()}}
+  else if(e.k==='egg'){
+    if(e.good){paintX.fillStyle='#ffe066';paintX.beginPath();paintX.ellipse(e.x,e.y,r*1.7,r*1.1,0,0,7);paintX.fill();
+      paintX.fillStyle='#fff6c2';paintX.beginPath();paintX.ellipse(e.x,e.y,r*.9,r*.5,0,0,7);paintX.fill()}
+    else{paintX.strokeStyle='#ddd';paintX.lineWidth=3;for(let k=0;k<5;k++){const a=rnd(0,6.28);paintX.beginPath();paintX.moveTo(e.x,e.y);paintX.lineTo(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r);paintX.stroke()}}}
+  else if(e.k==='paint'){
+    e.dots.forEach(d=>{paintX.globalAlpha=.85;paintX.fillStyle=d.c;paintX.beginPath();
+      paintX.arc(e.x+Math.cos(d.a)*r*2.6*d.r,e.y+Math.sin(d.a)*r*2.6*d.r,r*(.25+.5*(1-d.r)),0,7);paintX.fill()});
+    paintX.globalAlpha=1}
+  paintX.restore()}
+function sym(ch,x,y,sz,a=1){fgX.save();fgX.globalAlpha=a;fgX.font=`${Math.round(sz)}px ${EMOJI_FONT}`;fgX.textAlign='center';fgX.textBaseline='middle';fgX.fillText(ch,x,y);fgX.restore()}
+function drawFx(){
+  const sx0=W/2,sy0=H*.98;
+  for(const e of fxs){const p=clamp(e.t/e.life,0,1);
+    if(e.k==='shoot'){
+      const q=clamp(e.t/.28,0,1);
+      for(let k=-2;k<=2;k++){const sx=sx0+k*W*.02,ex=sx+(e.x-sx)*q,ey=sy0+(e.y-sy0)*q;
+        fgX.strokeStyle='#ffe066';fgX.lineWidth=H*.008;fgX.beginPath();fgX.moveTo(sx,sy0);fgX.lineTo(ex,ey);fgX.stroke()}
+      if(e.t>.28){const a=clamp(1-(e.t-.28)/.9,0,1),sz=H*(.07+.04*(e.t-.28));
+        sym(e.good===false?'✖️':'💥',e.x,e.y,sz,a)}
+    }
+    else if(e.k==='ball'){
+      const q=clamp(e.t/.6,0,1),f=e.good===false?Math.sin(Math.PI*q)*.5:q;
+      const x=sx0+(e.x-sx0)*f,y=sy0+(e.y-sy0)*f-Math.sin(Math.PI*q)*H*.18,r=H*.035;
+      fgX.save();fgX.fillStyle='#fff';fgX.beginPath();fgX.arc(x,y,r,0,7);fgX.fill();
+      fgX.fillStyle='#222';[[0,0],[.5,.3],[-.5,.3]].forEach(([dx,dy])=>{fgX.beginPath();fgX.arc(x+dx*r*.6,y+dy*r*.6-r*.2,r*.22,0,7);fgX.fill()});fgX.restore();
+      if(e.t>.6&&e.good!==false){const rr=H*.1*clamp((e.t-.6)/.6,0,1),a=clamp(1-(e.t-.6)/.6,0,1);
+        fgX.save();fgX.globalAlpha=a;fgX.strokeStyle='#ffe066';fgX.lineWidth=6;fgX.beginPath();fgX.ellipse(e.x,e.y,rr*1.6,rr,0,0,7);fgX.stroke();fgX.restore();
+        if(e.t<.9)sym('⭐',e.x,e.y-H*.12,H*.07,a)}
+    }
+    else if(e.k==='egg'){
+      if(e.t<.5){const y=-H*.05+(e.y+H*.05)*(e.t/.5)*(e.t/.5);sym('🥚',e.x,y,H*.09,1)}
+      else if(e.good!==false){const a=clamp(1-(e.t-.5)/.7,0,1);
+        fgX.save();fgX.globalAlpha=a;fgX.fillStyle='#ffe066';fgX.beginPath();fgX.ellipse(e.x,e.y,H*.09*(1+(e.t-.5)),H*.06*(1+(e.t-.5)),0,0,7);fgX.fill();fgX.restore()}
+      else{sym('🥚',e.x,e.y,H*.09,clamp(1-(e.t-.5)/.7,0,1))}
+    }
+    else if(e.k==='paint'){
+      const a=clamp(1-p,0,1),rr=H*.02+H*.12*p;
+      fgX.save();fgX.globalAlpha=a;fgX.strokeStyle=e.good===false?'#ff6b6b':'#ffffff';fgX.lineWidth=8;fgX.beginPath();fgX.arc(e.x,e.y,rr,0,7);fgX.stroke();fgX.restore();
+      if(e.good!==false&&e.t<.7)sym('🖌️',e.x,e.y-H*.08,H*.06,clamp(1-e.t/.7,0,1))}
+  }
+}
+
+/* ============ game flow ============ */
+function startGame(m){
+  mode=m;au();scr='game';fxs=[];score=0;lastCent=null;
+  if(m==='free'){cur=null;setPhase('free');freeT=0;hideQ();showGame(MODE_NAME.free,'');return}
+  const list=shuffle(QS),n=S.count==='all'?list.length:Math.min(+S.count,list.length);
+  queue=list.slice(0,n);qi=0;showGame(MODE_NAME[m],'');nextQ();
+}
+function showGame(modeText){
+  $$('.screen').forEach(s=>s.classList.remove('on'));
+  $('#hud').style.display='flex';$('#hMode').textContent=modeText;
+  $('#hScore').textContent='⭐ 0';$('#hQ').textContent='';
+}
+function hideQ(){$('#qtxt').style.display='none';$('#fact').style.display='none'}
+function nextQ(){
+  if(qi>=queue.length){finish();return}
+  cur=queue[qi];qi++;tries=0;revealed=false;dwell=[0,0,0];wrongI=-1;
+  curMode=mode==='mix'?['shoot','ball','egg','draw'][(qi-1)%4]:mode;
+  $('#qtxt').textContent=cur.q;$('#qtxt').style.display='block';$('#fact').style.display='none';
+  $('#hQ').textContent=`Q ${qi}/${queue.length}`;$('#hMode').textContent=MODE_NAME[mode]+(mode==='mix'?' · '+MODE_NAME[curMode]:'');
+  setPhase('intro');say(cur.q);
+}
+function answer(i){
+  if(phase!=='play')return;
+  if(i===cur.ans){
+    const pts=tries===0?2:1;score+=pts;
+    fireBox(i,true);setPhase('good');
+    $('#fact').textContent=cur.fact;$('#fact').style.display='block';
+    $('#hScore').textContent='⭐ '+score;say('Correct! '+cur.fact);
+  }else{
+    tries++;fireBox(i,false);wrongI=i;
+    if(tries>=2){setPhase('reveal');revealed=false;
+      $('#fact').textContent='The answer is: '+cur.opts[cur.ans]+'. '+cur.fact;$('#fact').style.display='block';
+      say('The answer is '+cur.opts[cur.ans])}
+    else{setPhase('wrong');say('Try again')}
+  }
+  dwell=[0,0,0];
+}
+function finish(){
+  scr='result';cur=null;fxs=[];setPhase('done');hideQ();
+  $('#hud').style.display='none';$$('.screen').forEach(s=>s.classList.remove('on'));$('#result').classList.add('on');
+  const tot=queue.length*2;
+  $('#resT').textContent=score>=tot*.8?'Amazing! 🏆 · رائع!':score>=tot*.5?'Great job! 🎉 · أحسنت!':'Good try! 👏 · محاولة جيدة!';
+  $('#resS').textContent=`⭐ ${score} / ${tot}`;say('Great job! Your score is '+score);
+}
+function quitToMenu(){scr='menu';cur=null;fxs=[];setPhase('idle');hideQ();speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();
+  $('#hud').style.display='none';$$('.screen').forEach(s=>s.classList.remove('on'));$('#menu').classList.add('on')}
+
+function tick(dt){
+  pe+=dt;
+  if(phase==='intro'){if(pe>=3.2)setPhase('play')}
+  else if(phase==='play'){
+    if(curMode==='draw')trail();
+    for(let i=0;i<3;i++){const r=ratioOf(rectOf(i));dwell[i]=r>RATIO[S.sens]?dwell[i]+dt:Math.max(0,dwell[i]-dt*2)}
+    const k=dwell.findIndex(v=>v>=HOLD);if(k>=0)answer(k);
+  }
+  else if(phase==='wrong'){if(pe>=1.1){setPhase('play');dwell=[0,0,0]}}
+  else if(phase==='good'){if(pe>=3.4)nextQ()}
+  else if(phase==='reveal'){
+    if(!revealed&&pe>=.9){revealed=true;fireBox(cur.ans,true)}
+    if(pe>=3.8)nextQ()}
+  else if(phase==='free'){
+    trail();freeT-=dt;
+    if(mCount>=40&&freeT<=0){fireXY(mcx,mcy,null,pick(['shoot','ball','egg','paint']));freeT=.5}}
+}
+
+/* paint trail: follows the moving area (used by Draw mode and Free play) */
+function trail(){
+  if(!(mCount>=12&&mCount<1400)){lastCent=null;return}
+  const p={x:mcx,y:mcy};hue=(hue+4)%360;
+  if(lastCent&&Math.hypot(p.x-lastCent.x,p.y-lastCent.y)<W*.3){
+    paintX.strokeStyle=`hsl(${hue},90%,60%)`;paintX.lineWidth=H*.022;paintX.lineCap='round';
+    paintX.beginPath();paintX.moveTo(lastCent.x,lastCent.y);paintX.lineTo(p.x,p.y);paintX.stroke()}
+  lastCent=p;
+}
+
+/* ============ drawing ============ */
+function drawBG(){
+  bgX.clearRect(0,0,W,H);
+  if(S.cam&&camRunning&&video.readyState>=2&&video.videoWidth){
+    const vw=video.videoWidth,vh=video.videoHeight,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;
+    bgX.save();bgX.translate(W,0);bgX.scale(-1,1);bgX.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);bgX.restore();
+    bgX.fillStyle='rgba(10,12,40,.5)';bgX.fillRect(0,0,W,H)}
+  else{const g=bgX.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1b2a6b');g.addColorStop(1,'#3a1670');bgX.fillStyle=g;bgX.fillRect(0,0,W,H)}
+  bgX.drawImage(paintC,0,0,W,H);
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function drawBoxes(){
+  const alpha=phase==='intro'?clamp(pe,0,1):1;
+  for(let i=0;i<cur.opts.length;i++){
+    const r=rectOf(i),shake=(phase==='wrong'&&wrongI===i)?Math.sin(pe*45)*W*.012:0;
+    const good=(phase==='good'||phase==='reveal')&&i===cur.ans,bad=phase==='wrong'&&wrongI===i;
+    fgX.save();fgX.globalAlpha=alpha;
+    fgX.fillStyle=good?'#69db7c':bad?'#ff6b6b':COL[i];
+    fgX.shadowColor=good?'#fff':'rgba(0,0,0,.45)';fgX.shadowBlur=good?40:20;fgX.shadowOffsetY=H*.008;
+    rr(fgX,r.x+shake,r.y,r.w,r.h,H*.04);fgX.fill();
+    fgX.shadowBlur=0;fgX.shadowOffsetY=0;
+    fgX.fillStyle='#1b1030';fgX.font=`800 ${Math.round(H*.045)}px system-ui,"Segoe UI",sans-serif`;
+    fgX.textAlign='center';fgX.textBaseline='middle';fgX.fillText(cur.opts[i],r.x+r.w/2+shake,r.y+r.h/2);
+    const dw=dwell[i]/HOLD;
+    if(dw>0){fgX.fillStyle='rgba(255,255,255,.95)';fgX.fillRect(r.x,r.y+r.h-H*.02,r.w*clamp(dw,0,1),H*.02)}
+    sym(MODE_ICON[curMode],r.x+H*.05+shake,r.y+H*.05,H*.055,alpha);
+    fgX.restore()}
+}
+function drawAll(dt,t){
+  drawBG();fgX.clearRect(0,0,W,H);
+  if(scr==='game'){
+    if(cur&&phase!=='free'){
+      const s=Math.min(W,H)*.125;let rv=1,sc=1;
+      if(phase==='good'){rv=clamp(pe/1.2,0,1);sc=1+.12*Math.sin(Math.PI*rv)}
+      drawShape(cur.shape,W/2,H*.47,s*sc,rv);
+      drawBoxes()}
+    drawFx();
+    if(mCount>=12){fgX.strokeStyle='rgba(255,255,255,.75)';fgX.lineWidth=4;fgX.beginPath();fgX.arc(mcx,mcy,H*.03,0,7);fgX.stroke()}
+  }
+}
+
+let lastT=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  sampleMotion();
+  if(scr==='game')tick(dt),updFx(dt);
+  shapeRot+=dt*(phase==='good'?2.4:.9);
+  drawAll(dt,now/1000);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ============ menu ============ */
+const MODES=[
+ {k:'shoot',e:'🔫',n:'Shoot',s:'Aim and fire',c:['#ff6b6b','#c92a2a']},
+ {k:'ball',e:'⚽',n:'Ball',s:'Kick the answer',c:['#51cf66','#2b8a3e']},
+ {k:'egg',e:'🥚',n:'Egg',s:'Crack the egg',c:['#ffd43b','#e8590c']},
+ {k:'draw',e:'🖌️',n:'Draw',s:'Paint on the wall',c:['#74c0fc','#1864ab']},
+ {k:'mix',e:'🎲',n:'Mix',s:'All effects',c:['#b197fc','#5f3dc4']},
+ {k:'free',e:'🎨',n:'Free play',s:'No questions',c:['#ff8787','#a61e4d']}
+];
+$('#cards').innerHTML=MODES.map(m=>`<button class="card" data-m="${m.k}" style="--c1:${m.c[0]};--c2:${m.c[1]}"><span class="em">${m.e}</span>${m.n}<small>${m.s}</small></button>`).join('');
+$$('#cards .card').forEach(b=>b.onclick=()=>startGame(b.dataset.m));
+$('#againB').onclick=()=>startGame(mode);
+$('#menuB').onclick=()=>{$('#result').classList.remove('on');$('#menu').classList.add('on');scr='menu'};
+function syncSettings(){$('#sens').value=S.sens;$('#count').value=String(S.count);$('#showCam').checked=S.cam;$('#snd').checked=S.sound;$('#voc').checked=S.voice}
+syncSettings();
+$('#sens').onchange=e=>{S.sens=e.target.value;saveS()};
+$('#count').onchange=e=>{S.count=e.target.value;saveS()};
+$('#showCam').onchange=e=>{S.cam=e.target.checked;saveS()};
+$('#snd').onchange=e=>{S.sound=e.target.checked;saveS()};
+$('#voc').onchange=e=>{S.voice=e.target.checked;saveS()};
+
+/* ============ start: camera ============ */
+$('#startBtn').onclick=async()=>{
+  au();$('#err').style.display='none';
+  if(!window.isSecureContext){showErr('Open this page from an https link (like GitHub Pages) so the browser allows the camera.');return}
+  if(!camRunning){
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:360}},audio:false});
+      video.srcObject=stream;await video.play();camRunning=true}
+    catch(e){console.error(e);
+      showErr(e&&e.name==='NotAllowedError'?'Allow the camera in the address bar, then press Start again.':e&&e.name==='NotFoundError'?'No camera found on this device.':'Could not start the camera. Check it is connected.');return}}
+  $$('.screen').forEach(s=>s.classList.remove('on'));$('#menu').classList.add('on');scr='menu';say('Choose a game');
+};
+function showErr(m){const e=$('#err');e.textContent=m;e.style.display='block'}
+
+/* ============ keyboard ============ */
+addEventListener('keydown',e=>{
+  if(scr==='game'&&phase==='play'&&['1','2','3'].includes(e.key)){answer(+e.key-1);return}
+  if(e.key==='Escape'&&scr==='game'){quitToMenu();return}
+  if(e.key==='Escape'&&scr==='result'){$('#result').classList.remove('on');$('#menu').classList.add('on');scr='menu'}
+});
+</script>
+</body>
+</html>
