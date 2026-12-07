@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Room Quiz · 3D Drawing · اختبار الغرفة</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b0f2a;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#bg{z-index:0}#fg{z-index:2;pointer-events:none}
+video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;z-index:10;background:rgba(8,10,35,.84);padding:3vh 3vw}
+.screen.on{display:flex}
+h1{font-size:clamp(30px,4.2vw,78px);text-align:center;text-shadow:0 .4vw 0 #000}
+.sub{font-size:clamp(15px,1.8vw,30px);text-align:center;opacity:.92;max-width:88vw;line-height:1.5}
+button,select{font:inherit;border:none;cursor:pointer}
+.btn{background:linear-gradient(180deg,#ffe36e,#ffb627);color:#2a1a00;font-weight:800;border-radius:999px;padding:1.2vh 4vw;font-size:clamp(20px,2.5vw,42px);box-shadow:0 .6vw 0 #b87400}
+.btn:focus,.btn:hover{outline:.35vw solid #fff}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2vw;width:min(96vw,1700px)}
+.card{color:#fff;border-radius:2vw;padding:2vh .8vw;font-weight:800;font-size:clamp(15px,1.6vw,28px);background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 .6vw 0 rgba(0,0,0,.3)}
+.card .em{display:block;font-size:clamp(40px,4.6vw,86px)}
+.card small{display:block;font-weight:600;font-size:.62em;opacity:.92;margin-top:.4em}
+.card:focus,.card:hover{outline:.4vw solid #fff}
+.opts{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center;font-size:clamp(14px,1.5vw,26px)}
+.opts label{display:flex;align-items:center;gap:.5vw}
+select{padding:.3vh .6vw;border-radius:.8vw;background:#fff;color:#000}
+#hud{position:fixed;top:1.8vh;left:0;right:0;display:none;justify-content:space-between;align-items:center;padding:0 2vw;z-index:5;pointer-events:none;gap:1vw}
+.pill{background:rgba(0,0,0,.55);padding:.5vh 1.4vw;border-radius:99px;font-size:clamp(18px,2.2vw,38px);font-weight:800}
+#qtxt{position:fixed;top:9vh;left:50%;transform:translateX(-50%);z-index:4;display:none;max-width:90vw;text-align:center;font-size:clamp(22px,3.4vw,58px);font-weight:800;background:rgba(10,12,40,.8);padding:1.2vh 2.5vw;border-radius:2vw;text-shadow:0 .25vw 0 #000;line-height:1.25}
+#fact{position:fixed;bottom:12vh;left:50%;transform:translateX(-50%);z-index:4;display:none;max-width:90vw;text-align:center;font-size:clamp(20px,2.6vw,44px);font-weight:700;background:rgba(0,0,0,.7);padding:1vh 2vw;border-radius:2vw}
+#verdict{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);z-index:6;display:none;font-size:clamp(50px,8vw,150px);font-weight:800;text-shadow:0 .5vw 0 #000;white-space:nowrap}
+#fire{position:fixed;bottom:3vh;left:50%;transform:translateX(-50%);z-index:6;display:none;background:linear-gradient(180deg,#ff6b6b,#c92a2a);color:#fff;font-weight:800;font-size:clamp(20px,2.8vw,44px);padding:1.6vh 4vw;border-radius:999px;box-shadow:0 .6vw 0 #7a1212;touch-action:none}
+#fire:active{transform:translateX(-50%) translateY(.4vh)}
+#tool{position:fixed;bottom:3vh;left:2vw;z-index:6;display:none;background:rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:clamp(18px,2.2vw,36px);padding:1.4vh 2vw;border-radius:2vw;border:.25vw solid #fff}
+#hint{position:fixed;bottom:1vh;right:1vw;z-index:4;display:none;font-size:clamp(12px,1.2vw,18px);background:rgba(0,0,0,.5);padding:.3vh 1vw;border-radius:99px;opacity:.85}
+#err{display:none;color:#ffb3b3;font-weight:700;text-align:center}
+</style>
+</head>
+<body>
+<video id="video" playsinline muted autoplay></video>
+<canvas id="bg"></canvas>
+<canvas id="fg"></canvas>
+
+<div id="hud"><div class="pill" id="hScore">✅ 0</div><div class="pill" id="hMode"></div><div class="pill" id="hQ"></div></div>
+<div id="qtxt"></div>
+<div id="fact"></div>
+<div id="verdict"></div>
+<button id="fire">🔫 FIRE</button>
+<button id="tool">🔫</button>
+<div id="hint"></div>
+
+<section class="screen on" id="start">
+  <h1>Room Quiz · 3D Drawing</h1>
+  <p class="sub">Point the BACK camera at the wall and press Start. The targets stay fixed on the wall while you move the phone.<br>وجّه الكاميرا الخلفية نحو الحائط واضغط ابدأ. الأهداف تبقى ثابتة على الحائط عندما تحرّك الجهاز.</p>
+  <button class="btn" id="startBtn">▶ Start · ابدأ</button>
+  <p id="err" class="sub"></p>
+</section>
+
+<section class="screen" id="menu">
+  <h1>Choose a game · اختر اللعبة</h1>
+  <div class="cards" id="cards"></div>
+  <div class="opts">
+    <label>Questions <select id="count"><option value="5">5</option><option value="10">10</option><option value="all">All · الكل</option></select></label>
+    <label><input type="checkbox" id="showCam"> Camera picture · الكاميرا</label>
+    <label><input type="checkbox" id="snd"> Sound · صوت</label>
+    <label><input type="checkbox" id="voc"> Read aloud · قراءة بصوت</label>
+  </div>
+  <p class="sub" id="sensorMsg">Press the big button to fire or draw. Re-centre with R. Clear drawings with C.</p>
+  <button class="btn" id="recalB">🎯 Re-centre · إعادة المركز</button>
+</section>
+
+<section class="screen" id="result">
+  <h1 id="resT"></h1>
+  <p class="sub" id="resS"></p>
+  <div style="display:flex;gap:2vw">
+    <button class="btn" id="againB">🔁 Again · مرة ثانية</button>
+    <button class="btn" id="menuB">🏠 Menu · القائمة</button>
+  </div>
+</section>
+
+<script>
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rad=d=>d*Math.PI/180,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+const lerpV=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dirOf=(az,el)=>[Math.cos(el)*Math.sin(az),Math.cos(el)*Math.cos(az),Math.sin(el)];
+const HIT=rad(7);                       // how precisely you must aim (degrees)
+const OFFS=[-22,0,22];                  // answer targets: left, centre, right
+const COL=['#ff8fab','#4dabf7','#ffd43b'];
+const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+/* ============ settings ============ */
+const S={cam:true,sound:true,voice:true,count:'10'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('roomquiz-v1')||'{}'))}catch(e){}
+const saveS=()=>{try{localStorage.setItem('roomquiz-v1',JSON.stringify(S))}catch(e){}};
+
+/* ============ canvases ============ */
+const bgC=$('#bg'),fgC=$('#fg'),bgX=bgC.getContext('2d'),fgX=fgC.getContext('2d'),video=$('#video');
+let W=1,H=1,DPR=1,F=1;
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,1.5);
+  for(const c of[bgC,fgC]){c.width=W*DPR;c.height=H*DPR}
+  bgX.setTransform(DPR,0,0,DPR,0,0);fgX.setTransform(DPR,0,0,DPR,0,0);
+  F=Math.min(W*.85,H*1.3)}           // approximate lens zoom so targets fit the screen
+addEventListener('resize',resize);resize();
+
+/* ============ sound & speech ============ */
+let AC=null;
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.15,type='sine',v=.2,when=0,slide=0){if(!S.sound)return;const a=au();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,v,hp){if(!S.sound)return;const a=au();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
+const SFX={
+  shoot(){noise(.18,.45,600);tone(180,.15,'square',.12,0,.4)},
+  ball(){tone(120,.25,'sine',.35,0,.5);noise(.05,.15,300)},
+  egg(){tone(900,.08,'triangle',.18,0,.5);tone(300,.2,'sine',.1,.05)},
+  paint(){tone(660,.12,'sine',.12,0,1.5)},
+  good(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.18,i*.1))},
+  bad(){tone(180,.35,'sawtooth',.12,0,.6)}
+};
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^en/i.test(v.lang)&&/google|natural|samantha|zira|aria/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){if(!S.voice||!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.95;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+
+/* ============ questions (English, 3D drawing) ============ */
+const QS=[
+{q:'How many faces does a cube have?',shape:'cube',opts:['4','6','8'],ans:1,fact:'A cube has 6 square faces.'},
+{q:'Which 3D shape has ONE square base and triangle sides?',shape:'pyramid',opts:['Cube','Pyramid','Cylinder'],ans:1,fact:'A square pyramid has 4 triangle faces and 1 square base.'},
+{q:'Which 3D shape has 2 triangle faces and 3 rectangle faces?',shape:'prism',opts:['Triangular prism','Sphere','Cylinder'],ans:0,fact:'A triangular prism has 2 triangles and 3 rectangles.'},
+{q:'How many curved surfaces does a cylinder have?',shape:'cylinder',opts:['0','1','2'],ans:1,fact:'A cylinder has one curved side and two flat circles.'},
+{q:'How many corners (vertices) does a cube have?',shape:'cube',opts:['6','8','12'],ans:1,fact:'A cube has 8 vertices.'},
+{q:'How many edges does a cube have?',shape:'cube',opts:['8','12','16'],ans:1,fact:'A cube has 12 edges.'},
+{q:'How many vertices does a square pyramid have?',shape:'pyramid',opts:['4','5','6'],ans:1,fact:'4 base corners + 1 tip = 5 vertices.'},
+{q:'Which shape has no edges and no flat faces?',shape:'sphere',opts:['Cube','Cone','Sphere'],ans:2,fact:'A sphere is perfectly round with no edges or flat faces.'},
+{q:'Which shape rolls easily?',shape:'cylinder',opts:['Cube','Cylinder','Pyramid'],ans:1,fact:'A cylinder rolls along its curved side.'},
+{q:'Which 3D shape has the most faces?',shape:'cube',opts:['Cube','Square pyramid','Triangular prism'],ans:0,fact:'A cube has 6 faces. The other two have 5.'},
+{q:'In 3D design, what is an EDGE?',shape:'cube',opts:['A line where two faces meet','A flat side','A corner point'],ans:0,fact:'An edge is a straight line where two faces meet.'},
+{q:'In 3D design, what is a VERTEX?',shape:'pyramid',opts:['A corner point','A flat side','A straight line'],ans:0,fact:'A vertex is a corner point. Plural: vertices.'},
+{q:'In 3D design, what is a FACE?',shape:'cube',opts:['A flat side of a shape','A corner point','A hole'],ans:0,fact:'A face is one flat side of a 3D shape.'},
+{q:'Which tool makes an object bigger or smaller?',shape:'cube',opts:['Scale','Colour','Move'],ans:0,fact:'Scale changes the size of an object.'},
+{q:'What does "Extrude" do to a 2D shape?',shape:'prism',opts:['Pushes it up to make 3D','Deletes it','Paints it'],ans:0,fact:'Extrude pulls a flat 2D shape out into a 3D solid.'},
+{q:'What is an isometric view?',shape:'cube',opts:['All 3 axes shown equally tilted','A flat top view','A view from inside'],ans:0,fact:'An isometric view shows a 3D object at equal angles.'},
+{q:'What is shading used for in a 3D drawing?',shape:'sphere',opts:['To make it look solid','To delete it','To change its speed'],ans:0,fact:'Light and dark shades make a flat drawing look 3D.'},
+{q:'What is perspective in a drawing?',shape:'cube',opts:['Far objects look smaller','Objects are always the same size','Objects are coloured'],ans:0,fact:'Perspective makes far objects look smaller, like real life.'},
+{q:'Which of these is a 3D shape?',shape:'cube',opts:['Circle','Square','Cube'],ans:2,fact:'A cube has length, width and height.'}
+];
+
+/* ============ 3D shapes (preview) ============ */
+function mkCyl(n=16){const v=[],f=[];
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;v.push([Math.cos(a)*.8,-1,Math.sin(a)*.8])}
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;v.push([Math.cos(a)*.8,1,Math.sin(a)*.8])}
+  const top=[...Array(n).keys()];f.push(top,top.map(i=>i+n).reverse());
+  for(let i=0;i<n;i++){const j=(i+1)%n;f.push([i,j,j+n,i+n])}
+  return{v,f}}
+const SH={
+  cube:{v:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],f:[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]]},
+  pyramid:{v:[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1],[0,-1.3,0]],f:[[0,1,2,3],[0,4,1],[1,4,2],[2,4,3],[3,4,0]]},
+  prism:{v:[[-1,1,-1],[1,1,-1],[0,-1,-1],[-1,1,1],[1,1,1],[0,-1,1]],f:[[0,2,1],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]]},
+  cylinder:mkCyl(),
+  sphere:null
+};
+for(const k in SH){const m=SH[k];if(!m)continue;
+  const c=m.v.reduce((a,p)=>[a[0]+p[0],a[1]+p[1],a[2]+p[2]],[0,0,0]).map(x=>x/m.v.length);
+  m.n=m.f.map(f=>{const a=m.v[f[0]],b=m.v[f[1]],d=m.v[f[2]];
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+    let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+    const fc=f.reduce((s,i)=>[s[0]+m.v[i][0],s[1]+m.v[i][1],s[2]+m.v[i][2]],[0,0,0]).map(x=>x/f.length);
+    if(n[0]*(fc[0]-c[0])+n[1]*(fc[1]-c[1])+n[2]*(fc[2]-c[2])<0)n=n.map(x=>-x);
+    return norm(n)})}
+let shapeRot=0;
+function rotPrev(p,a,b){const x=p[0],y=p[1],z=p[2];
+  const x1=x*Math.cos(a)+z*Math.sin(a),z1=-x*Math.sin(a)+z*Math.cos(a);
+  return[x1,y*Math.cos(b)-z1*Math.sin(b),y*Math.sin(b)+z1*Math.cos(b)]}
+function drawShape(key,cx,cy,s){
+  fgX.save();fgX.lineJoin='round';fgX.lineCap='round';const a=shapeRot,b=.35;
+  if(!SH[key]){fgX.strokeStyle='#7FDBFF';fgX.lineWidth=Math.max(2,s*.05);
+    fgX.beginPath();fgX.arc(cx,cy,s,0,7);fgX.stroke();
+    for(let k=0;k<4;k++){const ang=a+k*Math.PI/4;fgX.beginPath();
+      for(let i=0;i<=40;i++){const t=i/40*Math.PI*2,p=rotPrev([Math.cos(t),Math.sin(t),0],ang,b);i?fgX.lineTo(cx+p[0]*s,cy+p[1]*s):fgX.moveTo(cx+p[0]*s,cy+p[1]*s)}
+      fgX.stroke()}
+    fgX.restore();return}
+  const m=SH[key],P=m.v.map(p=>rotPrev(p,a,b));
+  const vis=m.f.map((f,i)=>({i,z:f.reduce((t,j)=>t+P[j][2],0)/f.length,n:rotPrev(m.n[i],a,b)}))
+    .filter(o=>o.n[2]>0).sort((p,q)=>p.z-q.z);
+  for(const o of vis){const f=m.f[o.i];
+    fgX.beginPath();f.forEach((j,t)=>{const X=cx+P[j][0]*s,Y=cy+P[j][1]*s;t?fgX.lineTo(X,Y):fgX.moveTo(X,Y)});fgX.closePath();
+    fgX.fillStyle=`hsla(200,85%,${28+o.n[2]*44}%,.92)`;fgX.fill();
+    fgX.strokeStyle='rgba(255,255,255,.95)';fgX.lineWidth=Math.max(1.5,s*.04);fgX.stroke()}
+  fgX.restore()}
+
+/* ============ ORIENTATION: the room stays fixed ============
+   aimF = where the camera looks, aimR = screen right, aimU = screen up (world directions).
+   Phones: gyroscope (DeviceOrientation). Laptops: mouse drag or arrow keys. */
+let gyroOn=false,ori={a:0,b:0,g:0},vYaw=0,vPitch=0;
+let aimF=[0,1,0],aimR=[1,0,0],aimU=[0,0,1];
+let calib={az0:0,el0:0};
+const mul=(A,B)=>A.map((row,i)=>[0,1,2].map(j=>row[0]*B[0][j]+row[1]*B[1][j]+row[2]*B[2][j]));
+const ap=(R,v)=>[R[0][0]*v[0]+R[0][1]*v[1]+R[0][2]*v[2],R[1][0]*v[0]+R[1][1]*v[1]+R[1][2]*v[2],R[2][0]*v[0]+R[2][1]*v[1]+R[2][2]*v[2]];
+function gyroR(){const A=rad(ori.a),B=rad(ori.b),G=rad(ori.g);
+  const Rz=[[Math.cos(A),-Math.sin(A),0],[Math.sin(A),Math.cos(A),0],[0,0,1]];
+  const Rx=[[1,0,0],[0,Math.cos(B),-Math.sin(B)],[0,Math.sin(B),Math.cos(B)]];
+  const Ry=[[Math.cos(G),0,Math.sin(G)],[0,1,0],[-Math.sin(G),0,Math.cos(G)]];
+  return mul(Rz,mul(Rx,Ry))}
+function screenAngle(){return((screen.orientation&&screen.orientation.angle)||window.orientation||0)}
+function updateAim(dt){
+  let f,r,u;
+  if(gyroOn){const R=gyroR(),s=rad(screenAngle());
+    f=ap(R,[0,0,-1]);r=ap(R,[Math.cos(s),Math.sin(s),0]);u=ap(R,[-Math.sin(s),Math.cos(s),0])}
+  else{f=dirOf(vYaw,vPitch);r=norm(cross(f,[0,0,1]));u=cross(r,f)}
+  const k=1-Math.exp(-dt*16);
+  aimF=norm(lerpV(aimF,f,k));aimR=norm(lerpV(aimR,r,k));aimU=norm(lerpV(aimU,u,k));
+}
+function calibrate(){calib.az0=Math.atan2(aimF[0],aimF[1]);calib.el0=Math.asin(clamp(aimF[2],-1,1))}
+function proj(d){const z=dot(d,aimF);if(z<=.02)return null;return{x:W/2+dot(d,aimR)/z*F,y:H/2-dot(d,aimU)/z*F,z}}
+window.addEventListener('deviceorientation',e=>{if(e.alpha==null&&e.beta==null)return;gyroOn=true;ori.a=e.alpha||0;ori.b=e.beta||0;ori.g=e.gamma||0});
+
+/* ============ game state ============ */
+let scr='start',mode='shoot',curMode='shoot',tool='draw',queue=[],qi=0,cur=null,score=0,
+    phase='idle',pe=0,pendDur=0,pendHit=-1,chosenI=-1,verdictOK=false,
+    strokes=[],decals=[],shots=[],puffs=[],pressDraw=false,strokeNew=true,totalPts=0,
+    tgtDirs=[],hoverI=-1,camRunning=false,stream=null,hue=0;
+const MODE_NAME={shoot:'🔫 Shoot',ball:'⚽ Ball',egg:'🥚 Egg',draw:'🖌️ Draw',mix:'🎲 Mix',free:'🎨 Free play'};
+const BTN={shoot:'🔫 FIRE · إطلاق',draw:'🖌️ HOLD TO DRAW · ارسم',ball:'⚽ KICK · اركل',egg:'🥚 THROW · ارم'};
+const TOOLS=['draw','shoot','ball','egg'],TOOL_ICON={draw:'🖌️',shoot:'🔫',ball:'⚽',egg:'🥚'};
+function setPhase(p){phase=p;pe=0}
+function syncButtons(){
+  const fire=$('#fire'),tl=$('#tool');
+  if(scr!=='game'){fire.style.display='none';tl.style.display='none';return}
+  if(phase==='free'){tl.style.display='block';tl.textContent=TOOL_ICON[tool]+' '+tool.toUpperCase();fire.style.display='block';fire.textContent=BTN[tool]||BTN.shoot;}
+  else{tl.style.display='none';fire.style.display='block';fire.textContent=BTN[curMode]||BTN.shoot}
+}
+
+/* ============ hit test ============ */
+function hover(){let best=-1,bd=HIT;
+  tgtDirs.forEach((d,i)=>{const a=Math.acos(clamp(dot(aimF,d),-1,1));if(a<bd){bd=a;best=i}});return best}
+
+/* ============ actions ============ */
+function press(){
+  au();if(scr!=='game')return;
+  if(phase==='free'){
+    if(tool==='draw'){pressDraw=true;strokeNew=true;return}
+    if(tool==='shoot'){shots.push({t:0});SFX.shoot();decals.push({d:aimF.slice(),k:'hole'})}
+    if(tool==='ball'){SFX.ball();decals.push({d:aimF.slice(),k:'ring'})}
+    if(tool==='egg'){SFX.egg();decals.push({d:aimF.slice(),k:'yolk'})}
+    trimDecals();return}
+  if(phase!=='play')return;
+  if(curMode==='draw'){
+    if(hoverI>=0){answerAt(hoverI);return}
+    pressDraw=true;strokeNew=true;return}
+  if(curMode==='shoot'){shots.push({t:0});SFX.shoot();pendDur=.3}
+  else{if(curMode==='ball')SFX.ball();else SFX.egg();pendDur=.6}
+  pendHit=hoverI;setPhase('pend');
+}
+function release(){pressDraw=false;strokeNew=true}
+function trimDecals(){if(decals.length>300)decals.splice(0,decals.length-300)}
+function answerAt(i){
+  if(phase!=='play'&&phase!=='pend')return;
+  const ok=i===cur.ans;chosenI=i;verdictOK=ok;if(ok){score++;SFX.good()}else SFX.bad();
+  setPhase('verdict');
+  const v=$('#verdict');v.textContent=ok?'✅ Correct! · صحيح':'❌ Wrong · خطأ';v.style.color=ok?'#69db7c':'#ff6b6b';v.style.display='block';
+  $('#fact').textContent=(ok?'':'The answer is: '+cur.opts[cur.ans]+'. ')+cur.fact;$('#fact').style.display='block';
+  $('#hScore').textContent='✅ '+score;
+  say(ok?'Correct! '+cur.fact:'Wrong. The answer is '+cur.opts[cur.ans]+'. '+cur.fact);
+  syncButtons();
+}
+function startGame(m){
+  mode=m;au();scr='game';score=0;strokes=[];decals=[];shots=[];puffs=[];pressDraw=false;
+  $$('.screen').forEach(s=>s.classList.remove('on'));
+  $('#hud').style.display='flex';$('#hScore').textContent='✅ 0';$('#hMode').textContent=MODE_NAME[m];$('#hQ').textContent='';
+  if(m==='free'){cur=null;setPhase('free');$('#qtxt').style.display='none';$('#fact').style.display='none';$('#verdict').style.display='none';$('#hint').style.display='block';$('#hint').textContent='Tap ⬅ to change tool · C clears · R re-centres';syncButtons();return}
+  $('#hint').style.display='none';
+  queue=shuffle(QS).slice(0,S.count==='all'?QS.length:Math.min(+S.count,QS.length));qi=0;nextQ();
+}
+function nextQ(){
+  if(qi>=queue.length){finish();return}
+  cur=queue[qi];qi++;strokes=[];decals=[];totalPts=0;
+  curMode=mode==='mix'?['shoot','ball','egg','draw'][(qi-1)%4]:mode;
+  $('#qtxt').textContent=cur.q;$('#qtxt').style.display='block';
+  $('#fact').style.display='none';$('#verdict').style.display='none';
+  $('#hQ').textContent=`Q ${qi}/${queue.length}`;
+  $('#hMode').textContent=MODE_NAME[mode]+(mode==='mix'?' · '+MODE_NAME[curMode]:'');
+  hoverI=-1;setPhase('intro');syncButtons();say(cur.q);
+}
+function finish(){
+  scr='result';cur=null;setPhase('done');
+  $$('.screen').forEach(s=>s.classList.remove('on'));$('#hud').style.display='none';
+  $('#qtxt').style.display='none';$('#fact').style.display='none';$('#verdict').style.display='none';
+  $('#fire').style.display='none';$('#tool').style.display='none';$('#hint').style.display='none';
+  $('#result').classList.add('on');
+  const tot=queue.length;
+  $('#resT').textContent=score>=tot*.8?'Amazing! 🏆 · رائع!':score>=tot*.5?'Great job! 🎉 · أحسنت!':'Good try! 👏 · محاولة جيدة!';
+  $('#resS').textContent=`✅ ${score} / ${tot}`;say('Your score is '+score+' out of '+tot);
+}
+function toMenu(){scr='menu';cur=null;setPhase('idle');strokes=[];decals=[];
+  $$('.screen').forEach(s=>s.classList.remove('on'));$('#hud').style.display='none';
+  $('#qtxt').style.display='none';$('#fact').style.display='none';$('#verdict').style.display='none';
+  $('#fire').style.display='none';$('#tool').style.display='none';$('#hint').style.display='none';
+  $('#menu').classList.add('on')}
+
+/* ============ per-frame logic ============ */
+function tick(dt){
+  pe+=dt;
+  if(phase==='free'){if(pressDraw&&tool==='draw')addStroke();return}
+  if(phase==='intro'){if(pe>=3)setPhase('play')}
+  else if(phase==='play'){
+    hoverI=hover();
+    if(pressDraw&&curMode==='draw')addStroke();
+    else if(pressDraw)pressDraw=false}
+  else if(phase==='pend'){
+    if(pe>=pendDur){if(pendHit>=0)answerAt(pendHit);else{puffs.push({t:0,good:null});setPhase('play')}}}
+  else if(phase==='verdict'){if(pe>=4)nextQ()}
+  if(phase==='play'||phase==='intro'||phase==='pend')hoverI=hover();
+}
+function addStroke(){
+  if(strokeNew){strokes.push({p:[],c:(hue=(hue+37)%360)});strokeNew=false}
+  strokes[strokes.length-1].p.push(aimF.slice());totalPts++;
+  while(totalPts>40000&&strokes.length>1){totalPts-=strokes[0].p.length;strokes.shift()}
+}
+function updFx(dt){
+  for(const s of shots)s.t+=dt;shots=shots.filter(s=>s.t<.25);
+  for(const p of puffs)p.t+=dt;puffs=puffs.filter(p=>p.t<.8);
+}
+
+/* ============ drawing ============ */
+function drawBG(){
+  bgX.clearRect(0,0,W,H);
+  if(S.cam&&camRunning&&video.readyState>=2&&video.videoWidth){
+    const vw=video.videoWidth,vh=video.videoHeight,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;
+    bgX.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);          // rear camera: NOT mirrored
+    bgX.fillStyle='rgba(10,12,40,.35)';bgX.fillRect(0,0,W,H)}
+  else{const g=bgX.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1b2a6b');g.addColorStop(1,'#3a1670');bgX.fillStyle=g;bgX.fillRect(0,0,W,H)}
+}
+function drawStrokes(){
+  fgX.lineCap='round';fgX.lineJoin='round';fgX.lineWidth=Math.max(6,H*.018);
+  for(const s of strokes){fgX.strokeStyle=`hsl(${s.c},90%,62%)`;let prev=null;
+    for(const d of s.p){const p=proj(d);if(prev&&p){fgX.beginPath();fgX.moveTo(prev.x,prev.y);fgX.lineTo(p.x,p.y);fgX.stroke()}prev=p}}
+}
+function drawDecals(){
+  for(const dc of decals){const p=proj(dc.d);if(!p)continue;const r=H*.045;fgX.save();
+    if(dc.k==='hole'){fgX.fillStyle='rgba(15,15,20,.92)';fgX.beginPath();fgX.arc(p.x,p.y,r*.8,0,7);fgX.fill();fgX.strokeStyle='rgba(255,255,255,.5)';fgX.lineWidth=3;fgX.beginPath();fgX.arc(p.x,p.y,r*1.1,0,7);fgX.stroke()}
+    else if(dc.k==='ring'){fgX.strokeStyle='#fff';fgX.lineWidth=8;fgX.beginPath();fgX.ellipse(p.x,p.y,r*1.6,r,0,0,7);fgX.stroke()}
+    else{fgX.fillStyle='#ffe066';fgX.beginPath();fgX.ellipse(p.x,p.y,r*1.5,r,0,0,7);fgX.fill();fgX.fillStyle='#fff6c2';fgX.beginPath();fgX.ellipse(p.x,p.y,r*.8,r*.45,0,0,7);fgX.fill()}
+    fgX.restore()}
+}
+function drawTargets(alpha){
+  const rr=Math.max(H*.06,F*Math.tan(HIT));
+  OFFS.forEach((o,i)=>{const d=tgtDirs[i],p=proj(d);
+    const good=phase==='verdict'&&i===cur.ans,bad=phase==='verdict'&&i===chosenI&&!verdictOK;
+    const hov=hoverI===i&&phase!=='verdict';
+    if(p&&p.x>-rr&&p.x<W+rr&&p.y>-rr&&p.y<H+rr){
+      fgX.save();fgX.globalAlpha=alpha;
+      for(let k=0;k<4;k++){fgX.fillStyle=k%2?'#fff':(good?'#69db7c':bad?'#ff6b6b':COL[i]);fgX.beginPath();fgX.arc(p.x,p.y,rr*(1-k*.22)*(hov?1.1:1),0,7);fgX.fill()}
+      if(hov){fgX.strokeStyle='#fff';fgX.lineWidth=6;fgX.beginPath();fgX.arc(p.x,p.y,rr*1.3,0,7);fgX.stroke()}
+      fgX.fillStyle='#fff';fgX.font=`800 ${Math.round(H*.05)}px system-ui,"Segoe UI",sans-serif`;fgX.textAlign='center';fgX.textBaseline='middle';
+      fgX.shadowColor='#000';fgX.shadowBlur=10;fgX.fillText(cur.opts[i],p.x,p.y+rr*1.35+H*.03);
+      fgX.restore()}
+    else{ // target is off-screen: show an arrow on the edge pointing to it
+      const x=dot(d,aimR),y=dot(d,aimU),L=Math.hypot(x,y)||1,ux=x/L,uy=-y/L;
+      const ex=clamp(W/2+ux*(W/2-90),90,W-90),ey=clamp(H/2+uy*(H/2-120),120,H-120);
+      fgX.save();fgX.globalAlpha=alpha;fgX.fillStyle=COL[i];fgX.beginPath();fgX.arc(ex,ey,H*.04,0,7);fgX.fill();
+      fgX.fillStyle='#fff';fgX.font=`800 ${Math.round(H*.035)}px system-ui,"Segoe UI",sans-serif`;fgX.textAlign='center';fgX.textBaseline='middle';
+      fgX.shadowColor='#000';fgX.shadowBlur=8;fgX.fillText(cur.opts[i],ex,ey+H*.07);fgX.restore()}
+  })
+}
+function drawReticle(){
+  const x=W/2,y=H/2,on=hoverI>=0;
+  fgX.save();fgX.strokeStyle=on?'#69db7c':'rgba(255,255,255,.9)';fgX.lineWidth=3;
+  fgX.beginPath();fgX.arc(x,y,H*.02,0,7);fgX.stroke();
+  fgX.beginPath();fgX.moveTo(x-H*.05,y);fgX.lineTo(x-H*.03,y);fgX.moveTo(x+H*.03,y);fgX.lineTo(x+H*.05,y);
+  fgX.moveTo(x,y-H*.05);fgX.lineTo(x,y-H*.03);fgX.moveTo(x,y+H*.03);fgX.lineTo(x,y+H*.05);fgX.stroke();
+  fgX.restore()}
+function sym(ch,x,y,sz,a=1){fgX.save();fgX.globalAlpha=a;fgX.font=`${Math.round(sz)}px ${EMOJI_FONT}`;fgX.textAlign='center';fgX.textBaseline='middle';fgX.fillText(ch,x,y);fgX.restore()}
+function drawShots(){
+  for(const s of shots){const a=1-s.t/.25;fgX.save();fgX.globalAlpha=a;fgX.strokeStyle='#ffe066';fgX.lineWidth=H*.008;
+    fgX.beginPath();fgX.moveTo(W/2,H*1.02);fgX.lineTo(W/2,H/2);fgX.stroke();fgX.restore()}
+  for(const p of puffs)sym('💥',W/2,H/2,H*.08,clamp(1-p.t/.8,0,1));
+}
+function drawPend(){
+  if(phase!=='pend')return;const q=clamp(pe/pendDur,0,1);
+  const x=W/2+(W/2-W/2)*q,y=H*1.02+(H/2-H*1.02)*q-Math.sin(Math.PI*q)*H*.15;
+  if(curMode==='ball')sym('⚽',x,y,H*.08,1);
+  if(curMode==='egg')sym('🥚',x,y,H*.08,1);
+}
+function drawShapePreview(){
+  if(!cur||phase==='free')return;
+  fgX.save();fgX.globalAlpha=.95;drawShape(cur.shape,W-H*.1,H*.14,H*.06);fgX.restore()}
+function drawAll(){
+  drawBG();fgX.clearRect(0,0,W,H);
+  if(scr!=='game')return;
+  drawStrokes();drawDecals();
+  if(cur&&phase!=='free'){
+    const alpha=phase==='intro'?clamp(pe,0,1):1;
+    drawTargets(alpha);
+    drawShapePreview();
+  }
+  drawShots();drawPend();
+  drawReticle();
+}
+function computeTargets(){tgtDirs=OFFS.map(o=>dirOf(calib.az0+rad(o),calib.el0))}
+
+let lastT=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  updateAim(dt);
+  shapeRot+=dt*(phase==='verdict'?2.4:.9);
+  if(scr==='game'){computeTargets();tick(dt);updFx(dt)}
+  drawAll();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ============ menu ============ */
+const MODES=[
+ {k:'shoot',e:'🔫',n:'Shoot',s:'Aim and fire',c:['#ff6b6b','#c92a2a']},
+ {k:'ball',e:'⚽',n:'Ball',s:'Kick to the answer',c:['#51cf66','#2b8a3e']},
+ {k:'egg',e:'🥚',n:'Egg',s:'Throw the egg',c:['#ffd43b','#e8590c']},
+ {k:'draw',e:'🖌️',n:'Draw',s:'Hold to paint',c:['#74c0fc','#1864ab']},
+ {k:'mix',e:'🎲',n:'Mix',s:'All effects',c:['#b197fc','#5f3dc4']},
+ {k:'free',e:'🎨',n:'Free play',s:'No questions',c:['#ff8787','#a61e4d']}
+];
+$('#cards').innerHTML=MODES.map(m=>`<button class="card" data-m="${m.k}" style="--c1:${m.c[0]};--c2:${m.c[1]}"><span class="em">${m.e}</span>${m.n}<small>${m.s}</small></button>`).join('');
+$$('#cards .card').forEach(b=>b.onclick=()=>startGame(b.dataset.m));
+$('#againB').onclick=()=>startGame(mode);
+$('#menuB').onclick=()=>toMenu();
+$('#recalB').onclick=()=>{calibrate();say('Centred')};
+$('#count').value=String(S.count);$('#showCam').checked=S.cam;$('#snd').checked=S.sound;$('#voc').checked=S.voice;
+$('#count').onchange=e=>{S.count=e.target.value;saveS()};
+$('#showCam').onchange=e=>{S.cam=e.target.checked;saveS()};
+$('#snd').onchange=e=>{S.sound=e.target.checked;saveS()};
+$('#voc').onchange=e=>{S.voice=e.target.checked;saveS()};
+
+/* ============ start: rear camera + motion sensor ============ */
+$('#startBtn').onclick=async()=>{
+  au();$('#err').style.display='none';
+  if(!window.isSecureContext){showErr('Open this page from an https link (like GitHub Pages) so the browser allows the camera and motion sensor.');return}
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    try{await DeviceOrientationEvent.requestPermission()}catch(e){}}
+  if(!camRunning){
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+    catch(e){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+      catch(e2){showErr(e2&&e2.name==='NotAllowedError'?'Allow the camera in the browser, then press Start again.':'No camera found on this device.');return}}
+    video.srcObject=stream;try{await video.play()}catch(e){}camRunning=true}
+  await new Promise(r=>setTimeout(r,500));
+  for(let i=0;i<5;i++){updateAim(1)}
+  calibrate();
+  $('#sensorMsg').textContent=gyroOn?'Move the phone to aim. Press the big button to fire or draw. R re-centres · C clears.':'No motion sensor found: drag the mouse or use the arrow keys to aim. Space fires. R re-centres · C clears.';
+  $$('.screen').forEach(s=>s.classList.remove('on'));$('#menu').classList.add('on');scr='menu';say('Choose a game');
+};
+function showErr(m){const e=$('#err');e.textContent=m;e.style.display='block'}
+
+/* ============ fire button, keyboard, mouse aim ============ */
+const fireB=$('#fire');
+fireB.addEventListener('pointerdown',e=>{e.preventDefault();press()});
+['pointerup','pointercancel','pointerleave'].forEach(t=>fireB.addEventListener(t,release));
+$('#tool').addEventListener('click',()=>{tool=TOOLS[(TOOLS.indexOf(tool)+1)%TOOLS.length];syncButtons()});
+let drag=false,lx=0,ly=0;
+window.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,input,label,#recalB'))return;drag=true;lx=e.clientX;ly=e.clientY});
+window.addEventListener('pointermove',e=>{if(!drag||gyroOn)return;vYaw+=(e.clientX-lx)*rad(.15);vPitch=clamp(vPitch-(e.clientY-ly)*rad(.15),rad(-70),rad(70));lx=e.clientX;ly=e.clientY});
+window.addEventListener('pointerup',()=>{drag=false;});
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)press();return}
+  if(e.key==='c'||e.key==='C'){strokes=[];decals=[];return}
+  if(e.key==='r'||e.key==='R'){calibrate();return}
+  if(!gyroOn){if(e.key==='ArrowLeft')vYaw-=rad(3);if(e.key==='ArrowRight')vYaw+=rad(3);if(e.key==='ArrowUp')vPitch=clamp(vPitch+rad(2),rad(-70),rad(70));if(e.key==='ArrowDown')vPitch=clamp(vPitch-rad(2),rad(-70),rad(70))}
+  if(scr==='game'&&phase==='play'&&['1','2','3'].includes(e.key)){answerAt(+e.key-1);return}
+  if(e.key==='Escape'&&scr==='game'){toMenu()}
+});
+addEventListener('keyup',e=>{if(e.code==='Space')release()});
+</script>
+</body>
+</html>
