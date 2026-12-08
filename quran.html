@@ -73,7 +73,7 @@ dialog{border:0;border-radius:16px;max-width:320px;line-height:1.8}
 <div id="opts" class="card" hidden>
 <label><input id="snd" type="checkbox" checked> تنبيه صوتي عند الخطأ</label>
 <label><input id="strict" type="checkbox"> مطابقة دقيقة (أي حرف مختلف يعد خطأ)</label>
-<label>محرك التعرف <select id="eng"><option value="both">الاثنان معاً: يكفي نجاح أحدهما (تجريبي)</option><option value="tf">TajweedFormer (يسمع النطق والمد)</option><option value="g">جوجل (الكلمات فقط)</option></select></label>
+<label>محرك التعرف <select id="eng"><option value="both">الاثنان معاً: يكفي نجاح أحدهما (كروم أو إيدج على الكمبيوتر فقط)</option><option value="tf">TajweedFormer (يسمع النطق والمد)</option><option value="g">جوجل (الكلمات فقط)</option></select></label>
 <label><input id="maddErr" type="checkbox"> اعتبر قصر المد أو إطالته خطأً (وإلا يظهر كملاحظة تجويد فقط)</label>
 <button id="tfdl">⬇️ تحميل نموذج التجويد الآن (٥٥ ميجابايت)</button> <span id="tfst"></span>
 <label><input id="glyph" type="checkbox" checked> رسم مصحف المدينة (ألغِ التحديد للعودة إلى الخط التقليدي)</label>
@@ -184,19 +184,32 @@ r.onresult=e=>{if(r!==rec||!on)return;fails=0;lastG=Date.now();SN.g++;dead.g=fal
 clearTimeout(timer);sync(false);if(on)timer=setTimeout(()=>{if(r===rec&&on)sync(true)},1500)};
 r.onerror=e=>{if(r!==rec)return;const f={'not-allowed':'لم يُسمح باستخدام الميكروفون','audio-capture':'لا يوجد ميكروفون','service-not-allowed':'خدمة التعرف على الصوت غير متاحة هنا'}[e.error];
 if(f){if(dual&&e.error!=='not-allowed'){dead.g=true;eerr.g=f;$('msg').textContent=f+'. أكمل بنموذج التجويد';return}stop();$('msg').textContent=f}else if(e.error==='network'){fails++;$('msg').textContent='انقطع الاتصال، أعيد المحاولة…'}};
-r.onend=()=>{if(r!==rec||!on)return;clearTimeout(timer);sync(true);if(!on)return;
+r.onend=()=>{try{r._t&&r._t.stop()}catch(e){}if(r!==rec||!on)return;clearTimeout(timer);sync(true);if(!on)return;
 if(fails>=5){if(dual){dead.g=true;eerr.g='تعذر الاتصال';$('msg').textContent='تعذر الاتصال بجوجل، أكمل بنموذج التجويد';return}stop();$('msg').textContent='تعذر الاتصال بخدمة التعرف على الصوت';return}
 setTimeout(()=>{if(on&&r===rec){if(!fails)$('msg').textContent='أستمع إليك…';restarted=true;run()}},fails?1000:50)};
-try{r.start()}catch(e){stop();$('msg').textContent='تعذر بدء الميكروفون، اضغط مرة أخرى'}}
+try{if(dual&&sharedStream){try{r._t=sharedStream.getAudioTracks()[0].clone();r.start(r._t)}catch(e2){try{r._t&&r._t.stop()}catch(e3){}r._t=null;r.start()}}else r.start()}catch(e){stop();$('msg').textContent='تعذر بدء الميكروفون، اضغط مرة أخرى'}}
 function start(){if(!SR&&engNow()==='g'){$('msg').textContent='المتصفح لا يدعم التعرف على الصوت. استخدم Chrome أو Safari';return}
 const [pa,pb]=PR[curPage];if(!(p>=pa&&p<pb)||W[p].s){let q=pa;while(q<pb&&W[q].s)q++;if(q>=pb){for(let j=pa;j<pb;j++){W[j].s=null;W[j].said='';W[j].tj=''}q=pa;paint()}p=q}
 sp=p;pending=null;on=true;fails=0;restarted=false;audio();wake();$('mic').textContent='⏹️';$('mic').classList.add('on');const mode=engNow();dual=mode==='both';if(dual){ES={g:{},t:{}};SX={g:{},t:{}};MX={};EP={g:p,t:p};PE={g:null,t:null};dead={g:false,t:false};eerr={g:'',t:''};SN={g:0,t:0};firstSeen=0;lastG=0;lastT=0;chunkAt=0}else{eerr={g:'',t:''};lastG=0;lastT=0;chunkAt=0}
-if(mode!=='g'){$('msg').textContent='جارٍ تجهيز نموذج التجويد…';tfBoot()}if(mode!=='tf'){if(mode==='g')$('msg').textContent='أستمع إليك…';run()}}
-function stop(){tfStop();flushMerge();clearTimeout(timer);if(on){on=false;sync(true)}on=false;last='';used=0;unwake();save();if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}$('mic').textContent='🎙️';$('mic').classList.remove('on')}
+if(dual){acquireMic().then(()=>{if(!on)return;$('msg').textContent='جارٍ تجهيز نموذج التجويد…';tfBoot();run()}).catch(e=>tfFail(e,true))}else{if(mode!=='g'){$('msg').textContent='جارٍ تجهيز نموذج التجويد…';tfBoot()}if(mode!=='tf'){if(mode==='g')$('msg').textContent='أستمع إليك…';run()}}}
+function stop(){tfStop();closeShared();flushMerge();clearTimeout(timer);if(on){on=false;sync(true)}on=false;last='';used=0;unwake();save();if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}$('mic').textContent='🎙️';$('mic').classList.remove('on')}
 /* ===== TajweedFormer: hears the sounds (letters, vowels, madd) and compares them with the expected pronunciation ===== */
 const TF_KEY='qlk_v1_kse32j6dwvm3_lLsmyrYTBLPAzue1xsf0wG';
 let TF=null,TFP=null,QLP=null,tfDown=false,tfS=null,tfSid=0,tfBootId=0,tfLast=null,tfBase=0,tfLead=true,tfBusy=false,tfAgain=0,tfRun=Promise.resolve(),tfBad=null;
-const engNow=()=>{if(tfDown)return'g';const v=$('eng').value;return v==='both'&&!SR?'tf':v};
+const canShare=(()=>{const m=navigator.userAgent.match(/(?:Chrome|Edg)\/(\d+)/);return !!m&&+m[1]>=135&&!/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)})();
+let sharedStream=null,tfCleanup=null;
+const engNow=()=>{if(tfDown)return'g';const v=$('eng').value;return v==='both'&&(!SR||!canShare)?'tf':v};
+async function acquireMic(){if(sharedStream&&sharedStream.active)return;sharedStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+function closeShared(){if(tfCleanup){try{tfCleanup()}catch(e){}tfCleanup=null}if(sharedStream){sharedStream.getTracks().forEach(t=>t.stop());sharedStream=null}}
+/* one microphone for both engines: the page opens it, Google gets the track, TajweedFormer gets the samples */
+async function tfOpen(o){if(!(dual&&sharedStream&&sharedStream.active))return TF.model.listen(o);
+if(tfCleanup){try{tfCleanup()}catch(e){}tfCleanup=null}
+const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();try{await ctx.resume()}catch(e){}
+const src=ctx.createMediaStreamSource(sharedStream),proc=ctx.createScriptProcessor(4096,1,1);let live=true;
+const s=TF.model.session({sampleRate:ctx.sampleRate,onChunk:o.onChunk,onEvent:o.onEvent});
+proc.onaudioprocess=e=>{if(live)s.push(new Float32Array(e.inputBuffer.getChannelData(0)))};src.connect(proc);proc.connect(ctx.destination);
+const fin=()=>{if(!live)return;live=false;try{proc.disconnect();src.disconnect()}catch(e){}try{ctx.close().catch(()=>{})}catch(e){}};tfCleanup=fin;
+return{finish:async()=>{fin();return s.finish()},cancel:async()=>{fin();return s.cancel()}}}
 let dual=false,cx=null,ES={g:{},t:{}},SX={g:{},t:{}},MX={},EP={g:0,t:0},PE={g:null,t:null},dead={g:false,t:false},eerr={g:'',t:''},SN={g:0,t:0},firstSeen=0,lastG=0,lastT=0,chunkAt=0,mtimer={};
 const noteFirst=()=>{if(!firstSeen)firstSeen=Date.now()};
 $('eng').value=store('eng')||'both';$('eng').onchange=()=>{store('eng',$('eng').value);tfDown=false};
@@ -208,7 +221,7 @@ return TFP=(async()=>{const Q=await loadQL();const client=await Q.TajweedClient.
 try{await client.prefetch({onProgress:x=>say&&say('تحميل نموذج التجويد '+ar(Math.round(x.bytesDone/Math.max(1,x.bytesTotal)*100))+'٪')})}catch(e){}
 const model=await client.model();try{if(model.reference&&!model.reference.isDownloaded)await model.reference.fetch()}catch(e){}
 return TF={client,model}})().catch(e=>{TFP=null;throw e})}
-function tfFail(e,mic){const c=e&&e.code;console.warn('TF',e);let m;
+function tfFail(e,mic){const c=e&&(e.code||(e.name==='NotAllowedError'?'microphone_denied':e.name==='NotFoundError'?'microphone_unavailable':''));console.warn('TF',e);let m;
 if(c==='microphone_denied')m='لم يُسمح باستخدام الميكروفون';else if(c==='microphone_unavailable')m='لا يوجد ميكروفون';
 else if(c==='invalid_key'||c==='server_rejected')m='رفضت Quran Lab المفتاح لهذا الموقع. أضف نطاق الموقع في بوابة المطور';
 else if(c==='needs_connection')m='يلزم الاتصال بالإنترنت لتحميل نموذج التجويد';else m='تعذر تشغيل نموذج التجويد'+(c?' ('+c+')':'');
@@ -232,7 +245,7 @@ if(!on)return['off','متوقف'];if(x==='g')return lastG?(now-lastG<8000?['live
 return chunkAt?(lastT&&now-lastT<8000?['live','يسمع الآن']:lastT?['quiet','سمع سابقاً، هادئ الآن']:['wait','يستقبل الصوت ولم يميز كلاماً بعد']):['wait','يجهّز النموذج أو يحمّله']};
 const g=st('g'),t=st('t');$('dG').style.background=C[g[0]];$('dT').style.background=C[t[0]];return{g,t}}
 setInterval(()=>{updInd();if(dual&&on&&firstSeen&&Date.now()-firstSeen>5000){for(const x of['g','t']){if(!dead[x]&&SN[x]===0&&(x==='g'?rec:tfS)){dead[x]=true;eerr[x]='لا يستقبل الصوت';$('msg').textContent=(x==='g'?'جوجل':'نموذج التجويد')+' لا يستقبل الصوت (غالباً تعارض الميكروفون)، أكمل بالنموذج الآخر'}}}},1000);
-$('ind').onclick=()=>{const r=updInd();info('جوجل (ج): '+r.g[1]+'\nالتجويد (ت): '+r.t[1]+'\n\nالأخضر: يسمع الآن. الأصفر: لم يسمع بعد. الأحمر: معطّل. إن بقي أحدهما أصفر بعد أن تقرأ فهو لا يستقبل الصوت.')};
+$('ind').onclick=()=>{const r=updInd();info((canShare||engNow()!=='tf'||$('eng').value!=='both'?'':'الوضع المزدوج غير مدعوم في هذا المتصفح، فيعمل التجويد وحده.\n\n')+'جوجل (ج): '+r.g[1]+'\nالتجويد (ت): '+r.t[1]+'\n\nالأخضر: يسمع الآن. الأصفر: لم يسمع بعد. الأحمر: معطّل. إن بقي أحدهما أصفر بعد أن تقرأ فهو لا يستقبل الصوت.')};
 const MA=id=>id>=31&&id<=33?id+3:(id>=34&&id<=36?id-3:0);
 function dp(H,E,lead,free){const n=H.length,m=E.length,w=m+1,D=new Float32Array((n+1)*w),B=new Uint8Array((n+1)*w),ci=lead?.2:.8;
 for(let i=1;i<=n;i++){D[i*w]=D[(i-1)*w]+ci;B[i*w]=1}for(let j=1;j<=m;j++){D[j]=D[j-1]+1;B[j]=2}
@@ -289,7 +302,7 @@ if(p>=W.length&&W.length)finish()}finally{leave('t')}}
 function tfQueue(final){tfAgain=Math.max(tfAgain,final?2:1);if(tfBusy)return tfRun;tfBusy=true;
 return tfRun=(async()=>{try{while(tfAgain){const f=tfAgain===2;tfAgain=0;await tfStep(f)}}catch(e){console.warn('TF step',e);if(on)tfFail(e)}finally{tfBusy=false;if(tfAgain)tfQueue(tfAgain===2)}})()}
 async function tfListen(){const id=++tfSid;tfBase=0;tfLast=null;
-const s=await TF.model.listen({onChunk:c=>{if(id!==tfSid)return;try{tfLast=c.decoded}catch(e){return}chunkAt=Date.now();if(tfLast.tokens&&tfLast.tokens.length){lastT=chunkAt;SN.t++;dead.t=false;eerr.t='';noteFirst()}tfQueue(false)},
+const s=await tfOpen({onChunk:c=>{if(id!==tfSid)return;try{tfLast=c.decoded}catch(e){return}chunkAt=Date.now();if(tfLast.tokens&&tfLast.tokens.length){lastT=chunkAt;SN.t++;dead.t=false;eerr.t='';noteFirst()}tfQueue(false)},
 onEvent:ev=>{if(id!==tfSid)return;if(ev.type==='speechEnded')tfQueue(true);else if(ev.type==='ended'&&on){if(ev.reason==='limit'||ev.reason==='silence'||ev.reason==='sourceEnd'){tfQueue(true).then(()=>{if(on&&id===tfSid)tfListen().catch(e=>tfFail(e,true))})}else{stop();$('msg').textContent='توقف التسجيل: '+(ev.reason==='error'?'حدث خطأ':'غادرت الصفحة أو انقطع الميكروفون')}}}});
 if(id!==tfSid){try{await s.cancel()}catch(e){}return}tfS=s}
 async function tfBoot(){const my=++tfBootId,t0=Date.now();
