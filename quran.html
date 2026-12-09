@@ -76,6 +76,7 @@ dialog{border:0;border-radius:16px;max-width:320px;line-height:1.8}
 <label><input id="strict" type="checkbox"> مطابقة دقيقة (أي حرف مختلف يعد خطأ)</label>
 <label>محرك التعرف <select id="eng"><option value="both">الاثنان معاً: يكفي نجاح أحدهما (كروم أو إيدج على الكمبيوتر فقط)</option><option value="tf">TajweedFormer (يسمع النطق والمد)</option><option value="g">جوجل (الكلمات فقط)</option></select></label>
 <label><input id="maddErr" type="checkbox"> اعتبر قصر المد أو إطالته خطأً (وإلا يظهر كملاحظة تجويد فقط)</label>
+<label><input id="forceDual" type="checkbox"> تجربة الوضع المزدوج على هذا الجهاز حتى لو لم يكن مدعوماً (للهاتف: قد يتعطل أحد النموذجين)</label>
 <button id="tfdl">⬇️ تحميل نموذج التجويد الآن (٥٥ ميجابايت)</button> <span id="tfst"></span>
 <label><input id="glyph" type="checkbox" checked> رسم مصحف المدينة (ألغِ التحديد للعودة إلى الخط التقليدي)</label>
 <label>حجم الخط (للعرض التقليدي) <input id="size" type="range" min="1.3" max="2.8" step="0.15" value="1.75"></label>
@@ -199,8 +200,8 @@ function stop(){tfStop();closeShared();flushMerge();clearTimeout(timer);if(on){o
 /* ===== TajweedFormer: hears the sounds (letters, vowels, madd) and compares them with the expected pronunciation ===== */
 const TF_KEY='qlk_v1_kse32j6dwvm3_lLsmyrYTBLPAzue1xsf0wG';
 let TF=null,TFP=null,QLP=null,tfDown=false,tfS=null,tfSid=0,tfBootId=0,tfLast=null,tfBase=0,tfLead=true,tfBusy=false,tfAgain=0,tfRun=Promise.resolve(),tfBad=null;
-const canShare=(()=>{const m=navigator.userAgent.match(/(?:Chrome|Edg)\/(\d+)/);return !!m&&+m[1]>=135&&!/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)})();
-let sharedStream=null,tfCleanup=null;
+let canShare=(()=>{const m=navigator.userAgent.match(/(?:Chrome|Edg)\/(\d+)/);return !!m&&+m[1]>=135&&!/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)})();
+const autoShare=canShare;let sharedStream=null,tfCleanup=null;
 const engNow=()=>{if(tfDown)return'g';const v=$('eng').value;return v==='both'&&(!SR||!canShare)?'tf':v};
 async function acquireMic(){if(sharedStream&&sharedStream.active)return;sharedStream=await navigator.mediaDevices.getUserMedia({audio:true})}
 function closeShared(){if(tfCleanup){try{tfCleanup()}catch(e){}tfCleanup=null}if(sharedStream){sharedStream.getTracks().forEach(t=>t.stop());sharedStream=null}}
@@ -216,6 +217,7 @@ return{finish:async()=>{fin();return s.finish()},cancel:async()=>{fin();return s
 let locG=false,tfLoc=false,dual=false,cx=null,ES={g:{},t:{}},SX={g:{},t:{}},MX={},EP={g:0,t:0},PE={g:null,t:null},dead={g:false,t:false},eerr={g:'',t:''},SN={g:0,t:0},firstSeen=0,lastG=0,lastT=0,chunkAt=0,mtimer={};
 const noteFirst=()=>{if(!firstSeen)firstSeen=Date.now()};
 $('eng').value=store('eng')||'both';$('eng').onchange=()=>{store('eng',$('eng').value);tfDown=false};
+$('forceDual').checked=!!store('forceDual');canShare=autoShare||$('forceDual').checked;$('forceDual').onchange=()=>{store('forceDual',$('forceDual').checked?1:'');canShare=autoShare||$('forceDual').checked};
 $('maddErr').checked=!!store('maddErr');$('maddErr').onchange=()=>store('maddErr',$('maddErr').checked);
 function loadQL(){return QLP=QLP||new Promise((res,rej)=>{const get=()=>window.QuranLab&&(window.QuranLab.TajweedClient?window.QuranLab:window.QuranLab.v4);if(get())return res(get());
 const hosts=['https://web.quranlab.ai/4/loader.js','https://web2.quranlab.ai/4/loader.js'];let i=0;const t=()=>{if(i>=hosts.length){QLP=null;return rej(new Error('loader'))}const s=document.createElement('script');s.src=hosts[i++];s.crossOrigin='anonymous';s.onload=()=>get()?res(get()):t();s.onerror=t;document.head.append(s)};t()})}

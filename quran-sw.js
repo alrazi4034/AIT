@@ -1,4 +1,4 @@
-const C='quran-app-v8',F=['quran.html','quran-data.json'];
+const C='quran-app-v9',F=['quran.html','quran-data.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 /* network first so updates show at once; cached copy when offline */
