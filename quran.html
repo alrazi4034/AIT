@@ -21,22 +21,23 @@ input[type=search],select{width:100%;padding:11px 12px;background:#fff;border:1p
 details{background:var(--card);border:1px solid #e8e0c6;border-radius:12px;padding:8px 12px;margin-bottom:10px}details label{display:block;margin:10px 0}details button{margin:4px 0 4px 4px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .stats div{background:#fff;border-radius:12px;padding:7px 2px;text-align:center;font-size:.72rem;color:#666}.stats b{display:block;font-size:1.25rem;color:var(--g)}
-#page{background:var(--card);border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:3px;border-radius:14px;padding:20px 6px 6px;font-family:Hafs,serif}
-.pgd{direction:rtl;max-width:100%}.ln{display:flex;justify-content:space-between;white-space:nowrap;line-height:1.85}.ln.cen{justify-content:center;gap:.35em}
+#page{background:var(--card);border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:3px;border-radius:14px;padding:20px 10px 8px;font-family:Hafs,serif;box-shadow:0 6px 22px #0003}
+#page.flowp{width:100%;max-width:820px}
+.pgd{direction:rtl;max-width:100%}.ln{display:flex;justify-content:space-between;white-space:nowrap;line-height:var(--lh,1.85)}.ln.cen{justify-content:center;gap:.35em}
 .pgd.m{font-size:20px!important;width:auto!important}.pgd.m .ln{width:max-content;justify-content:flex-start;gap:0}
-.pgd.flow{font-size:var(--fs,1.75rem);line-height:2.35;text-align:justify;font-family:Hafs,serif!important}.flow .ln{display:inline;white-space:normal}.flow .g{display:none}
+.pgd.flow{font-size:var(--fs,1.75rem);line-height:2.35;text-align:justify;font-family:Hafs,serif!important}.flow .ln{display:inline;white-space:normal}.flow .g{color:var(--gold);font-size:.8em;white-space:nowrap}
 .o{opacity:.3}.g{white-space:nowrap}
 .w{border-radius:6px}.hide .w:not(.ok):not(.bad):not(.miss):not(.hint){color:transparent;border-bottom:2px dotted #cdbd92}
 .ok{color:#16692f}.miss{color:#a85d00;background:#ffecd1}.bad{color:#b3261e;background:#fde1de}.cur{background:#fff0b3}.hint{color:#8a6d00}.n{color:#a8862c}
 #report{background:#fff;border-radius:12px;padding:12px;margin-top:14px}
 footer{position:fixed;bottom:0;inset-inline:0;background:#fff;box-shadow:0 -3px 14px #0002;padding:8px 10px calc(8px + env(safe-area-inset-bottom));text-align:center;border-radius:18px 18px 0 0}
 #msg{font-size:.85rem;margin-bottom:4px;min-height:1.3em}#mic{background:var(--g);color:#fff;font-weight:700;font-size:1.1rem;padding:11px 34px;border-radius:30px}#mic.on{background:#b3261e}
-#heard{color:#888;font-size:.8rem;margin-top:4px;height:1.4em;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-end}
+#heard{font-family:Hafs,Tajawal,serif;color:#888;font-size:.8rem;margin-top:4px;height:1.4em;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-end}
 #heard span{margin-inline:auto;flex:none}
 body.reading{overflow:hidden;overscroll-behavior:none}
 body.reading main{position:fixed;top:var(--hh,60px);bottom:var(--fh,140px);left:0;right:0;max-width:none;margin:0;padding:0}
 #reader{height:100%}#stage{position:absolute;inset:0;padding:6px 8px;touch-action:none;user-select:none;-webkit-user-select:none}
-#page{position:relative;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#page{position:relative;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto;max-width:100%}
 #pno{position:absolute;top:3px;inset-inline:0;text-align:center;font-size:.68rem;color:var(--gold);z-index:2;pointer-events:none}
 #opts{position:fixed;top:var(--hh,60px);inset-inline:8px;z-index:30;box-shadow:0 8px 24px #0004;max-height:70dvh;overflow:auto}#opts label{display:block;margin:10px 0}#opts button{margin:4px 0 4px 6px}
 #sheet{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:flex-start}
@@ -113,12 +114,12 @@ for(const k in KEY)if(k.endsWith(':0'))VF[k.slice(0,-2)]=KEY[k];
 BASP=[];for(let j=0;j<W.length;j++)if(BAS.every((b,k)=>W[j+k]&&W[j+k].n===norm(b)))BASP.push(j)}
 async function renderPage(n){const my=++rseq;curPage=n;hi=0;const P=D.pg[n],box=$('page'),div=document.createElement('div');div.className='pgd';div.style.fontFamily="'QCF4_Hafs_"+P.f+"'";
 for(let j=PR[n][0];j<PR[n][1];j++)W[j].els=[];
-const words=[];cur={page:n,div,words,flow:!$('glyph').checked,f:P.f};
+const words=[];cur={page:n,div,words,marks:[],flow:!$('glyph').checked,f:P.f};
 for(const [ty,d] of P.L){if(ty==='h'){const h=document.createElement('div');h.className='sh';h.textContent='سورة '+D.names[d-1];div.append(h);continue}
 if(ty==='b'){const b=document.createElement('div');b.className='bm';b.textContent='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';div.append(b);continue}
 const ln=document.createElement('div');ln.className='ln';
 for(const [s,v,i,code] of d){const el=document.createElement('span'),ch=String.fromCharCode(code);
-if(i<0||!D.s[s]){el.className='g'+(D.s[s]?'':' o');el.textContent=ch;ln.append(el,' ');continue}
+if(i<0||!D.s[s]){el.className='g'+(D.s[s]?'':' o');el.textContent=ch;el._m=v;cur.marks.push(el);ln.append(el,' ');continue}
 const idx=KEY[s+':'+v+':'+i],first=!W[idx].els.length;el.className='w';el._i=idx;el.textContent=ch;W[idx].els.push(el);words.push({el,ch,txt:first?W[idx].t:''});ln.append(el,' ')}
 div.append(ln)}
 div.style.visibility='hidden';box.replaceChildren(div);
@@ -127,19 +128,21 @@ if(!cur.flow){if(!on)$('msg').textContent='جارٍ تحميل خط الصفحة
 if(my!==rseq)return;if(!cur.flow&&!on)$('msg').textContent='اضغط 🎙️ لبدء تسميع هذه الصفحة'}
 if(cur.flow)setFlow(cur);
 fitPage();div.style.visibility='';paint()}
-function setFlow(c){c.flow=true;c.div.classList.add('flow');c.div.style.fontFamily='';for(const x of c.words)x.el.textContent=x.txt}
+function setFlow(c){c.flow=true;c.div.classList.add('flow');c.div.style.fontFamily='';for(const x of c.words)x.el.textContent=x.txt;for(const m of c.marks)m.textContent='\uFD3F'+ar(m._m)+'\uFD3E'}
 /* the page is fitted to the screen, never scrolled */
-function fitPage(){const c=cur;if(!c)return;const d=c.div,box=$('page'),cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(aw<50||ah<50)return;
-if(c.flow){d.style.width='100%';let fs=Math.min(34,(+$('size').value||1.75)*16*1.15);d.style.fontSize=fs+'px';while(d.scrollHeight>ah&&fs>9){fs-=1;d.style.fontSize=fs+'px'}return}
-const lines=[...d.querySelectorAll('.ln')];d.style.fontSize='';d.style.width='';d.classList.add('m');const nat=lines.map(l=>l.getBoundingClientRect().width),H=d.getBoundingClientRect().height;d.classList.remove('m');
+function fitPage(){const c=cur;if(!c)return;const d=c.div,box=$('page'),st=$('stage'),cs=getComputedStyle(box),px=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+6,py=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+6,aw=st.clientWidth-16-px,ah=st.clientHeight-12-py;if(aw<50||ah<50)return;
+box.classList.toggle('flowp',!!c.flow);
+if(c.flow){box.style.width='';d.style.width='100%';let fs=Math.min(34,(+$('size').value||1.75)*16*1.15);d.style.fontSize=fs+'px';while(d.scrollHeight>ah&&fs>9){fs-=1;d.style.fontSize=fs+'px'}return}
+d.style.setProperty('--lh',st.clientWidth/st.clientHeight>1.15?1.5:1.85);
+const lines=[...d.querySelectorAll('.ln')];d.style.fontSize='';d.style.width='';box.style.width='';d.classList.add('m');const nat=lines.map(l=>l.getBoundingClientRect().width),H=d.getBoundingClientRect().height;d.classList.remove('m');
 const mx=Math.max(...nat);if(!(mx>20)||!(H>20)){setFlow(c);fitPage();return}
-const fs=Math.min(aw/mx*20,ah/H*20,64);d.style.fontSize=fs+'px';d.style.width=(mx/20*fs)+'px';lines.forEach((l,i)=>l.classList.toggle('cen',nat[i]/mx<0.8))}
+const fs=Math.min(aw/mx*20,ah/H*20,64),tw=mx/20*fs;d.style.fontSize=fs+'px';d.style.width=tw+'px';box.style.width=(tw+px)+'px';lines.forEach((l,i)=>l.classList.toggle('cen',nat[i]/mx<0.8))}
 function layout(){const h=document.querySelector('header').offsetHeight,f=$('bar').hidden?0:$('bar').offsetHeight;document.documentElement.style.setProperty('--hh',h+'px');document.documentElement.style.setProperty('--fh',f+'px')}
 addEventListener('resize',()=>{layout();fitPage()});
 function paint(){if(!cur||!PR[curPage])return;const [a,b]=PR[curPage];let ok=0,bad=0;
 for(let i=a;i<b;i++){const w=W[i];if(w.s==='ok')ok++;else if(w.s==='bad')bad++;for(const e of w.els){e.classList.toggle('ok',w.s==='ok');e.classList.toggle('bad',w.s==='bad');e.classList.toggle('miss',w.s==='miss');e.classList.toggle('tj',!!w.tj&&w.s==='ok');e.classList.toggle('cur',i===p)}}
 $('sBad').textContent=bad;$('sAcc').textContent=ok+bad?Math.round(ok/(ok+bad)*100)+'%':'—'}
-async function goPage(n,idx){if(on)stop();await renderPage(n);if(idx!=null){p=idx;sp=idx}paint()}
+async function goPage(n,idx){if(on)stop();await renderPage(n);if(idx!=null){p=idx;sp=idx;$('title').textContent='سورة '+D.names[W[idx].s0-1];$('msg').textContent='سورة '+D.names[W[idx].s0-1]+' – الآية '+ar(W[idx].v)+' · اضغط 🎙️ للبدء'}paint()}
 function flip(d){const i=PL.indexOf(curPage)+d;if(i>=0&&i<PL.length)goPage(PL[i])}
 let ac;function audio(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}
 function beep(force){if(!force&&!$('snd').checked)return;audio();[0,.18].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.type='square';o.frequency.value=d?220:300;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.16)});navigator.vibrate&&navigator.vibrate(200)}
@@ -178,7 +181,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,android=/Android/i.test(navigator.userAgent);
 let rec,on=false,last='',used=0,timer,fails=0,restarted=false;
 function sync(all){enter('g');try{sync0(all)}finally{leave('g')}}
-function sync0(all){const T=tokens(last),n=T.length;used=consume(T,used,all?n:n-1,all?n:n-2,restarted);if(p>=W.length&&W.length)finish()}
+function sync0(all){const T=tokens(last),n=T.length;if(locG){const j=locate(T,p);if(j>=0){p=sp=j;locG=false;shareLoc('g',j)}else{if(n>=5)locG=false;else return}}used=consume(T,used,all?n:n-1,all?n:n-2,restarted);if(p>=W.length&&W.length)finish()}
 function run(){const r=rec=new SR();r.lang='ar-SA';r.continuous=!android;r.interimResults=true;last='';used=0;
 r.onresult=e=>{if(r!==rec||!on)return;fails=0;lastG=Date.now();SN.g++;dead.g=false;eerr.g='';noteFirst();last=Array.from(e.results,x=>x[0].transcript.trim()).join(' ');$('heard').firstChild.textContent=last;
 clearTimeout(timer);sync(false);if(on)timer=setTimeout(()=>{if(r===rec&&on)sync(true)},1500)};
@@ -190,7 +193,7 @@ setTimeout(()=>{if(on&&r===rec){if(!fails)$('msg').textContent='أستمع إل�
 try{if(dual&&sharedStream){try{r._t=sharedStream.getAudioTracks()[0].clone();r.start(r._t)}catch(e2){try{r._t&&r._t.stop()}catch(e3){}r._t=null;r.start()}}else r.start()}catch(e){stop();$('msg').textContent='تعذر بدء الميكروفون، اضغط مرة أخرى'}}
 function start(){if(!SR&&engNow()==='g'){$('msg').textContent='المتصفح لا يدعم التعرف على الصوت. استخدم Chrome أو Safari';return}
 const [pa,pb]=PR[curPage];if(!(p>=pa&&p<pb)||W[p].s){let q=pa;while(q<pb&&W[q].s)q++;if(q>=pb){for(let j=pa;j<pb;j++){W[j].s=null;W[j].said='';W[j].tj=''}q=pa;paint()}p=q}
-sp=p;pending=null;on=true;fails=0;restarted=false;audio();wake();$('mic').textContent='⏹️';$('mic').classList.add('on');const mode=engNow();dual=mode==='both';if(dual){ES={g:{},t:{}};SX={g:{},t:{}};MX={};EP={g:p,t:p};PE={g:null,t:null};dead={g:false,t:false};eerr={g:'',t:''};SN={g:0,t:0};firstSeen=0;lastG=0;lastT=0;chunkAt=0}else{eerr={g:'',t:''};lastG=0;lastT=0;chunkAt=0}
+sp=p;pending=null;on=true;fails=0;restarted=false;audio();wake();$('mic').textContent='⏹️';$('mic').classList.add('on');locG=true;tfLoc=true;const mode=engNow();dual=mode==='both';if(dual){ES={g:{},t:{}};SX={g:{},t:{}};MX={};EP={g:p,t:p};PE={g:null,t:null};dead={g:false,t:false};eerr={g:'',t:''};SN={g:0,t:0};firstSeen=0;lastG=0;lastT=0;chunkAt=0}else{eerr={g:'',t:''};lastG=0;lastT=0;chunkAt=0}
 if(dual){acquireMic().then(()=>{if(!on)return;$('msg').textContent='جارٍ تجهيز نموذج التجويد…';tfBoot();run()}).catch(e=>tfFail(e,true))}else{if(mode!=='g'){$('msg').textContent='جارٍ تجهيز نموذج التجويد…';tfBoot()}if(mode!=='tf'){if(mode==='g')$('msg').textContent='أستمع إليك…';run()}}}
 function stop(){tfStop();closeShared();flushMerge();clearTimeout(timer);if(on){on=false;sync(true)}on=false;last='';used=0;unwake();save();if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}$('mic').textContent='🎙️';$('mic').classList.remove('on')}
 /* ===== TajweedFormer: hears the sounds (letters, vowels, madd) and compares them with the expected pronunciation ===== */
@@ -210,7 +213,7 @@ const s=TF.model.session({sampleRate:ctx.sampleRate,onChunk:o.onChunk,onEvent:o.
 proc.onaudioprocess=e=>{if(live)s.push(new Float32Array(e.inputBuffer.getChannelData(0)))};src.connect(proc);proc.connect(ctx.destination);
 const fin=()=>{if(!live)return;live=false;try{proc.disconnect();src.disconnect()}catch(e){}try{ctx.close().catch(()=>{})}catch(e){}};tfCleanup=fin;
 return{finish:async()=>{fin();return s.finish()},cancel:async()=>{fin();return s.cancel()}}}
-let dual=false,cx=null,ES={g:{},t:{}},SX={g:{},t:{}},MX={},EP={g:0,t:0},PE={g:null,t:null},dead={g:false,t:false},eerr={g:'',t:''},SN={g:0,t:0},firstSeen=0,lastG=0,lastT=0,chunkAt=0,mtimer={};
+let locG=false,tfLoc=false,dual=false,cx=null,ES={g:{},t:{}},SX={g:{},t:{}},MX={},EP={g:0,t:0},PE={g:null,t:null},dead={g:false,t:false},eerr={g:'',t:''},SN={g:0,t:0},firstSeen=0,lastG=0,lastT=0,chunkAt=0,mtimer={};
 const noteFirst=()=>{if(!firstSeen)firstSeen=Date.now()};
 $('eng').value=store('eng')||'both';$('eng').onchange=()=>{store('eng',$('eng').value);tfDown=false};
 $('maddErr').checked=!!store('maddErr');$('maddErr').onchange=()=>store('maddErr',$('maddErr').checked);
@@ -229,6 +232,14 @@ if(mic||!SR){stop();$('msg').textContent=m;return}
 if(dual){dead.t=true;eerr.t=m;$('msg').textContent=m+'. أكمل بجوجل';return}
 tfDown=true;$('msg').textContent=m+'. سأستخدم جوجل مؤقتاً';restarted=false;run()}
 const alive=x=>!dead[x];
+function locate(T,pdef){if(T.length<2)return-1;const [a,b]=PR[curPage];let bj=-1,bs=0,bd=1e9;
+for(let j=a;j<b;j++){let sc=0;for(let k=0;k<Math.min(T.length,4);k++){const w=W[j+k];if(w&&same(w.n,T[k],w.alt))sc++;else break}
+const d=Math.abs(j-pdef);if(sc>bs||(sc===bs&&sc>0&&d<bd)){bs=sc;bj=j;bd=d}}return bs>=2?bj:-1}
+function shareLoc(x,j){sp=j;if(!dual)return;if(x==='g'&&tfLoc){tfLoc=false;EP.t=j}if(x==='t'&&locG){locG=false;EP.g=j}}
+async function tfLocate(H){const [a,b]=PR[curPage],hi=Math.min(W.length,b+6),U=[];for(let j=a;j<hi;j++){const w=W[j],ay=await refAyah(w.s0,w.v);U[j-a]=(ay[w.i]||{u:[]}).u}
+const Hs=H.slice(0,24),pdef=dual?EP.t:p;let bj=-1,bc=1e9,bd=1e9;
+for(let j=a;j<b;j++){const E=[];for(let k=j;k<Math.min(hi,j+6)&&E.length<40;k++)E.push(...U[k-a]);if(E.length<4)continue;const r=dp(Hs,E,true,true),c=r.cost/Hs.length,d=Math.abs(j-pdef);if(c<bc-1e-6||(Math.abs(c-bc)<=1e-6&&d<bd)){bc=c;bj=j;bd=d}}
+return bc<0.45?bj:-1}
 function enter(x){if(!dual)return;cx=x;p=EP[x];pending=PE[x]}
 function leave(x){if(!dual)return;EP[x]=p;PE[x]=pending;cx=null;const o=x==='g'?'t':'g';if(alive(o)&&EP[o]<EP[x]-40)EP[o]=EP[x]-1;p=Math.max(alive('g')?EP.g:0,alive('t')?EP.t:0,0)||EP[x]}
 function merge(i,force){const w=W[i],a=ES.g[i],b=ES.t[i];
@@ -274,8 +285,9 @@ return{bad,msg:allDel?'تجاوزت كلمة':'خطأ في نطق الكلمة �
 async function tfStep(final){const d=tfLast;if(!d||!TF)return;const bar=TF.model.tokens.wordBar,blank=TF.model.tokens.blank,raw=d.tokens||[];
 const st=final?raw.length:(d.settled==null?Math.max(0,raw.length-3):d.settled);const T=[];let lim=0;
 raw.forEach((t,i)=>{if(t.id===bar||t.id===blank)return;T.push(t);if(i<st)lim=T.length});
-if(d.text!=null)$('heard').firstChild.textContent=d.text;
-const H=T.slice(tfBase,final?T.length:lim);const pt=dual?EP.t:p;if(!H.length||pt>=W.length)return;
+
+const H=T.slice(tfBase,final?T.length:lim);let pt=dual?EP.t:p;if(!H.length||pt>=W.length)return;
+if(tfLoc){if(H.length<10&&!final)return;const j=await tfLocate(H);if(j>=0){pt=j;if(dual)EP.t=j;else p=j;tfLoc=false;shareLoc('t',j)}else if(H.length>=30||final)tfLoc=false;else return}
 const E=[],EW=[],wj=[],words=[],off=[];
 for(let j=pt;j<W.length&&words.length<30&&E.length<240;j++){const w=W[j],a=await refAyah(w.s0,w.v),x=a[w.i]||{u:[],f:[],loose:false};off.push(E.length);words.push(x);wj.push(j);x.u.forEach(id=>{E.push(id);EW.push(words.length-1)})}
 let best=dp(H,E,tfLead,true),pre=0,preKind='';const base=best.cost;
@@ -297,7 +309,7 @@ if(!done.length)return;
 let badLast=null;
 for(const wi of done){const j=wj[wi],x=words[wi],r=R[wi];badLast=null;if(!r){advance(j);continue}const res=judge(r,H,x);
 if(res.bad){mistake(j,res.msg,res.said);badLast={j,x}}else if(res.madd){W[j].tj=res.madd}advance(j)}
-tfBad=badLast;tfLead=false;if(preKind)lastH=Math.max(lastH,preH);tfBase+=Math.max(lastH,-1)+1;paint();
+tfBad=badLast;tfLead=false;if(preKind)lastH=Math.max(lastH,preH);tfBase+=Math.max(lastH,-1)+1;paint();if(!dual)$('heard').firstChild.textContent=W.slice(Math.max(0,p-6),p).map(w=>w.t).join(' ');
 if(p>=W.length&&W.length)finish()}finally{leave('t')}}
 function tfQueue(final){tfAgain=Math.max(tfAgain,final?2:1);if(tfBusy)return tfRun;tfBusy=true;
 return tfRun=(async()=>{try{while(tfAgain){const f=tfAgain===2;tfAgain=0;await tfStep(f)}}catch(e){console.warn('TF step',e);if(on)tfFail(e)}finally{tfBusy=false;if(tfAgain)tfQueue(tfAgain===2)}})()}
