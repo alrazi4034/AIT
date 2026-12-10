@@ -62,7 +62,7 @@ dialog{border:0;border-radius:16px;max-width:320px;line-height:1.8}
 #ind{font-size:.8rem;padding:8px 9px!important;white-space:nowrap}#ind i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline:2px;background:#8a8a8a;vertical-align:middle;border:1px solid #fff8}#dtext{white-space:pre-line}
 .tj{text-decoration:underline wavy #2563eb;text-underline-offset:6px;cursor:pointer}
 </style></head><body>
-<header><button id="back" hidden aria-label="رجوع">→</button><h1 id="title">سَمِّعْ</h1><button id="ind" aria-label="حالة النماذج" hidden>ج<i id="dG"></i> ت<i id="dT"></i></button><button id="gear" aria-label="الخيارات" hidden>⚙️</button><button id="install">⬇️ تثبيت</button><button id="night" aria-label="الوضع الليلي">🌙</button><button id="share">🔗 مشاركة</button></header>
+<header><button id="back" hidden aria-label="رجوع">→</button><h1 id="title">سَمِّعْ</h1><button id="ind" aria-label="حالة النماذج" hidden>ج<i id="dG"></i> ت<i id="dT"></i> ق<i id="dQ"></i></button><button id="gear" aria-label="الخيارات" hidden>⚙️</button><button id="install">⬇️ تثبيت</button><button id="night" aria-label="الوضع الليلي">🌙</button><button id="share">🔗 مشاركة</button></header>
 <main>
 <section id="home">
 <input id="q" type="search" placeholder="ابحث باسم السورة أو رقمها أو بكلمة من آية">
@@ -74,9 +74,10 @@ dialog{border:0;border-radius:16px;max-width:320px;line-height:1.8}
 <div id="opts" class="card" hidden>
 <label><input id="snd" type="checkbox" checked> تنبيه صوتي عند الخطأ</label>
 <label><input id="strict" type="checkbox"> مطابقة دقيقة (أي حرف مختلف يعد خطأ)</label>
-<label>محرك التعرف <select id="eng"><option value="both">الاثنان معاً: يكفي نجاح أحدهما (كروم أو إيدج على الكمبيوتر فقط)</option><option value="tf">TajweedFormer (يسمع النطق والمد)</option><option value="g">جوجل (الكلمات فقط)</option></select></label>
+<label>محرك التعرف <select id="eng"><option value="both">الاثنان معاً: يكفي نجاح أحدهما (كروم أو إيدج على الكمبيوتر فقط)</option><option value="all">الثلاثة معاً (كمبيوتر)</option><option value="tq">التجويد + Quran-ASR بدون جوجل (يصلح للهاتف)</option><option value="q">Quran-ASR وحده</option><option value="tf">TajweedFormer (يسمع النطق والمد)</option><option value="g">جوجل (الكلمات فقط)</option></select></label>
 <label><input id="maddErr" type="checkbox"> اعتبر قصر المد أو إطالته خطأً (وإلا يظهر كملاحظة تجويد فقط)</label>
 <label><input id="forceDual" type="checkbox"> تجربة الوضع المزدوج على هذا الجهاز حتى لو لم يكن مدعوماً (للهاتف: قد يتعطل أحد النموذجين)</label>
+<button id="qdl">⬇️ تحميل نموذج Quran-ASR الآن (٣٦ ميجابايت)</button> <span id="qst"></span>
 <button id="tfdl">⬇️ تحميل نموذج التجويد الآن (٥٥ ميجابايت)</button> <span id="tfst"></span>
 <label><input id="glyph" type="checkbox" checked> رسم مصحف المدينة (ألغِ التحديد للعودة إلى الخط التقليدي)</label>
 <label>حجم الخط (للعرض التقليدي) <input id="size" type="range" min="1.3" max="2.8" step="0.15" value="1.75"></label>
@@ -182,7 +183,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,android=/Android/i.test(navigator.userAgent);
 let rec,on=false,last='',used=0,timer,fails=0,restarted=false;
 function sync(all){enter('g');try{sync0(all)}finally{leave('g')}}
-function sync0(all){const T=tokens(last),n=T.length;if(locG){const j=locate(T,p);if(j>=0){p=sp=j;locG=false;shareLoc('g',j)}else{if(n>=5)locG=false;else return}}used=consume(T,used,all?n:n-1,all?n:n-2,restarted);if(p>=W.length&&W.length)finish()}
+function sync0(all){const T=tokens(last),n=T.length;const K=cx==='q'?'q':'g';if(LOC[K]){const j=locate(T,p);if(j>=0){p=sp=j;LOC[K]=false;shareLoc(K,j)}else{if(n>=5)LOC[K]=false;else return}}used=consume(T,used,all?n:n-1,all?n:n-2,restarted);if(p>=W.length&&W.length)finish()}
 function run(){const r=rec=new SR();r.lang='ar-SA';r.continuous=!android;r.interimResults=true;last='';used=0;
 r.onresult=e=>{if(r!==rec||!on)return;fails=0;lastG=Date.now();SN.g++;dead.g=false;eerr.g='';noteFirst();last=Array.from(e.results,x=>x[0].transcript.trim()).join(' ');$('heard').firstChild.textContent=last;
 clearTimeout(timer);sync(false);if(on)timer=setTimeout(()=>{if(r===rec&&on)sync(true)},1500)};
@@ -194,15 +195,17 @@ setTimeout(()=>{if(on&&r===rec){if(!fails)$('msg').textContent='أستمع إل�
 try{if(dual&&sharedStream){try{r._t=sharedStream.getAudioTracks()[0].clone();r.start(r._t)}catch(e2){try{r._t&&r._t.stop()}catch(e3){}r._t=null;r.start()}}else r.start()}catch(e){stop();$('msg').textContent='تعذر بدء الميكروفون، اضغط مرة أخرى'}}
 function start(){if(!SR&&engNow()==='g'){$('msg').textContent='المتصفح لا يدعم التعرف على الصوت. استخدم Chrome أو Safari';return}
 const [pa,pb]=PR[curPage];if(!(p>=pa&&p<pb)||W[p].s){let q=pa;while(q<pb&&W[q].s)q++;if(q>=pb){for(let j=pa;j<pb;j++){W[j].s=null;W[j].said='';W[j].tj=''}q=pa;paint()}p=q}
-sp=p;pending=null;on=true;fails=0;restarted=false;audio();wake();$('mic').textContent='⏹️';$('mic').classList.add('on');locG=true;tfLoc=true;const mode=engNow();dual=mode==='both';if(dual){ES={g:{},t:{}};SX={g:{},t:{}};MX={};EP={g:p,t:p};PE={g:null,t:null};dead={g:false,t:false};eerr={g:'',t:''};SN={g:0,t:0};firstSeen=0;lastG=0;lastT=0;chunkAt=0}else{eerr={g:'',t:''};lastG=0;lastT=0;chunkAt=0}
-if(dual){acquireMic().then(()=>{if(!on)return;$('msg').textContent='جارٍ تجهيز نموذج التجويد…';tfBoot();run()}).catch(e=>tfFail(e,true))}else{if(mode!=='g'){$('msg').textContent='جارٍ تجهيز نموذج التجويد…';tfBoot()}if(mode!=='tf'){if(mode==='g')$('msg').textContent='أستمع إليك…';run()}}}
-function stop(){tfStop();closeShared();flushMerge();clearTimeout(timer);if(on){on=false;sync(true)}on=false;last='';used=0;unwake();save();if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}$('mic').textContent='🎙️';$('mic').classList.remove('on')}
+sp=p;pending=null;on=true;fails=0;restarted=false;audio();wake();$('mic').textContent='⏹️';$('mic').classList.add('on');LOC.g=LOC.t=LOC.q=true;const mode=engNow();ACT={g:/^(g|both|all)$/.test(mode),t:/^(tf|both|tq|all)$/.test(mode),q:/^(q|tq|all)$/.test(mode)};dual=ACT.q||mode==='both'||mode==='all';
+ES={g:{},t:{},q:{}};SX={g:{},t:{},q:{}};MX={};EP={g:p,t:p,q:p};PE={g:null,t:null,q:null};dead={g:false,t:false,q:false};eerr={g:'',t:'',q:''};SN={g:0,t:0,q:0};firstSeen=0;lastG=0;lastT=0;lastQ=0;chunkAt=0;
+const go=()=>{if(!on)return;if(ACT.t){$('msg').textContent='جارٍ تجهيز نموذج التجويد…';tfBoot()}if(ACT.q)qBoot();if(ACT.g){if(!ACT.t&&!ACT.q)$('msg').textContent='أستمع إليك…';run()}};
+if(dual)acquireMic().then(go).catch(e=>tfFail(e,true));else go()}
+function stop(){tfStop();qStop();closeShared();flushMerge();clearTimeout(timer);if(on){on=false;sync(true)}on=false;last='';used=0;unwake();save();if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}$('mic').textContent='🎙️';$('mic').classList.remove('on')}
 /* ===== TajweedFormer: hears the sounds (letters, vowels, madd) and compares them with the expected pronunciation ===== */
 const TF_KEY='qlk_v1_kse32j6dwvm3_lLsmyrYTBLPAzue1xsf0wG';
 let TF=null,TFP=null,QLP=null,tfDown=false,tfS=null,tfSid=0,tfBootId=0,tfLast=null,tfBase=0,tfLead=true,tfBusy=false,tfAgain=0,tfRun=Promise.resolve(),tfBad=null;
 let canShare=(()=>{const m=navigator.userAgent.match(/(?:Chrome|Edg)\/(\d+)/);return !!m&&+m[1]>=135&&!/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)})();
 const autoShare=canShare;let sharedStream=null,tfCleanup=null;
-const engNow=()=>{if(tfDown)return'g';const v=$('eng').value;return v==='both'&&(!SR||!canShare)?'tf':v};
+const engNow=()=>{if(tfDown)return'g';let v=$('eng').value;const sh=canShare&&SR;if(v==='both'&&!sh)v='tf';if(v==='all'&&!sh)v='tq';return v};
 async function acquireMic(){if(sharedStream&&sharedStream.active)return;sharedStream=await navigator.mediaDevices.getUserMedia({audio:true})}
 function closeShared(){if(tfCleanup){try{tfCleanup()}catch(e){}tfCleanup=null}if(sharedStream){sharedStream.getTracks().forEach(t=>t.stop());sharedStream=null}}
 /* one microphone for both engines: the page opens it, Google gets the track, TajweedFormer gets the samples */
@@ -214,7 +217,7 @@ const s=TF.model.session({sampleRate:ctx.sampleRate,onChunk:o.onChunk,onEvent:o.
 proc.onaudioprocess=e=>{if(live)s.push(new Float32Array(e.inputBuffer.getChannelData(0)))};src.connect(proc);proc.connect(ctx.destination);
 const fin=()=>{if(!live)return;live=false;try{proc.disconnect();src.disconnect()}catch(e){}try{ctx.close().catch(()=>{})}catch(e){}};tfCleanup=fin;
 return{finish:async()=>{fin();return s.finish()},cancel:async()=>{fin();return s.cancel()}}}
-let locG=false,tfLoc=false,dual=false,cx=null,ES={g:{},t:{}},SX={g:{},t:{}},MX={},EP={g:0,t:0},PE={g:null,t:null},dead={g:false,t:false},eerr={g:'',t:''},SN={g:0,t:0},firstSeen=0,lastG=0,lastT=0,chunkAt=0,mtimer={};
+const LOC={g:false,t:false,q:false},EN=['g','t','q'];let ACT={g:1,t:1,q:0},dual=false,cx=null,ES={g:{},t:{},q:{}},SX={g:{},t:{},q:{}},MX={},EP={g:0,t:0,q:0},PE={g:null,t:null,q:null},dead={g:false,t:false,q:false},eerr={g:'',t:'',q:''},SN={g:0,t:0,q:0},firstSeen=0,lastG=0,lastT=0,chunkAt=0,mtimer={};
 const noteFirst=()=>{if(!firstSeen)firstSeen=Date.now()};
 $('eng').value=store('eng')||'both';$('eng').onchange=()=>{store('eng',$('eng').value);tfDown=false};
 $('forceDual').checked=!!store('forceDual');canShare=autoShare||$('forceDual').checked;$('forceDual').onchange=()=>{store('forceDual',$('forceDual').checked?1:'');canShare=autoShare||$('forceDual').checked};
@@ -231,34 +234,35 @@ if(c==='microphone_denied')m='لم يُسمح باستخدام الميكروف�
 else if(c==='invalid_key'||c==='server_rejected')m='رفضت Quran Lab المفتاح لهذا الموقع. أضف نطاق الموقع في بوابة المطور';
 else if(c==='needs_connection')m='يلزم الاتصال بالإنترنت لتحميل نموذج التجويد';else m='تعذر تشغيل نموذج التجويد'+(c?' ('+c+')':'');
 if(mic||!SR){stop();$('msg').textContent=m;return}
-if(dual){dead.t=true;eerr.t=m;$('msg').textContent=m+'. أكمل بجوجل';return}
+if(dual){dead.t=true;eerr.t=m;$('msg').textContent=m+'. أكمل بالنماذج الأخرى';return}
 tfDown=true;$('msg').textContent=m+'. سأستخدم جوجل مؤقتاً';restarted=false;run()}
 const alive=x=>!dead[x];
 function locate(T,pdef){if(T.length<2)return-1;const [a,b]=PR[curPage];let bj=-1,bs=0,bd=1e9;
 for(let j=a;j<b;j++){let sc=0;for(let k=0;k<Math.min(T.length,4);k++){const w=W[j+k];if(w&&same(w.n,T[k],w.alt))sc++;else break}
 const d=Math.abs(j-pdef);if(sc>bs||(sc===bs&&sc>0&&d<bd)){bs=sc;bj=j;bd=d}}return bs>=2?bj:-1}
-function shareLoc(x,j){sp=j;if(!dual)return;if(x==='g'&&tfLoc){tfLoc=false;EP.t=j}if(x==='t'&&locG){locG=false;EP.g=j}}
+function shareLoc(x,j){sp=j;if(!dual)return;for(const o of EN)if(o!==x&&LOC[o]){LOC[o]=false;EP[o]=j}}
 async function tfLocate(H){const [a,b]=PR[curPage],hi=Math.min(W.length,b+6),U=[];for(let j=a;j<hi;j++){const w=W[j],ay=await refAyah(w.s0,w.v);U[j-a]=(ay[w.i]||{u:[]}).u}
 const Hs=H.slice(0,24),pdef=dual?EP.t:p;let bj=-1,bc=1e9,bd=1e9;
 for(let j=a;j<b;j++){const E=[];for(let k=j;k<Math.min(hi,j+6)&&E.length<40;k++)E.push(...U[k-a]);if(E.length<4)continue;const r=dp(Hs,E,true,true),c=r.cost/Hs.length,d=Math.abs(j-pdef);if(c<bc-1e-6||(Math.abs(c-bc)<=1e-6&&d<bd)){bc=c;bj=j;bd=d}}
 return bc<0.45?bj:-1}
 function enter(x){if(!dual)return;cx=x;p=EP[x];pending=PE[x]}
-function leave(x){if(!dual)return;EP[x]=p;PE[x]=pending;cx=null;const o=x==='g'?'t':'g';if(alive(o)&&EP[o]<EP[x]-40)EP[o]=EP[x]-1;p=Math.max(alive('g')?EP.g:0,alive('t')?EP.t:0,0)||EP[x]}
-function merge(i,force){const w=W[i],a=ES.g[i],b=ES.t[i];
-if(a==='ok'||b==='ok'){if(w.s!=='ok'){w.s='ok';w.said=''}return}
-const need=['g','t'].filter(alive),dec=need.filter(x=>ES[x][i]!==undefined);
+function leave(x){if(!dual)return;EP[x]=p;PE[x]=pending;cx=null;const on_=EN.filter(o=>ACT[o]&&alive(o));for(const o of on_)if(o!==x&&EP[o]<EP[x]-40)EP[o]=EP[x]-1;p=Math.max(0,...on_.map(o=>EP[o]))||EP[x]}
+function merge(i,force){const w=W[i];
+if(EN.some(x=>ES[x][i]==='ok')){if(w.s!=='ok'){w.s='ok';w.said=''}return}
+const need=EN.filter(x=>ACT[x]&&alive(x)),dec=need.filter(x=>ES[x][i]!==undefined);
 if(dec.length<need.length&&!force){if(!mtimer[i])mtimer[i]=setTimeout(()=>{delete mtimer[i];merge(i,true);paint()},3000);return}
 if(!dec.length)return;
-if(dec.some(x=>ES[x][i]==='bad')){if(w.s!=='bad'){w.s='bad';w.said=SX.g[i]||SX.t[i]||'';beep();if(MX[i])$('msg').textContent=MX[i]}}
+if(dec.some(x=>ES[x][i]==='bad')){if(w.s!=='bad'){w.s='bad';w.said=SX.g[i]||SX.q[i]||SX.t[i]||'';beep();if(MX[i])$('msg').textContent=MX[i]}}
 else if(!w.s)w.s='miss'}
 function flushMerge(){for(const k in mtimer){clearTimeout(mtimer[k]);delete mtimer[k];merge(+k,true)}paint()}
-function updInd(){const now=Date.now(),m=engNow(),C={off:'#8a8a8a',wait:'#e0a800',live:'#1db954',quiet:'#7bc99a',err:'#d93025'};
-const st=x=>{const use=m==='both'||(x==='g'?m==='g':m==='tf');if(!use)return['off','غير مستخدم'];if(eerr[x]||(dual&&dead[x]))return['err',eerr[x]||'لا يستقبل الصوت'];
+function updInd(){const now=Date.now(),m=engNow(),C={off:'#8a8a8a',wait:'#e0a800',live:'#1db954',quiet:'#7bc99a',err:'#d93025'},U={g:/^(g|both|all)$/.test(m),t:/^(tf|both|tq|all)$/.test(m),q:/^(q|tq|all)$/.test(m)};
+const st=x=>{if(!U[x])return['off','غير مستخدم'];if(eerr[x]||(dual&&dead[x]))return['err',eerr[x]||'لا يستقبل الصوت'];
 if(!on)return['off','متوقف'];if(x==='g')return lastG?(now-lastG<8000?['live','يسمع الآن']:['quiet','سمع سابقاً، هادئ الآن']):['wait','لم يسمع شيئاً بعد'];
+if(x==='q')return!(Qs&&Qs.on)?['wait','يحمّل أو يجهّز النموذج']:lastQ?(now-lastQ<8000?['live','يسمع الآن']:['quiet','سمع سابقاً، هادئ الآن']):['wait','يستقبل الصوت ولم يميز كلاماً بعد'];
 return chunkAt?(lastT&&now-lastT<8000?['live','يسمع الآن']:lastT?['quiet','سمع سابقاً، هادئ الآن']:['wait','يستقبل الصوت ولم يميز كلاماً بعد']):['wait','يجهّز النموذج أو يحمّله']};
-const g=st('g'),t=st('t');$('dG').style.background=C[g[0]];$('dT').style.background=C[t[0]];return{g,t}}
-setInterval(()=>{updInd();if(dual&&on&&firstSeen&&Date.now()-firstSeen>5000){for(const x of['g','t']){if(!dead[x]&&SN[x]===0&&(x==='g'?rec:tfS)){dead[x]=true;eerr[x]='لا يستقبل الصوت';$('msg').textContent=(x==='g'?'جوجل':'نموذج التجويد')+' لا يستقبل الصوت (غالباً تعارض الميكروفون)، أكمل بالنموذج الآخر'}}}},1000);
-$('ind').onclick=()=>{const r=updInd();info((canShare||engNow()!=='tf'||$('eng').value!=='both'?'':'الوضع المزدوج غير مدعوم في هذا المتصفح، فيعمل التجويد وحده.\n\n')+'جوجل (ج): '+r.g[1]+'\nالتجويد (ت): '+r.t[1]+'\n\nالأخضر: يسمع الآن. الأصفر: لم يسمع بعد. الأحمر: معطّل. إن بقي أحدهما أصفر بعد أن تقرأ فهو لا يستقبل الصوت.')};
+const g=st('g'),t=st('t'),q=st('q');$('dG').style.background=C[g[0]];$('dT').style.background=C[t[0]];$('dQ').style.background=C[q[0]];return{g,t,q}}
+setInterval(()=>{updInd();if(dual&&on&&firstSeen){for(const x of EN){if(ACT[x]&&!dead[x]&&SN[x]===0&&Date.now()-firstSeen>(x==='q'?9000:5000)&&(x==='g'?rec:x==='t'?tfS:Qs&&Qs.on)){dead[x]=true;eerr[x]='لا يستقبل الصوت';$('msg').textContent=({g:'جوجل',t:'نموذج التجويد',q:'نموذج Quran-ASR'})[x]+' لا يستقبل الصوت، أكمل بالنماذج الأخرى'}}}},1000);
+$('ind').onclick=()=>{const r=updInd();info((canShare||engNow()!=='tf'||$('eng').value!=='both'?'':'الوضع المزدوج مع جوجل غير مدعوم في هذا المتصفح، فيعمل التجويد وحده.\n\n')+'جوجل (ج): '+r.g[1]+'\nالتجويد (ت): '+r.t[1]+'\nQuran-ASR (ق): '+r.q[1]+(qDbg?'\n('+qDbg+')':'')+'\n\nالأخضر: يسمع الآن. الأصفر: لم يسمع بعد. الأحمر: معطّل. إن بقي أحدهما أصفر بعد أن تقرأ فهو لا يستقبل الصوت.')};
 const MA=id=>id>=31&&id<=33?id+3:(id>=34&&id<=36?id-3:0);
 function dp(H,E,lead,free){const n=H.length,m=E.length,w=m+1,D=new Float32Array((n+1)*w),B=new Uint8Array((n+1)*w),ci=lead?.2:.8;
 for(let i=1;i<=n;i++){D[i*w]=D[(i-1)*w]+ci;B[i*w]=1}for(let j=1;j<=m;j++){D[j]=D[j-1]+1;B[j]=2}
@@ -289,7 +293,7 @@ const st=final?raw.length:(d.settled==null?Math.max(0,raw.length-3):d.settled);c
 raw.forEach((t,i)=>{if(t.id===bar||t.id===blank)return;T.push(t);if(i<st)lim=T.length});
 
 const H=T.slice(tfBase,final?T.length:lim);let pt=dual?EP.t:p;if(!H.length||pt>=W.length)return;
-if(tfLoc){if(H.length<10&&!final)return;const j=await tfLocate(H);if(j>=0){pt=j;if(dual)EP.t=j;else p=j;tfLoc=false;shareLoc('t',j)}else if(H.length>=30||final)tfLoc=false;else return}
+if(LOC.t){if(H.length<10&&!final)return;const j=await tfLocate(H);if(j>=0){pt=j;if(dual)EP.t=j;else p=j;LOC.t=false;shareLoc('t',j)}else if(H.length>=30||final)LOC.t=false;else return}
 const E=[],EW=[],wj=[],words=[],off=[];
 for(let j=pt;j<W.length&&words.length<30&&E.length<240;j++){const w=W[j],a=await refAyah(w.s0,w.v),x=a[w.i]||{u:[],f:[],loose:false};off.push(E.length);words.push(x);wj.push(j);x.u.forEach(id=>{E.push(id);EW.push(words.length-1)})}
 let best=dp(H,E,tfLead,true),pre=0,preKind='';const base=best.cost;
@@ -328,6 +332,83 @@ try{await tfListen()}catch(e){if(my===tfBootId&&on)tfFail(e,true);return}
 if(my===tfBootId&&on)$('msg').textContent='أستمع إليك…'}
 function tfStop(){tfBootId++;tfSid++;if(tfS){const s=tfS;tfS=null;tfQueue(true).then(()=>{flushMerge();save()});s.finish().catch(()=>{})}}
 $('tfdl').onclick=async()=>{const o=$('tfst');o.textContent='…';try{await initTF(m=>o.textContent=m);o.textContent='النموذج جاهز ✅'}catch(e){console.warn(e);o.textContent='تعذر التحميل'}};
+/* ===== Quran-ASR-Small (Abdou): letter-level CTC model that runs inside the page with onnxruntime-web ===== */
+const Q_HF='https://huggingface.co/Abdou/quran-asr-small/resolve/main/',ORT_B='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+let QM=null,QMP=null,lastQ=0,qScale=0,qDbg='',Qs=null,qBootId=0;
+/* Kaldi-compatible 80-bin log-mel filterbank (16 kHz, 25 ms / 10 ms, povey window, snip_edges=false) */
+const QF=(()=>{const NB=80,SR=16000,FL=400,FS=160,NF=512,LOW=20,HIGH=SR/2-400,PRE=.97;
+const mel=f=>1127*Math.log(1+f/700),win=new Float32Array(FL);for(let i=0;i<FL;i++)win[i]=Math.pow(.5-.5*Math.cos(2*Math.PI*i/(FL-1)),.85);
+const bins=NF/2+1,fb=[],dm=(mel(HIGH)-mel(LOW))/(NB+1);
+for(let b=0;b<NB;b++){const l=mel(LOW)+b*dm,c=l+dm,r=c+dm,w=new Float32Array(bins);for(let k=0;k<bins;k++){const m=mel(k*SR/NF);if(m>l&&m<r)w[k]=m<=c?(m-l)/(c-l):(r-m)/(r-c)}fb.push(w)}
+const cosT=new Float32Array(NF/2),sinT=new Float32Array(NF/2);for(let i=0;i<NF/2;i++){cosT[i]=Math.cos(2*Math.PI*i/NF);sinT[i]=-Math.sin(2*Math.PI*i/NF)}
+const rev=new Uint16Array(NF);for(let i=0;i<NF;i++){let r=0,x=i;for(let b=0;b<9;b++){r=(r<<1)|(x&1);x>>=1}rev[i]=r}
+const re=new Float32Array(NF),im=new Float32Array(NF);
+function fft(){for(let i=0;i<NF;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+for(let len=2;len<=NF;len<<=1){const h=len>>1,st=NF/len;for(let i=0;i<NF;i+=len)for(let k=0;k<h;k++){const c=cosT[k*st],s=sinT[k*st],a=i+k,b=a+h,tr=re[b]*c-im[b]*s,ti=re[b]*s+im[b]*c;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti}}}
+const EPS=1.1920929e-7;
+return function(x,scale){const n=x.length,T=Math.floor((n+FS/2)/FS);if(T<1)return{T:0,f:new Float32Array(0)};const out=new Float32Array(T*NB),fr=new Float32Array(FL);
+for(let t=0;t<T;t++){const st=t*FS+FS/2-FL/2;let mean=0;for(let i=0;i<FL;i++){let s=st+i;if(s<0)s=-s-1;if(s>=n)s=2*n-1-s;if(s<0)s=0;const v=x[s]*scale;fr[i]=v;mean+=v}mean/=FL;
+for(let i=0;i<FL;i++)fr[i]-=mean;for(let i=FL-1;i>0;i--)fr[i]-=PRE*fr[i-1];fr[0]-=PRE*fr[0];
+re.fill(0);im.fill(0);for(let i=0;i<FL;i++)re[i]=fr[i]*win[i];fft();
+const pw=new Float32Array(bins);for(let k=0;k<bins;k++)pw[k]=re[k]*re[k]+im[k]*im[k];
+for(let b=0;b<NB;b++){let e=0;const w=fb[b];for(let k=0;k<bins;k++)e+=w[k]*pw[k];out[t*NB+b]=Math.log(Math.max(e,EPS))}}
+return{T,f:out}}})();
+
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>rej(new Error('تعذر تحميل '+u));document.head.append(s)})}
+async function qFetch(name,say,bin){const url=Q_HF+name;let cache=null;try{cache=await caches.open('quran-q-v1');const m=await cache.match(url);if(m)return bin?await m.arrayBuffer():await m.text()}catch(e){}
+const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status+' '+name);
+if(!bin){const t=await r.text();try{cache&&await cache.put(url,new Response(t))}catch(e){}return t}
+const tot=+r.headers.get('content-length')||36e6,rd=r.body.getReader(),ch=[];let got=0;
+for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;say&&say('تحميل نموذج Quran-ASR '+ar(Math.min(99,Math.round(got/tot*100)))+'٪')}
+const buf=new Uint8Array(got);let o=0;for(const c of ch){buf.set(c,o);o+=c.length}
+try{cache&&await cache.put(url,new Response(buf.buffer))}catch(e){}return buf.buffer}
+function initQ(say){if(QM)return Promise.resolve(QM);if(QMP)return QMP;
+return QMP=(async()=>{if(!window.ort){say&&say('جارٍ تجهيز محرك Quran-ASR…');await loadScript(ORT_B+'ort.min.js')}
+ort.env.wasm.wasmPaths=ORT_B;ort.env.wasm.numThreads=1;
+const tk=await qFetch('tokens.txt',say,false),vocab=[];
+tk.split('\n').forEach((l,i)=>{const m=l.trim().split(/\s+/);if(!m[0])return;const hasId=m.length>1&&/^\d+$/.test(m[m.length-1]);vocab[hasId?+m[m.length-1]:i]=hasId?m.slice(0,-1).join(' '):m[0]});
+let blank=vocab.findIndex(t=>/^<(blk|blank|pad)>$/i.test(t||''));if(blank<0)blank=0;
+const buf=await qFetch('model.int8.onnx',say,true);say&&say('جارٍ تجهيز نموذج Quran-ASR…');
+const sess=await ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm']});
+qDbg='مدخلات: '+sess.inputNames.join(',')+' | مخرجات: '+sess.outputNames.join(',')+' | رموز: '+vocab.length;
+return QM={sess,vocab,blank}})().catch(e=>{QMP=null;throw e})}
+async function qDecode(x,scale){const {sess,vocab,blank}=QM,F=QF(x,scale);if(!F.T)return'';
+const feeds={};feeds[sess.inputNames[0]]=new ort.Tensor('float32',F.f,[1,F.T,80]);
+if(sess.inputNames[1])feeds[sess.inputNames[1]]=new ort.Tensor('int64',BigInt64Array.from([BigInt(F.T)]),[1]);
+const out=await sess.run(feeds),lp=out[sess.outputNames[0]],V=lp.dims[lp.dims.length-1],Tn=lp.data.length/V,d=lp.data;let prev=-1,txt='';
+for(let t=0;t<Tn;t++){let b=0,bv=-1e30;for(let v=0;v<V;v++){const z=d[t*V+v];if(z>bv){bv=z;b=v}}if(b!==prev&&b!==blank)txt+=vocab[b]||'';prev=b}
+return txt.replace(/▁/g,' ').replace(/\s+/g,' ').trim()}
+/* the scale of the samples (±1 or ±32768) is not stated in the model card: try both on the first speech and keep the one that matches the page */
+async function qDecodeAuto(x){if(qScale)return qDecode(x,qScale);
+const [a,b]=PR[curPage],pw=new Set();for(let j=a;j<b;j++)pw.add(W[j].n);
+const sc=t=>norm(t).split(' ').filter(w=>pw.has(w)).length;
+const t1=await qDecode(x,1),t2=await qDecode(x,32768),s1=sc(t1),s2=sc(t2);qDbg+=' | معايرة: '+s1+'/'+s2;
+if(Math.max(s1,s2)>=2)qScale=s2>s1?32768:1;return s2>s1?t2:t1}
+function qFeed(text,all){const sl=last,su=used,sR=restarted;last=text;used=Qs.used;restarted=false;enter('q');try{sync0(all)}finally{Qs.used=used;leave('q');last=sl;used=su;restarted=sR}}
+function qStartAudio(){const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),src=ctx.createMediaStreamSource(sharedStream),proc=ctx.createScriptProcessor(4096,1,1),ratio=ctx.sampleRate/16000;
+const s=Qs={on:true,ctx,src,proc,chunks:[],len:0,off:0,prev:0,nf:.01,lastSp:0,hasSp:false,busy:false,used:0,timer:null};
+proc.onaudioprocess=e=>{if(!s.on)return;const x=e.inputBuffer.getChannelData(0),ext=new Float32Array(x.length+1);ext[0]=s.prev;ext.set(x,1);s.prev=x[x.length-1];
+const o=[];let q=s.off;while(q<ext.length-1){const i=Math.floor(q),f=q-i;o.push(ext[i]*(1-f)+ext[i+1]*f);q+=ratio}s.off=q-(ext.length-1);
+let r=0;for(let i=0;i<x.length;i++)r+=x[i]*x[i];r=Math.sqrt(r/x.length);s.nf=Math.min(r,s.nf*1.01+1e-6);
+if(r>Math.max(.012,s.nf*3)){s.lastSp=Date.now();s.hasSp=true}
+const a=Float32Array.from(o);s.chunks.push(a);s.len+=a.length;
+if(!s.hasSp)while(s.len>6400&&s.chunks.length>1&&s.len-s.chunks[0].length>=6400){s.len-=s.chunks.shift().length}};
+src.connect(proc);proc.connect(ctx.destination);s.timer=setInterval(qTick,900);ctx.resume&&ctx.resume().catch(()=>{})}
+function qJoin(s){const a=new Float32Array(s.len);let o=0;for(const c of s.chunks){a.set(c,o);o+=c.length}return a}
+async function qTick(final){const s=Qs;if(!s||!s.on||s.busy||!s.hasSp||!QM)return;
+const silent=Date.now()-s.lastSp>900,force=s.len>12*16000;if(s.len<12000&&!final)return;
+s.busy=true;try{const n0=s.len,x=qJoin(s),text=await qDecodeAuto(x),fin=silent||force||final===true;
+if(text){lastQ=Date.now();SN.q++;dead.q=false;eerr.q='';noteFirst();if(!ACT.g)$('heard').firstChild.textContent=text}
+if(text||fin)qFeed(text,fin);
+if(fin){let drop=n0;while(drop>0&&s.chunks.length){const c=s.chunks[0];if(c.length<=drop){drop-=c.length;s.len-=c.length;s.chunks.shift()}else{s.chunks[0]=c.subarray(drop);s.len-=drop;drop=0}}s.used=0;s.hasSp=Date.now()-s.lastSp<900&&s.len>0&&false}}
+catch(e){console.warn('Q',e);eerr.q=String(e&&e.message||e).slice(0,100);dead.q=true;qDbg+=' | خطأ: '+eerr.q}
+finally{s.busy=false}}
+async function qBoot(){const my=++qBootId;
+try{await initQ(m=>{if(on)$('msg').textContent=m})}catch(e){if(my===qBootId&&on){dead.q=true;eerr.q=String(e&&e.message||e).slice(0,100);$('msg').textContent='تعذر تشغيل Quran-ASR: '+eerr.q}return}
+if(my!==qBootId||!on||!sharedStream)return;qStartAudio();if(on&&!ACT.g&&!ACT.t)$('msg').textContent='أستمع إليك…'}
+function qStop(){qBootId++;const s=Qs;if(!s||!s.on)return;s.on=false;clearInterval(s.timer);try{s.proc.disconnect();s.src.disconnect();s.ctx.close().catch(()=>{})}catch(e){}
+if(s.hasSp&&s.len>8000&&QM){s.on=true;qTick(true).then(()=>{s.on=false;flushMerge();save()})}}
+$('qdl').onclick=async()=>{const o=$('qst');o.textContent='…';try{await initQ(m=>o.textContent=m);o.textContent='النموذج جاهز ✅'}catch(e){console.warn(e);o.textContent='تعذر التحميل: '+String(e&&e.message||e).slice(0,80)}};
 /* navigation and search */
 function view(reading){if(!reading){stop();search()}$('home').hidden=reading;$('reader').hidden=!reading;$('bar').hidden=!reading;$('back').hidden=!reading;$('gear').hidden=!reading;$('ind').hidden=!reading;$('opts').hidden=true;$('credit').hidden=reading;$('share').hidden=reading;if(!standalone)$('install').hidden=reading;closeSheet();document.body.classList.toggle('reading',reading);if(!reading)$('title').textContent='سَمِّعْ';scrollTo(0,0);layout()}
 const ids=()=>Object.keys(D.s).map(Number);
