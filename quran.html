@@ -333,7 +333,7 @@ if(my===tfBootId&&on)$('msg').textContent='أستمع إليك…'}
 function tfStop(){tfBootId++;tfSid++;if(tfS){const s=tfS;tfS=null;tfQueue(true).then(()=>{flushMerge();save()});s.finish().catch(()=>{})}}
 $('tfdl').onclick=async()=>{const o=$('tfst');o.textContent='…';try{await initTF(m=>o.textContent=m);o.textContent='النموذج جاهز ✅'}catch(e){console.warn(e);o.textContent='تعذر التحميل'}};
 /* ===== Quran-ASR-Small (Abdou): letter-level CTC model that runs inside the page with onnxruntime-web ===== */
-const Q_HF='https://huggingface.co/Abdou/quran-asr-small/resolve/main/',ORT_B='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+const Q_HF='https://huggingface.co/Abdou/quran-asr-small/resolve/main/';let ORT_B='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 let QM=null,QMP=null,lastQ=0,qScale=0,qDbg='',Qs=null,qBootId=0;
 /* Kaldi-compatible 80-bin log-mel filterbank (16 kHz, 25 ms / 10 ms, povey window, snip_edges=false) */
 const QF=(()=>{const NB=80,SR=16000,FL=400,FS=160,NF=512,LOW=20,HIGH=SR/2-400,PRE=.97;
@@ -354,7 +354,10 @@ const pw=new Float32Array(bins);for(let k=0;k<bins;k++)pw[k]=re[k]*re[k]+im[k]*i
 for(let b=0;b<NB;b++){let e=0;const w=fb[b];for(let k=0;k<bins;k++)e+=w[k]*pw[k];out[t*NB+b]=Math.log(Math.max(e,EPS))}}
 return{T,f:out}}})();
 
-function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>rej(new Error('تعذر تحميل '+u));document.head.append(s)})}
+function loadScript(u,co){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;if(co)s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>{s.remove();rej(new Error('تعذر تحميل '+u))};document.head.append(s)})}
+const ORT_HOSTS=['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/','https://fastly.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/','https://unpkg.com/onnxruntime-web@1.20.1/dist/','https://gcore.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/'];
+async function loadOrt(){const errs=[];for(const h of ORT_HOSTS)for(const co of [true,false]){try{await loadScript(h+'ort.min.js',co);if(window.ort)return h}catch(e){errs.push(e.message)}}
+throw new Error('تعذر تحميل محرك ONNX من أي مصدر. تأكد من الاتصال بالإنترنت وأوقف مانع الإعلانات/VPN لهذه الصفحة ثم أعد المحاولة.')}
 async function qFetch(name,say,bin){const url=Q_HF+name;let cache=null;try{cache=await caches.open('quran-q-v1');const m=await cache.match(url);if(m)return bin?await m.arrayBuffer():await m.text()}catch(e){}
 const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status+' '+name);
 if(!bin){const t=await r.text();try{cache&&await cache.put(url,new Response(t))}catch(e){}return t}
@@ -363,7 +366,7 @@ for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=valu
 const buf=new Uint8Array(got);let o=0;for(const c of ch){buf.set(c,o);o+=c.length}
 try{cache&&await cache.put(url,new Response(buf.buffer))}catch(e){}return buf.buffer}
 function initQ(say){if(QM)return Promise.resolve(QM);if(QMP)return QMP;
-return QMP=(async()=>{if(!window.ort){say&&say('جارٍ تجهيز محرك Quran-ASR…');await loadScript(ORT_B+'ort.min.js')}
+return QMP=(async()=>{if(!window.ort){say&&say('جارٍ تجهيز محرك Quran-ASR…');ORT_B=await loadOrt()}
 ort.env.wasm.wasmPaths=ORT_B;ort.env.wasm.numThreads=1;
 const tk=await qFetch('tokens.txt',say,false),vocab=[];
 tk.split('\n').forEach((l,i)=>{const m=l.trim().split(/\s+/);if(!m[0])return;const hasId=m.length>1&&/^\d+$/.test(m[m.length-1]);vocab[hasId?+m[m.length-1]:i]=hasId?m.slice(0,-1).join(' '):m[0]});
