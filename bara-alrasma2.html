@@ -16,7 +16,7 @@
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}*{scroll-behavior:auto!important}}
 .logo>span:first-child{display:grid;place-items:center}.hero-icon svg{width:56px;height:56px;margin:4px 0 10px}.rank{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#f5e6cb;line-height:1;font-weight:850}.score:first-of-type .rank{background:#f6d57c}
 
-.lan-cta{margin-top:8px}.lan-steps{line-height:1.6}.lan-sheet{width:min(calc(100% - 24px),440px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:15px;box-shadow:0 12px 44px #24213c42;font:inherit}.lan-sheet::backdrop{background:#25263d9c}.lan-sheet h2{margin:0 0 6px}.lan-sheet p{margin:4px 0 10px}.lan-sheet .btn{margin-top:7px}.lan-code{display:grid;place-items:center;margin:10px auto;background:white;border-radius:9px;max-width:320px}.lan-code canvas{display:block;width:min(100%,315px);height:auto;aspect-ratio:1/1;border:0;border-radius:0;box-shadow:none;touch-action:auto;image-rendering:pixelated}.lan-scan video{width:100%;max-height:260px;background:#232841;border-radius:12px;object-fit:contain}.lan-sheet textarea{display:block;resize:vertical;width:100%;min-height:55px;padding:8px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);font-size:16px}.lan-sheet summary{cursor:pointer;margin-block:10px}.lan-sheet [hidden]{display:none!important}.lan-sheet .muted{line-height:1.45}
+.lan-cta{margin-top:8px}.lan-steps{line-height:1.6}.lan-sheet{width:min(calc(100% - 24px),440px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:15px;box-shadow:0 12px 44px #24213c42;font:inherit}.lan-sheet::backdrop{background:#25263d9c}.lan-sheet h2{margin:0 0 6px}.lan-sheet p{margin:4px 0 10px}.lan-sheet .btn{margin-top:7px}.lan-code{display:grid;place-items:center;margin:10px auto;background:white;border-radius:9px;max-width:350px}.lan-code canvas{display:block;width:min(100%,350px);height:auto;aspect-ratio:1/1;border:0;border-radius:0;box-shadow:none;touch-action:auto;image-rendering:pixelated}.lan-qr-pages{text-align:center}.lan-scan video{width:min(100%,280px);display:block;margin-inline:auto;aspect-ratio:1;max-height:280px;background:#232841;border-radius:12px;object-fit:cover}.lan-sheet textarea{display:block;resize:vertical;width:100%;min-height:55px;padding:8px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);font-size:16px}.lan-sheet summary{cursor:pointer;margin-block:10px}.lan-sheet [hidden]{display:none!important}.lan-sheet .muted{line-height:1.45}
 </style>
 </head>
 <body>
@@ -216,7 +216,8 @@ function leave(confirmLeave=true){
 function readHost(){try{return JSON.parse(sessionStorage.getItem(HOST_SAVE))}catch{return null}}
 function forgetHost(){try{sessionStorage.removeItem(HOST_SAVE)}catch{}}
 function saveHost(){
-  if(role!=='host'||!model||transport==='lan')return;
+  if(role!=='host'||!model)return;
+  if(transport==='lan'){lanRemember();return;}
   const h=model;
   try{sessionStorage.setItem(HOST_SAVE,JSON.stringify({code,name,at:hostGap||Date.now(),room:{...h,
     players:h.players.map(({conn,last,modern,...p})=>p),ready:[...h.ready],votes:[...h.votes]}}))}catch{}
@@ -746,41 +747,157 @@ async function copy(value,isLink){
   catch{ const field=document.createElement('textarea');field.value=value;field.style.cssText='position:fixed;left:-200vw';app.append(field);field.select();let ok=false;try{ok=document.execCommand('copy')}catch{}field.remove();if(!ok){prompt('انسخ الكود أو الرابط:',value);return;}inviteNote=isLink?'الرابط اننسخ ✓':'الكود اننسخ ✓';}
   if($('copy-status'))$('copy-status').textContent=inviteNote;
 }
-// Local-only mode: stock WebRTC, no broker, no STUN/TURN, and no SDP rewriting.
-const lanSheet=$('lan-sheet'), LAN_TAG='B2L1.', LAN_MAX=2400, LAN_SDP=14000, LAN_PAIR_WAIT=150000;
+// Local-only mode: direct WebRTC, no broker/STUN/TURN. The wire format is lossless.
+const lanSheet=$('lan-sheet'), LAN_TAG='B2L2.', LAN_OLD='B2L1.', LAN_PART='B2Q2.', LAN_MAX=5000, LAN_SDP=14000;
+const LAN_PAIR_WAIT=10*60000, LAN_QR_SIZE=290, LAN_PART_SIZE=LAN_QR_SIZE-20, LAN_SLOT='bara2-lan-pair-v2';
+const LAN_ALPHA='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$%*+-./:';
+// Frozen dictionary for version 2. All browser-specific SDP fields survive byte for byte.
+const LAN_DICT=new TextEncoder().encode([
+  'v=0','o=-  2 IN IP4 127.0.0.1','o=-  0 IN IP4 127.0.0.1','s=-','t=0 0','a=group:BUNDLE 0','a=extmap-allow-mixed','a=msid-semantic: WMS',
+  'm=application 9 UDP/DTLS/SCTP webrtc-datachannel','m=application 9 DTLS/SCTP 5000','c=IN IP4 0.0.0.0','c=IN IP6 ::',
+  'a=candidate: 1 udp 2113937151 .local  typ host generation 0 network-cost 999','a=candidate: 1 UDP 2122252543 .local  typ host',
+  'a=candidate: 1 tcp 1518280447 .local 9 typ host tcptype active generation 0 network-cost 999',
+  'a=end-of-candidates','a=ice-ufrag:','a=ice-pwd:','a=ice-options:trickle','a=fingerprint:sha-256 ',
+  'a=setup:actpass','a=setup:active','a=setup:passive','a=mid:0','a=sctp-port:5000','a=sctpmap:5000 webrtc-datachannel 1024','a=max-message-size:262144','a=max-message-size:65536',''
+].join('\r\n'));
 let transport='internet', lanRoom='', lanPending=null, lanScanToken=0, lanStream=null, lanScanFrame=0, lanResumeUntil=0, lanResumeTimer=0, lanGuestWatch=0;
+let lanFlow=null,lanPieces=null;
 function lanHome(){return header('لعب محلي')+status()+`<section class="card"><h1>العبوا بنفس المكان بدون إنترنت</h1>
 <ol class="lan-steps"><li>افتحوا هالصفحة على كل تلفون قبل ما ينقطع الإنترنت، وخلوها مفتوحة.</li><li>شبّكوا كل التلفونات بنفس الواي فاي، أو شغّل الهوتسبوت من إعدادات تلفونك وخلي الكل يشبك عليه.</li><li>صاحب الغرفة بيفتح رمز QR لكل لاعب. اللاعب بمسحه وبفرجيه رمز الرد. لما صاحب الغرفة يمسح الرد، بينضم اللاعب.</li></ol>
 <p class="muted">بعض الشبكات أو نقاط الاتصال بتعزل الأجهزة عن بعض. إذا ما اتصلتوا، جرّبوا شبكة مشتركة ثانية. افتحوا اللعبة بمتصفح التلفون إذا الكاميرا ما اشتغلت داخل التطبيق.</p>
 ${btn('أنشئ غرفة محلية','lan-create','green')}${btn('انضم لغرفة محلية','lan-join','blue')}${btn('رجوع','home','ghost')}</section>`;}
 function lanInviteCard(host,n){return `<section class="card center room-card"><h2>غرفة محلية</h2>${host?`<p class="muted">اعمل رمز QR جديد لكل لاعب. لازم تكونوا على نفس الشبكة.</p>${n<10?btn('أضف لاعب بـ QR','lan-invite','blue'):''}`:`<p class="muted">خلي هالصفحة مفتوحة وإنت على نفس الشبكة مع صاحب الغرفة.</p>`}</section>`;}
 function lanId(){return randomKey().slice(0,16);}
+function lanBase44(bytes){
+  let s='';for(let i=0;i<bytes.length;i+=2){
+    if(i+1===bytes.length){const x=bytes[i];s+=LAN_ALPHA[x%44]+LAN_ALPHA[Math.floor(x/44)];break;}
+    const x=256*bytes[i]+bytes[i+1];s+=LAN_ALPHA[x%44]+LAN_ALPHA[Math.floor(x/44)%44]+LAN_ALPHA[Math.floor(x/1936)];
+  }return s;
+}
+function lanUnbase44(s){
+  if(!s.length||s.length%3===1)throw Error('code');const bytes=new Uint8Array(Math.floor(s.length*2/3));
+  for(let i=0,j=0;i<s.length;i+=3){
+    const a=LAN_ALPHA.indexOf(s[i]),b=LAN_ALPHA.indexOf(s[i+1]),c=i+2<s.length?LAN_ALPHA.indexOf(s[i+2]):0;
+    if(Math.min(a,b,c)<0)throw Error('code');const x=a+44*b+1936*c;
+    if(i+2===s.length){if(x>255)throw Error('code');bytes[j++]=x;}
+    else{if(x>65535)throw Error('code');bytes[j++]=x>>8;bytes[j++]=x&255;}
+  }return bytes;
+}
+function lanPackSdp(sdp){
+  const enc=new TextEncoder(), buf=[];
+  // This is hex packing, not a change to the certificate fingerprint or ICE candidate.
+  const re=/\x1f|(^|\r\n)(a=fingerprint:sha-256 )((?:[0-9A-F]{2}:){31}[0-9A-F]{2})(?=\r\n|$)| ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?=\.local )/g;
+  const append=x=>{for(const b of enc.encode(x))buf.push(b);};let end=0;
+  for(const m of sdp.matchAll(re)){
+    append(sdp.slice(end,m.index));end=m.index+m[0].length;
+    if(m[3]){append(m[1]+m[2]);buf.push(31,1,...m[3].split(':').map(x=>parseInt(x,16)));}
+    else if(m[4]){append(' ');buf.push(31,2,...m[4].replaceAll('-','').match(/../g).map(x=>parseInt(x,16)));}
+    else buf.push(31,0);
+  }
+  append(sdp.slice(end));return Uint8Array.from(buf);
+}
+function lanUnpackSdp(data){
+  const dec=new TextDecoder('utf-8',{fatal:true});let s='',end=0;
+  for(let i=0;i<data.length;i++)if(data[i]===31){
+    s+=dec.decode(data.subarray(end,i));const type=data[++i],size=type===1?32:type===2?16:0;
+    if(i+size>=data.length||(type!==0&&!size))throw Error('code');
+    if(type===0)s+='\x1f';
+    else{
+      const hex=Array.from(data.subarray(i+1,i+1+size),x=>x.toString(16).padStart(2,'0'));
+      s+=type===1?hex.join(':').toUpperCase():hex.join('').replace(/^(........)(....)(....)(....)(............)$/,'$1-$2-$3-$4-$5');i+=size;
+    }end=i+1;
+  }
+  s+=dec.decode(data.subarray(end));if(s.length>LAN_SDP)throw Error('long');return s;
+}
 function lanEncode(kind,p,desc){
-  const data=new TextEncoder().encode(JSON.stringify([kind,p.room,p.id,desc.sdp]));
-  if(data.length>LAN_SDP)throw Error('long');
-  const bytes=BaraQR.zip(data);let raw='';for(const b of bytes)raw+=String.fromCharCode(b);
-  const out=LAN_TAG+btoa(raw).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+  if(desc.sdp.length>LAN_SDP)throw Error('long');const data=lanPackSdp(desc.sdp);if(data.length>LAN_SDP)throw Error('long');
+  const compressed=BaraQR.zip(data,{dictionary:LAN_DICT});const bytes=new Uint8Array(17+compressed.length);
+  bytes[0]=kind==='offer'?0:1;
+  const hex=p.room+p.id;for(let i=0;i<16;i++)bytes[i+1]=parseInt(hex.slice(i*2,i*2+2),16);
+  bytes.set(compressed,17);const out=LAN_TAG+lanBase44(bytes);
   if(out.length>LAN_MAX)throw Error('long');return out;
 }
+function lanInflate(bytes,opts={}){
+  // fflate caps writes to the supplied buffer. Allocate one sentinel byte over our limit.
+  const data=BaraQR.unzip(bytes,{...opts,out:new Uint8Array(LAN_SDP+1)});
+  if(data.length>LAN_SDP)throw Error('long');return data;
+}
 function lanDecode(raw,kind){
-  const text=String(raw).trim();
-  if(text.length>LAN_MAX||!text.startsWith(LAN_TAG)||!/^[A-Za-z0-9_-]+$/.test(text.slice(LAN_TAG.length)))throw Error('code');
-  const bytes=Uint8Array.from(atob(text.slice(LAN_TAG.length).replaceAll('-','+').replaceAll('_','/')),ch=>ch.charCodeAt(0));
-  const data=BaraQR.unzip(bytes,{out:new Uint8Array(LAN_SDP+1)});if(data.length>LAN_SDP)throw Error('long');
-  const tuple=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));
-  if(!Array.isArray(tuple)||tuple.length!==4)throw Error('code');
-  const [type,room,id,sdp]=tuple;
+  const text=String(raw).trim();if(text.length>LAN_MAX)throw Error('long');
+  let type,room,id,sdp;
+  if(text.startsWith(LAN_TAG)){
+    const bytes=lanUnbase44(text.slice(LAN_TAG.length));if(bytes.length<19)throw Error('code');
+    type=bytes[0]===0?'offer':bytes[0]===1?'answer':'';if(kind!==type)throw Error('code');
+    const hex=Array.from(bytes.subarray(1,17),x=>x.toString(16).padStart(2,'0')).join('');room=hex.slice(0,16);id=hex.slice(16);
+    sdp=lanUnpackSdp(lanInflate(bytes.subarray(17),{dictionary:LAN_DICT}));
+  }else if(text.startsWith(LAN_OLD)&&/^[A-Za-z0-9_-]+$/.test(text.slice(LAN_OLD.length))){
+    const bytes=Uint8Array.from(atob(text.slice(LAN_OLD.length).replaceAll('-','+').replaceAll('_','/')),ch=>ch.charCodeAt(0));
+    const tuple=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(lanInflate(bytes)));if(!Array.isArray(tuple)||tuple.length!==4)throw Error('code');[type,room,id,sdp]=tuple;
+  }else throw Error('code');
   if(type!==kind||typeof room!=='string'||typeof id!=='string'||!/^[0-9a-f]{16}$/.test(room)||!/^[0-9a-f]{16}$/.test(id)||typeof sdp!=='string'||!sdp.startsWith('v=0\r\n')||!sdp.includes('\r\nm=application ')||/\r\nm=(?!application )/.test(sdp))throw Error('code');
-  return {room,id,desc:{type:kind,sdp}};
+  return {room,id,desc:{type:kind,sdp},text};
+}
+function lanParts(p){
+  if(p.text.length<=LAN_QR_SIZE)return [p.text];
+  const parts=p.text.match(new RegExp(`.{1,${LAN_PART_SIZE}}`,'g'));
+  // A short per-invite label prevents mixing pages from different invites.
+  const key=p.id.slice(0,10).toUpperCase(),side=p.side==='host'?'O':'A';
+  return parts.map((s,i)=>`${LAN_PART}${side}${key}.${i.toString(36).toUpperCase()}${parts.length.toString(36).toUpperCase()}.${s}`);
+}
+function lanAcceptPart(raw,kind){
+  const m=/^B2Q2\.([OA])([0-9A-F]{10})\.([0-9A-Z])([0-9A-Z])\.(.+)$/.exec(raw);
+  if(!m||raw.length>LAN_QR_SIZE||m[1]!== (kind==='offer'?'O':'A')||Array.from(m[5]).some(c=>!LAN_ALPHA.includes(c)))throw Error('code');
+  const key=m[2],i=parseInt(m[3],36),n=parseInt(m[4],36);
+  if(n<2||n>Math.ceil(LAN_MAX/LAN_PART_SIZE)||i>=n||(i<n-1&&m[5].length!==LAN_PART_SIZE))throw Error('code');
+  if(kind==='answer'&&key!==lanPending?.id.slice(0,10).toUpperCase())throw Error('code');
+  if(lanPieces?.key!==key||lanPieces.total!==n)lanPieces={key,total:n,items:new Map()};
+  const {items}=lanPieces;if(items.has(i)&&items.get(i)!==m[5])throw Error('code');items.set(i,m[5]);
+  if(items.size<n){lanNotice(`تم مسح ${items.size} من ${n}. امسح باقي الأجزاء من نفس الرمز.`);return null;}
+  const full=Array.from({length:n},(_,j)=>items.get(j)).join('');lanPieces=null;return full;
+}
+// Persist only within this tab, and only while pairing. A new document cannot
+// resurrect a WebRTC connection. Rebuild it from the saved step instead.
+function lanRemember(){
+  if(transport!=='lan'||!lanFlow||lanFlow.until<=Date.now())return;
+  const saved={...lanFlow,role,name,room:lanRoom,key:role==='guest'?resumeKey:'',resumeUntil:lanResumeUntil};
+  if(role==='host'&&model)saved.model={...model,players:model.players.map(({conn,last,modern,...p})=>p),ready:[...model.ready],votes:[...model.votes]};
+  try{sessionStorage.setItem(LAN_SLOT,JSON.stringify(saved));}catch{}
+}
+function lanStep(step,extra={}){
+  lanFlow={...lanFlow,until:lanFlow?.until||Date.now()+LAN_PAIR_WAIT,step,...extra};lanRemember();
+}
+function lanForget(){lanFlow=null;try{sessionStorage.removeItem(LAN_SLOT);}catch{}}
+function restoreLan(){
+  if(code)return false;
+  let s;try{s=JSON.parse(sessionStorage.getItem(LAN_SLOT));}catch{}
+  if(!s||!Number.isFinite(s.until)||s.until<=Date.now()||s.until>Date.now()+LAN_PAIR_WAIT||!cleanName(s.name)||!['host','guest'].includes(s.role)){lanForget();return false;}
+  if(s.role==='host'){
+    if(!/^[0-9a-f]{16}$/.test(s.room)||!Array.isArray(s.model?.players)||!Array.isArray(s.model?.strokes)||!Array.isArray(s.model?.ready)||!Array.isArray(s.model?.votes)){lanForget();return false;}
+    const h=s.model;h.ready=new Set(h.ready);h.votes=new Map(h.votes);
+    h.players.forEach((p,i)=>{if(i&&p.on)p.until=Date.now()+GRACE;p.conn=null;p.on=i===0;});
+    transport='lan';role='host';name=cleanName(s.name);route='room';network='online';me=0;lanRoom=s.room;model=h;freezeStroke();board=[...h.strokes];
+    msg='رجعت على الغرفة. الصفحة تحمّلت من جديد، فجهّزنا رمز جديد. رموز الربط القديمة ما بتشتغل.';
+    publish();hostPulse=later(tickHost,PULSE);void lanOffer(true);return true;
+  }
+  if(!/^[0-9a-f]{32}$/.test(s.key)){lanForget();return false;}
+  transport='lan';role='guest';name=cleanName(s.name);route='room';network='connecting';resumeKey=s.key;
+  lanRoom=/^[0-9a-f]{16}$/.test(s.room)?s.room:'';lanResumeUntil=s.resumeUntil>Date.now()?s.resumeUntil:0;
+  render();
+  if(s.step==='guest-answer'&&typeof s.offer==='string'){
+    try{const q=lanDecode(s.offer,'offer');if(!lanHasPath(q.desc))throw Error('path');void lanAnswer(q,true);return true;}catch{}
+  }
+  lanScanPanel('offer');const input=$('lan-input');
+  if(typeof s.draft==='string'&&s.draft.length<=LAN_MAX&&s.draft){input.value=s.draft;input.closest('details').open=true;lanStep('guest-scan',{draft:s.draft});}
+  lanNotice('رجعنا لشاشة الربط. الصق نص الربط أو افتح الكاميرا.');return true;
 }
 function lanStopScan(){
   lanScanToken++;cancelAnimationFrame(lanScanFrame);lanScanFrame=0;
   if(lanStream){for(const t of lanStream.getTracks())t.stop();lanStream=null;}
   const video=lanSheet.querySelector('video');if(video){video.srcObject=null;video.hidden=true;}
 }
-function lanCloseSheet(){lanStopScan();if(lanSheet.open)lanSheet.close();lanSheet.replaceChildren();}
+function lanCloseSheet(){lanStopScan();lanPieces=null;lanSheet.dataset.want='';if(lanSheet.open)lanSheet.close();lanSheet.replaceChildren();}
 function lanResetPending(){
-  lanCloseSheet();const p=lanPending;lanPending=null;
+  lanCloseSheet();lanForget();const p=lanPending;lanPending=null;
   if(p){clearLater(p.expiry);try{p.conn?.close();p.pc?.close()}catch{}}
 }
 function lanStop(){lanResetPending();lanRoom='';lanResumeUntil=0;lanResumeTimer=0;lanGuestWatch=0;}
@@ -789,21 +906,35 @@ function lanPanel(title,note,body=''){
   lanStopScan();lanSheet.innerHTML=`<h2 id="lan-title">${esc(title)}</h2><p class="muted">${esc(note)}</p><p id="lan-note" class="notice" role="status" hidden></p>${body}${lanBtn('إلغاء','lan-close','ghost')}`;
   if(!lanSheet.open)lanSheet.showModal();
 }
+const lanCanShare=()=>typeof navigator.share==='function';
 const lanBtn=(text,action,style)=>`<button type="button" class="btn ${style||''}" data-lan="${action}">${text}</button>`;
 function lanCodePanel(p,title,note,scanAnswer){
-  lanPanel(title,note,`<div class="lan-code" id="lan-symbol" role="img" aria-label="${scanAnswer?'رمز بدء الاتصال':'رمز الرد'}"></div>${scanAnswer?lanBtn('امسح رمز رد اللاعب','scan-answer','blue'):''}<details><summary>بديل بدون كاميرا: اعرض أو انسخ نص الربط</summary><textarea readonly dir="ltr" id="lan-code" aria-label="نص الربط"></textarea>${lanBtn('انسخ نص الربط','copy','ghost')}</details>`);
-  $('lan-code').value=p.text;
+  p.parts=lanParts(p);p.part=0;
+  lanPanel(title,note,`<div class="lan-code" id="lan-symbol" role="img" aria-label="${scanAnswer?'رمز بدء الاتصال':'رمز الرد'}"></div>
+  ${p.parts.length>1?`<div class="lan-qr-pages"><p id="lan-qr-page" role="status"></p><div class="row">${lanBtn('الجزء السابق','prev-qr','ghost')}${lanBtn('الجزء التالي','next-qr','blue')}</div></div>`:''}
+  ${scanAnswer?lanBtn('استقبل رد اللاعب','scan-answer','blue'):''}<details><summary>بديل بدون كاميرا: ${lanCanShare()?'نسخ أو مشاركة نص الربط':'نسخ نص الربط'}</summary><textarea readonly dir="ltr" id="lan-code" aria-label="نص الربط" spellcheck="false"></textarea><div class="row">${lanBtn('انسخ النص','copy','blue')}${lanCanShare()?lanBtn('شارك النص','share','ghost'):''}</div><p class="muted">تقدر تبدّل للتطبيق الثاني وترجع لنفس التبويب.</p></details>`);
+  $('lan-code').value=p.text;lanDrawCode(p);
+}
+function lanDrawCode(p){
   try{
-    const bits=BaraQR.encode(p.text,'raw',{ecc:'medium',border:4,scale:1});const cv=document.createElement('canvas');const n=bits.length, px=Math.max(2,Math.floor(315/n));
+    const bits=BaraQR.encode(p.parts[p.part],'raw',{ecc:'medium',border:4,scale:1}), cv=document.createElement('canvas'), n=bits.length, px=8;
     cv.width=cv.height=n*px;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#000';
     for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(bits[y][x])ctx.fillRect(x*px,y*px,px,px);
-    $('lan-symbol').append(cv);
-  }catch{lanNotice('الرمز كبير على QR. استخدم نص الربط بدل الكاميرا.');}
+    $('lan-symbol').replaceChildren(cv);
+    const label=$('lan-qr-page');if(label){
+      label.textContent=`الجزء ${p.part+1} من ${p.parts.length}. بعد مسحه، اعرض الجزء التالي.`;
+      lanSheet.querySelector('[data-lan="prev-qr"]').disabled=p.part===0;
+      lanSheet.querySelector('[data-lan="next-qr"]').disabled=p.part===p.parts.length-1;
+    }
+  }catch{lanNotice('ما قدرنا نعرض الرمز. استخدم نص الربط بدل الكاميرا.');}
 }
 function lanScanPanel(kind){
-  lanPanel(kind==='offer'?'امسح رمز صاحب الغرفة':'امسح رمز رد اللاعب',kind==='offer'?'خلّي صاحب الغرفة يفتح رمز جديد إلك. بعد المسح اعرض له رمز الرد.':'وجّه الكاميرا على رمز الرد الظاهر على تلفون اللاعب.',
-    `<div class="lan-scan"><video id="lan-video" muted playsinline autoplay hidden></video>${lanBtn('افتح الكاميرا','camera','blue')}</div><details><summary>بديل بدون كاميرا: الصق نص الربط</summary><textarea id="lan-input" dir="ltr" maxlength="${LAN_MAX}" aria-label="نص الربط"></textarea>${lanBtn('استخدم نص الربط','paste','blue')}</details>`);
-  lanSheet.dataset.want=kind;
+  lanPieces=null;
+  lanPanel(kind==='offer'?'امسح رمز صاحب الغرفة':'استقبل رد اللاعب',kind==='offer'?'خلّي صاحب الغرفة يفتح رمز جديد إلك. بعد المسح اعرض له رمز الرد.':'امسح رمز اللاعب أو الصق نص الرد اللي بعثه إلك.',
+    `<div class="lan-scan"><video id="lan-video" muted playsinline autoplay hidden></video>${lanBtn('افتح الكاميرا','camera','blue')}</div><details><summary>بديل بدون كاميرا: الصق نص الربط</summary><textarea id="lan-input" dir="ltr" maxlength="${LAN_MAX}" aria-label="نص الربط" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="row">${navigator.clipboard?.readText?lanBtn('الصق من الحافظة','clipboard','ghost'):''}${lanBtn('استخدم النص','paste','blue')}</div></details>${kind==='answer'?lanBtn('ارجع لرمز الربط','show-offer','ghost'):''}`);
+  lanSheet.dataset.want=kind;lanSheet.scrollTop=0;
+  if(kind==='offer')lanStep('guest-scan',{draft:'',offer:''});
+  if(kind==='answer')lanStep('host-scan',{draft:''});
 }
 async function lanStartScan(){
   if(!navigator.mediaDevices?.getUserMedia){lanNotice('الكاميرا مش متاحة هون. افتح الصفحة بمتصفح التلفون، أو استخدم نص الربط.');return;}
@@ -816,10 +947,12 @@ async function lanStartScan(){
     const read=stamp=>{
       if(token!==lanScanToken)return;
       if(stamp-at>230&&video.readyState>=2&&video.videoWidth){
-        at=stamp;const w=video.videoWidth,h=video.videoHeight;const cut=Math.floor(Math.min(w,h)*.9);const size=Math.min(720,cut);canvas.width=canvas.height=size;
+        at=stamp;const w=video.videoWidth,h=video.videoHeight;const cut=Math.min(w,h);const size=Math.min(720,cut);canvas.width=canvas.height=size;
         ctx.drawImage(video,(w-cut)/2,(h-cut)/2,cut,cut,0,0,size,size);
         let s;try{s=BaraQR.decode(ctx.getImageData(0,0,size,size));}catch{}
-        if(typeof s==='string'&&s.startsWith(LAN_TAG)){void lanUse(s);return;}
+        if(typeof s==='string'&&(s.startsWith(LAN_TAG)||s.startsWith(LAN_OLD)||s.startsWith(LAN_PART))){
+          void lanUse(s);if(token!==lanScanToken)return;
+        }
       }
       lanScanFrame=requestAnimationFrame(read);
     };lanScanFrame=requestAnimationFrame(read);
@@ -862,9 +995,9 @@ function lanPairFailed(text){
   if(role==='guest'&&!reconnect){stop();route='lan-join';msg=text;render();}
   else{visibleNote(text);}
 }
-async function lanOffer(){
+async function lanOffer(restored=false){
   if(role!=='host'||!model||lanPending||(model.phase!=='lobby'&&!model.players.some(p=>!p.on)))return;
-  const p={room:lanRoom,id:lanId(),side:'host'};lanPending=p;
+  const p={room:lanRoom,id:lanId(),side:'host'};lanPending=p;lanStep('host-offer');
   lanPanel('عم نجهّز رمز الربط','لحظة، خلي الصفحة مفتوحة.');
   try{
     p.pc=lanMakePeer();p.conn=lanAdapter(p.pc,p.pc.createDataChannel('bara2-lan',{ordered:true}));
@@ -872,11 +1005,11 @@ async function lanOffer(){
     await p.pc.setLocalDescription(await p.pc.createOffer());const desc=await lanGather(p.pc);if(lanPending!==p)return;
     if(!lanHasPath(desc)){lanPairFailed('المتصفح ما لقى اتصال محلي. تأكد من الواي فاي وافتح اللعبة بمتصفح الهاتف.');return;}
     p.text=lanEncode('offer',p,desc);lanExpire(p,LAN_PAIR_WAIT);
-    lanCodePanel(p,'رمز الربط للاعب','خلّي اللاعب يمسح الرمز من داخل اللعبة. بعدين امسح رمز الرد اللي بيطلع عنده.',true);
+    lanCodePanel(p,'رمز الربط للاعب',restored?'هذا رمز ربط جديد. خلي اللاعب يمسحه أو ينسخ النص الجديد.':'خلّي اللاعب يمسح الرمز من داخل اللعبة. بعدين استقبل رمز الرد اللي بيطلع عنده.',true);
   }catch{if(lanPending===p)lanPairFailed('ما قدرنا نجهّز الرمز. تأكد من الشبكة وجرّب مرة ثانية.');}
 }
-async function lanAnswer(packet){
-  const p={room:packet.room,id:packet.id,side:'guest'};lanPending=p;
+async function lanAnswer(packet,restored=false){
+  const p={room:packet.room,id:packet.id,side:'guest'};lanPending=p;lanStep('guest-answer',{offer:packet.text,draft:''});
   lanPanel('عم نجهّز رمز الرد','لحظة، خلي الصفحة مفتوحة.');
   try{
     p.pc=lanMakePeer();p.pc.addEventListener('datachannel',e=>{
@@ -886,13 +1019,18 @@ async function lanAnswer(packet){
     const desc=await lanGather(p.pc);if(lanPending!==p)return;
     if(!lanHasPath(desc)){lanPairFailed('المتصفح ما لقى اتصال محلي. تأكد من الواي فاي وافتح اللعبة بمتصفح الهاتف.');return;}
     p.text=lanEncode('answer',p,desc);lanExpire(p,LAN_PAIR_WAIT);
-    lanCodePanel(p,'رمز الرد','فرجي الرمز لصاحب الغرفة ليمسحه. خلي هالصفحة مفتوحة لحد ما تنضم.',false);
+    lanCodePanel(p,'رمز الرد',restored?'هذا رد جديد. ابعثه أو فرجيه لصاحب الغرفة بدل الرد القديم.':'فرجي الرمز لصاحب الغرفة ليمسحه. خلي التبويب مفتوح لحد ما تنضم.',false);
+    if(restored&&$('lan-code'))$('lan-code').closest('details').open=true;
   }catch{if(lanPending===p)lanPairFailed('الرمز ما اشتغل. اطلب رمز جديد من صاحب الغرفة وجرّب مرة ثانية.');}
 }
 async function lanUse(raw){
   const want=lanSheet.dataset.want; if(!['answer','offer'].includes(want))return;
-  lanStopScan();let q;
-  try{q=lanDecode(raw,want);if(!lanHasPath(q.desc))throw Error('path');}catch{lanNotice('هذا مش رمز الربط المطلوب. تأكد إنك بتمسح الرمز الصحيح وحاول مرة ثانية.');return;}
+  let q;
+  try{
+    if(raw.startsWith(LAN_PART)){raw=lanAcceptPart(raw,want);if(raw===null)return;}
+    q=lanDecode(raw,want);if(!lanHasPath(q.desc))throw Error('path');
+  }catch{lanStopScan();lanNotice('هذا مش رمز الربط المطلوب. تأكد إنك بتستخدم الرمز الصحيح وحاول مرة ثانية.');return;}
+  lanStopScan();
   if(want==='offer'){
     if(lanPending||role!=='guest')return;
     if(lanRoom&&q.room!==lanRoom){lanNotice('هذا الرمز لغرفة ثانية. خذ رمز جديد من صاحب غرفتك.');return;}
@@ -901,7 +1039,7 @@ async function lanUse(raw){
   const p=lanPending;
   if(!p||role!=='host'||p.room!==q.room||p.id!==q.id){lanNotice('رمز الرد ما بيطابق الرمز الحالي. خلّي اللاعب يمسح رمزك الحالي ويعرض لك الرد الجديد.');return;}
   lanSheet.dataset.want='';lanPanel('عم نربط الجهازين','تأكد إن التلفونين على نفس الشبكة وخلي الصفحتين مفتوحتين.');
-  p.conn.on('open',()=>{if(lanPending!==p)return;clearLater(p.expiry);lanPending=null;lanCloseSheet();});
+  p.conn.on('open',()=>{if(lanPending!==p)return;clearLater(p.expiry);lanPending=null;lanForget();lanCloseSheet();});
   hostConnection(p.conn);
   try{await p.pc.setRemoteDescription(q.desc);if(lanPending===p){clearLater(p.expiry);p.expiry=later(()=>{if(lanPending===p)lanPairFailed('الشبكة ما سمحت للجهازين يتصلوا. تأكد إنكم على نفس الشبكة أو جرّبوا نقطة اتصال ثانية.');},20000);}}
   catch{if(lanPending===p)lanPairFailed('ما قدرنا نقبل رمز الرد. جرّبوا رمز جديد.');}
@@ -923,7 +1061,7 @@ function lanGuestLink(p,c){
     if(link!==c||!d||typeof d!=='object')return;last=Date.now();
     if(d.t==='hello-ok'){
       if(accepted||lanPending!==p)return;accepted=true;me=d.me;network='online';msg='';lanRoom=p.room;lanResumeUntil=0;
-      clearLater(p.expiry);clearLater(lanResumeTimer);lanPending=null;lanCloseSheet();lanGuestWatch=later(watch,PULSE);return;
+      clearLater(p.expiry);clearLater(lanResumeTimer);lanPending=null;lanForget();lanCloseSheet();lanGuestWatch=later(watch,PULSE);return;
     }
     if(d.t==='reject'||d.t==='closed'){
       const text=d.t==='closed'?'صاحب الغرفة أنهى اللعبة.':String(d.message||'لم يتم قبول الانضمام.');
@@ -934,14 +1072,31 @@ function lanGuestLink(p,c){
   });
 }
 lanSheet.addEventListener('cancel',e=>{e.preventDefault();lanCancel();});
+lanSheet.addEventListener('input',e=>{
+  if(e.target.id!=='lan-input'||!lanFlow)return;
+  const text=e.target.value.trim(), pair=/^B2L(?:2\.[0-9A-Z$%*+./:-]*|1\.[A-Za-z0-9_-]*)$/.test(text);
+  lanStep(lanFlow.step,{draft:pair?text:''});
+});
 lanSheet.addEventListener('click',e=>{
   const action=e.target.closest('button[data-lan]')?.dataset.lan;
   if(action==='lan-close')lanCancel();
-  if(action==='scan-answer'){lanScanPanel('answer');void lanStartScan();}
+  if(action==='scan-answer')lanScanPanel('answer');
+  if(action==='show-offer'&&lanPending?.side==='host'){lanStep('host-offer');lanCloseSheet();lanCodePanel(lanPending,'رمز الربط للاعب','خلّي اللاعب يمسح الرمز من داخل اللعبة. بعدين استقبل رمز الرد اللي بيطلع عنده.',true);}
+  if((action==='prev-qr'||action==='next-qr')&&lanPending?.parts){
+    const p=lanPending;p.part=Math.min(p.parts.length-1,Math.max(0,p.part+(action==='next-qr'?1:-1)));lanDrawCode(p);
+  }
   if(action==='camera')void lanStartScan();
-  if(action==='paste')void lanUse($('lan-input')?.value||'');
+  if(action==='paste')void lanUse($('lan-input')?.value.trim()||'');
+  if(action==='clipboard'){
+    const field=$('lan-input');if(!field)return;
+    navigator.clipboard.readText().then(text=>{if(!field.isConnected)return;field.value=text.trim().slice(0,LAN_MAX);field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();lanNotice(field.value?'انلصق النص. اضغط «استخدم النص».':'الحافظة فاضية.');},()=>{if(field.isConnected){field.focus();lanNotice('اضغط مطولاً في الخانة واختر لصق.');}});
+  }
+  if(action==='share'&&lanPending?.text){
+    lanRemember();const p=lanPending;
+    navigator.share({text:p.text}).then(()=>{if(lanPending===p)lanNotice('ارجع لنفس التبويب حتى تكمّل الربط.');},e=>{if(lanPending===p&&e?.name!=='AbortError')lanNotice('ما زبطت المشاركة. استخدم زر نسخ النص.');});
+  }
   if(action==='copy'){
-    const field=$('lan-code');if(!field)return;field.focus();field.select();
+    const field=$('lan-code');if(!field)return;lanRemember();field.focus();field.select();
     if(navigator.clipboard?.writeText){navigator.clipboard.writeText(field.value).then(()=>lanNotice('نص الربط اننسخ.'),()=>lanNotice('انسخ النص المحدد بيدك.'));}
     else{try{lanNotice(document.execCommand('copy')?'نص الربط اننسخ.':'انسخ النص المحدد بيدك.');}catch{lanNotice('انسخ النص المحدد بيدك.');}}
   }
@@ -966,7 +1121,7 @@ window.addEventListener('online',()=>{
   else if(role==='host'&&hostGap){clearLater(hostRestart);hostRestart=0;queueHostRestart(0);}
 });
 window.addEventListener('pagehide',e=>{
-  if(transport==='lan'){lanStopScan();if(!e.persisted){if(role==='host'&&model)for(const p of model.players)if(p.conn?.open)safeSend(p.conn,{t:'closed'});stop();}return;}
+  if(transport==='lan'){lanRemember();lanStopScan();return;}
   saveHost();if(!e.persisted){try{peer?.destroy()}catch{}}
 });
 function point(e,c){const r=c.getBoundingClientRect();return [Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*UNIT),Math.round(Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))*UNIT)];}
@@ -1027,7 +1182,7 @@ function paint(){
     }
   });
 }
-if(!restoreHost())render();
+if(!restoreLan()&&!restoreHost())render();
 
 </script>
 </body>
