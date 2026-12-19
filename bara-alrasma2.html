@@ -17,6 +17,9 @@
 .logo>span:first-child{display:grid;place-items:center}.hero-icon svg{width:56px;height:56px;margin:4px 0 10px}.rank{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#f5e6cb;line-height:1;font-weight:850}.score:first-of-type .rank{background:#f6d57c}
 
 .lan-cta{margin-top:8px}.lan-steps{line-height:1.6}.lan-sheet{width:min(calc(100% - 24px),440px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:15px;box-shadow:0 12px 44px #24213c42;font:inherit}.lan-sheet::backdrop{background:#25263d9c}.lan-sheet h2{margin:0 0 6px}.lan-sheet p{margin:4px 0 10px}.lan-sheet .btn{margin-top:7px}.lan-code{display:grid;place-items:center;margin:10px auto;background:white;border-radius:9px;max-width:350px}.lan-code canvas{display:block;width:min(100%,350px);height:auto;aspect-ratio:1/1;border:0;border-radius:0;box-shadow:none;touch-action:auto;image-rendering:pixelated}.lan-qr-pages{text-align:center}.lan-scan video{width:min(100%,280px);display:block;margin-inline:auto;aspect-ratio:1;max-height:280px;background:#232841;border-radius:12px;object-fit:cover}.lan-sheet textarea{display:block;resize:vertical;width:100%;min-height:55px;padding:8px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);font-size:16px}.lan-sheet summary{cursor:pointer;margin-block:10px}.lan-sheet [hidden]{display:none!important}.lan-sheet .muted{line-height:1.45}
+.lan-sheet.lan-large{inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;background:#fff;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));text-align:center}
+.lan-large .lan-code{max-width:none;width:min(100%,max(140px,calc(100dvh - 155px)));margin:8px auto}.lan-large:has(.lan-qr-pages) .lan-code{width:min(100%,max(140px,calc(100dvh - 242px)))}.lan-large .lan-code canvas{width:100%}.lan-large [data-lan="large-qr"],.lan-large .lan-intro,.lan-large details,.lan-large [data-lan="scan-answer"],.lan-large [data-lan="lan-close"]{display:none}.lan-sheet:not(.lan-large) [data-lan="small-qr"]{display:none}.lan-large [data-lan="small-qr"]{width:auto;margin:0 auto}
+.lan-camera-view{position:relative;width:min(100%,330px);margin-inline:auto}.lan-camera-view video{width:100%;max-height:none}.lan-camera-guide{position:absolute;inset:12%;border:2px solid white;border-radius:14px;box-shadow:0 0 0 1px #0008,0 0 0 48px #0002;clip-path:inset(-15% round 15px);pointer-events:none}.lan-photo{display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.25}.lan-photo:focus-within{outline:3px solid #205da8;outline-offset:3px}.lan-photo input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
 </style>
 </head>
 <body>
@@ -893,9 +896,10 @@ function restoreLan(){
 function lanStopScan(){
   lanScanToken++;cancelAnimationFrame(lanScanFrame);lanScanFrame=0;
   if(lanStream){for(const t of lanStream.getTracks())t.stop();lanStream=null;}
-  const video=lanSheet.querySelector('video');if(video){video.srcObject=null;video.hidden=true;}
+  const video=$('lan-video');if(video){video.srcObject=null;$('lan-camera-view').hidden=true;}
+  const button=lanSheet.querySelector('[data-lan="camera"]');if(button){button.disabled=false;button.textContent='افتح الكاميرا';}
 }
-function lanCloseSheet(){lanStopScan();lanPieces=null;lanSheet.dataset.want='';if(lanSheet.open)lanSheet.close();lanSheet.replaceChildren();}
+function lanCloseSheet(){lanStopScan();lanPieces=null;lanSheet.classList.remove('lan-large');lanSheet.dataset.want='';if(lanSheet.open)lanSheet.close();lanSheet.replaceChildren();}
 function lanResetPending(){
   lanCloseSheet();lanForget();const p=lanPending;lanPending=null;
   if(p){clearLater(p.expiry);try{p.conn?.close();p.pc?.close()}catch{}}
@@ -903,16 +907,16 @@ function lanResetPending(){
 function lanStop(){lanResetPending();lanRoom='';lanResumeUntil=0;lanResumeTimer=0;lanGuestWatch=0;}
 function lanNotice(text){const el=$('lan-note');if(el){el.textContent=text;el.hidden=!text;}}
 function lanPanel(title,note,body=''){
-  lanStopScan();lanSheet.innerHTML=`<h2 id="lan-title">${esc(title)}</h2><p class="muted">${esc(note)}</p><p id="lan-note" class="notice" role="status" hidden></p>${body}${lanBtn('إلغاء','lan-close','ghost')}`;
+  lanStopScan();lanSheet.classList.remove('lan-large');lanSheet.innerHTML=`<h2 id="lan-title">${esc(title)}</h2><p class="muted lan-intro">${esc(note)}</p><p id="lan-note" class="notice" role="status" hidden></p>${body}${lanBtn('إلغاء','lan-close','ghost')}`;
   if(!lanSheet.open)lanSheet.showModal();
 }
 const lanCanShare=()=>typeof navigator.share==='function';
 const lanBtn=(text,action,style)=>`<button type="button" class="btn ${style||''}" data-lan="${action}">${text}</button>`;
 function lanCodePanel(p,title,note,scanAnswer){
   p.parts=lanParts(p);p.part=0;
-  lanPanel(title,note,`<div class="lan-code" id="lan-symbol" role="img" aria-label="${scanAnswer?'رمز بدء الاتصال':'رمز الرد'}"></div>
+  lanPanel(title,note,`${lanBtn('تصغير الرمز','small-qr','ghost')}<div class="lan-code" id="lan-symbol" role="img" aria-label="${scanAnswer?'رمز بدء الاتصال':'رمز الرد'}"></div>
   ${p.parts.length>1?`<div class="lan-qr-pages"><p id="lan-qr-page" role="status"></p><div class="row">${lanBtn('الجزء السابق','prev-qr','ghost')}${lanBtn('الجزء التالي','next-qr','blue')}</div></div>`:''}
-  ${scanAnswer?lanBtn('استقبل رد اللاعب','scan-answer','blue'):''}<details><summary>بديل بدون كاميرا: ${lanCanShare()?'نسخ أو مشاركة نص الربط':'نسخ نص الربط'}</summary><textarea readonly dir="ltr" id="lan-code" aria-label="نص الربط" spellcheck="false"></textarea><div class="row">${lanBtn('انسخ النص','copy','blue')}${lanCanShare()?lanBtn('شارك النص','share','ghost'):''}</div><p class="muted">تقدر تبدّل للتطبيق الثاني وترجع لنفس التبويب.</p></details>`);
+  ${lanBtn('كبّر الرمز لملء الشاشة','large-qr','ghost')}${scanAnswer?lanBtn('استقبل رد اللاعب','scan-answer','blue'):''}<details><summary>بديل بدون كاميرا: ${lanCanShare()?'نسخ أو مشاركة نص الربط':'نسخ نص الربط'}</summary><textarea readonly dir="ltr" id="lan-code" aria-label="نص الربط" spellcheck="false"></textarea><div class="row">${lanBtn('انسخ النص','copy','blue')}${lanCanShare()?lanBtn('شارك النص','share','ghost'):''}</div><p class="muted">تقدر تبدّل للتطبيق الثاني وترجع لنفس التبويب.</p></details>`);
   $('lan-code').value=p.text;lanDrawCode(p);
 }
 function lanDrawCode(p){
@@ -931,32 +935,104 @@ function lanDrawCode(p){
 function lanScanPanel(kind){
   lanPieces=null;
   lanPanel(kind==='offer'?'امسح رمز صاحب الغرفة':'استقبل رد اللاعب',kind==='offer'?'خلّي صاحب الغرفة يفتح رمز جديد إلك. بعد المسح اعرض له رمز الرد.':'امسح رمز اللاعب أو الصق نص الرد اللي بعثه إلك.',
-    `<div class="lan-scan"><video id="lan-video" muted playsinline autoplay hidden></video>${lanBtn('افتح الكاميرا','camera','blue')}</div><details><summary>بديل بدون كاميرا: الصق نص الربط</summary><textarea id="lan-input" dir="ltr" maxlength="${LAN_MAX}" aria-label="نص الربط" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="row">${navigator.clipboard?.readText?lanBtn('الصق من الحافظة','clipboard','ghost'):''}${lanBtn('استخدم النص','paste','blue')}</div></details>${kind==='answer'?lanBtn('ارجع لرمز الربط','show-offer','ghost'):''}`);
+    `<div class="lan-scan"><div id="lan-camera-view" class="lan-camera-view" hidden><video id="lan-video" muted playsinline autoplay></video><div class="lan-camera-guide" aria-hidden="true"></div></div>${lanBtn('افتح الكاميرا','camera','blue')}</div><label class="btn ghost lan-photo">اقرأ الرمز من صورة<input id="lan-photo" type="file" accept="image/*" aria-label="اقرأ الرمز من صورة"></label><details><summary>بديل بدون كاميرا: الصق نص الربط</summary><textarea id="lan-input" dir="ltr" maxlength="${LAN_MAX}" aria-label="نص الربط" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="row">${navigator.clipboard?.readText?lanBtn('الصق من الحافظة','clipboard','ghost'):''}${lanBtn('استخدم النص','paste','blue')}</div></details>${kind==='answer'?lanBtn('ارجع لرمز الربط','show-offer','ghost'):''}`);
   lanSheet.dataset.want=kind;lanSheet.scrollTop=0;
   if(kind==='offer')lanStep('guest-scan',{draft:'',offer:''});
   if(kind==='answer')lanStep('host-scan',{draft:''});
 }
+let lanDetectorPromise;
+function lanDetector(){
+  return lanDetectorPromise??=(async()=>{
+    try{
+      const Detector=window.BarcodeDetector;if(!Detector)return null;
+      if(Detector.getSupportedFormats&&!(await Detector.getSupportedFormats()).includes('qr_code'))return null;
+      return new Detector({formats:['qr_code']});
+    }catch{return null;}
+  })();
+}
+function lanIsCode(s){return typeof s==='string'&&(s.startsWith(LAN_TAG)||s.startsWith(LAN_OLD)||s.startsWith(LAN_PART));}
+function lanQrPixels(source,w,h,canvas,ctx,center,max){
+  const cut=Math.min(w,h), sw=center?cut:w, sh=center?cut:h, k=Math.min(1,max/Math.max(sw,sh));
+  const dw=Math.max(1,Math.round(sw*k)),dh=Math.max(1,Math.round(sh*k));
+  if(canvas.width!==dw||canvas.height!==dh){canvas.width=dw;canvas.height=dh;}
+  ctx.drawImage(source,(w-sw)/2,(h-sh)/2,sw,sh,0,0,dw,dh);
+  return canvas;
+}
 async function lanStartScan(){
-  if(!navigator.mediaDevices?.getUserMedia){lanNotice('الكاميرا مش متاحة هون. افتح الصفحة بمتصفح التلفون، أو استخدم نص الربط.');return;}
-  lanStopScan();const token=lanScanToken, video=$('lan-video');if(!video)return;
+  if(!navigator.mediaDevices?.getUserMedia){lanNotice('الكاميرا مش متاحة هون. افتح اللعبة بمتصفح التلفون أو اقرأ الرمز من صورة.');return;}
+  lanStopScan();const token=lanScanToken, video=$('lan-video'), button=lanSheet.querySelector('[data-lan="camera"]');if(!video)return;
+  const live=()=>token===lanScanToken&&lanSheet.open;
+  button.disabled=true;button.textContent='عم نفتح الكاميرا…';lanNotice('');
+  let detector, nativeBusy=false, lastNative=0, lastSoft=0, firstFrame=0, full=false, lastCode='', lastSeen=0;
+  // Prepare the platform reader without delaying permission or the bundled reader.
+  void lanDetector().then(d=>{if(live())detector=d;});
+  const submit=s=>{
+    if(!live()||!lanIsCode(s))return false;
+    const now=performance.now();if(s===lastCode&&now-lastSeen<2400)return false;
+    lastCode=s;lastSeen=now;void lanUse(s,true);return true;
+  };
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
-    if(token!==lanScanToken||!lanSheet.open){stream.getTracks().forEach(t=>t.stop());return;}
-    lanStream=stream;video.srcObject=stream;video.hidden=false;await video.play();
-    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});let at=0;
+    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    if(!live()){stream.getTracks().forEach(t=>t.stop());return;}
+    lanStream=stream;const track=stream.getVideoTracks()[0];
+    try{if(track?.getCapabilities?.().focusMode?.includes('continuous'))void track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});}catch{}
+    track?.addEventListener('ended',()=>{if(live()){lanStopScan();lanNotice('انقطعت الكاميرا. افتحها مرة ثانية أو اقرأ الرمز من صورة.');}},{once:true});
+    video.srcObject=stream;$('lan-camera-view').hidden=false;await video.play();if(!live())return;
+    button.disabled=false;button.textContent='سكّر الكاميرا';
+    lanNotice(lanPieces?'كمّل مسح باقي الأجزاء من نفس الرمز.':'خلّي الرمز كامل جوّا المربّع، وثبّت التلفون لحظة. لو في انعكاس، ميّل الشاشة شوي.');
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
     const read=stamp=>{
-      if(token!==lanScanToken)return;
-      if(stamp-at>230&&video.readyState>=2&&video.videoWidth){
-        at=stamp;const w=video.videoWidth,h=video.videoHeight;const cut=Math.min(w,h);const size=Math.min(720,cut);canvas.width=canvas.height=size;
-        ctx.drawImage(video,(w-cut)/2,(h-cut)/2,cut,cut,0,0,size,size);
-        let s;try{s=BaraQR.decode(ctx.getImageData(0,0,size,size));}catch{}
-        if(typeof s==='string'&&(s.startsWith(LAN_TAG)||s.startsWith(LAN_OLD)||s.startsWith(LAN_PART))){
-          void lanUse(s);if(token!==lanScanToken)return;
+      if(!live())return;
+      const w=video.videoWidth,h=video.videoHeight;
+      if(video.readyState>=2&&w&&h){
+        firstFrame||=stamp;
+        if(detector&&!nativeBusy&&stamp-lastNative>=135){
+          lastNative=stamp;nativeBusy=true;
+          // A platform reader can miss a frame or reject on a device that advertises the API.
+          // Keep using the bundled reader at a lower rate even while a platform call is pending.
+          void Promise.resolve().then(()=>detector.detect(video)).then(codes=>{
+            if(live())codes.some(x=>submit(x.rawValue));
+          }).catch(()=>{detector=null;}).finally(()=>{nativeBusy=false;});
+        }
+        if(ctx&&(!detector||stamp-firstFrame>=550)&&stamp-lastSoft>=(detector?520:285)&&(!lastSeen||performance.now()-lastSeen>500)){
+          lastSoft=stamp;
+          try{
+            lanQrPixels(video,w,h,canvas,ctx,!full,full?1280:960);full=!full;
+            submit(BaraQR.decode(ctx.getImageData(0,0,canvas.width,canvas.height)));
+          }catch{}
         }
       }
-      lanScanFrame=requestAnimationFrame(read);
+      if(live())lanScanFrame=requestAnimationFrame(read);
     };lanScanFrame=requestAnimationFrame(read);
-  }catch{if(token===lanScanToken){lanStopScan();lanNotice('ما قدرنا نشغّل الكاميرا. اسمح للمتصفح يستخدمها أو استخدم نص الربط.');}}
+  }catch(e){if(live()){lanStopScan();lanNotice(e?.name==='NotAllowedError'?'ما قدرنا نفتح الكاميرا. اسمح للمتصفح يستخدمها أو اقرأ الرمز من صورة.':'ما قدرنا نشغّل الكاميرا. جرّب تفتح اللعبة بمتصفح التلفون أو اقرأ الرمز من صورة.');}}
+}
+async function lanReadPhoto(file){
+  if(!file||!lanSheet.dataset.want)return;
+  lanStopScan();const token=lanScanToken, url=URL.createObjectURL(file);lanNotice('عم نقرأ الصورة…');
+  const live=()=>token===lanScanToken&&lanSheet.open;
+  const image=new Image();
+  try{
+    image.src=url;await image.decode();if(!live())return;
+    const w=image.naturalWidth,h=image.naturalHeight,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+    // Resize before decoding, so big phone photos do not overflow the canvas limits.
+    lanQrPixels(image,w,h,canvas,ctx,false,1600);
+    let timer;const detector=await Promise.race([lanDetector(),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),350);})]);clearTimeout(timer);if(!live())return;
+    if(detector){
+      let timeout;const codes=await Promise.race([Promise.resolve().then(()=>detector.detect(canvas)).catch(()=>[]),new Promise(resolve=>{timeout=setTimeout(()=>resolve([]),650);})]);clearTimeout(timeout);if(!live())return;
+      const match=codes.find(x=>lanIsCode(x.rawValue));if(match){void lanUse(match.rawValue,true);return;}
+    }
+    for(const [center,size] of [[false,1400],[true,1100],[false,850]]){
+      let raw;try{lanQrPixels(image,w,h,canvas,ctx,center,size);raw=BaraQR.decode(ctx.getImageData(0,0,canvas.width,canvas.height));}catch{}
+      if(lanIsCode(raw)){void lanUse(raw,true);return;}
+    }
+    lanNotice('ما لقينا رمز اللعبة بالصورة. جرّب صورة أو لقطة شاشة فيها الرمز كامل وواضح.');
+  }catch{if(live())lanNotice('ما قدرنا نفتح الصورة. اختار لقطة شاشة أو صورة ثانية.');}
+  finally{URL.revokeObjectURL(url);}
+}
+function lanLarge(on){
+  if(!$('lan-symbol'))return;
+  lanSheet.classList.toggle('lan-large',on);lanSheet.scrollTop=0;
+  lanSheet.querySelector(`[data-lan="${on?'small-qr':'large-qr'}"]`)?.focus({preventScroll:true});
 }
 function lanAdapter(pc,dc){
   const map=new Map();let closed=false,opened=false;
@@ -1023,22 +1099,21 @@ async function lanAnswer(packet,restored=false){
     if(restored&&$('lan-code'))$('lan-code').closest('details').open=true;
   }catch{if(lanPending===p)lanPairFailed('الرمز ما اشتغل. اطلب رمز جديد من صاحب الغرفة وجرّب مرة ثانية.');}
 }
-async function lanUse(raw){
+async function lanUse(raw,fromScan=false){
   const want=lanSheet.dataset.want; if(!['answer','offer'].includes(want))return;
   let q;
   try{
     if(raw.startsWith(LAN_PART)){raw=lanAcceptPart(raw,want);if(raw===null)return;}
     q=lanDecode(raw,want);if(!lanHasPath(q.desc))throw Error('path');
-  }catch{lanStopScan();lanNotice('هذا مش رمز الربط المطلوب. تأكد إنك بتستخدم الرمز الصحيح وحاول مرة ثانية.');return;}
-  lanStopScan();
+  }catch{if(!fromScan)lanStopScan();lanNotice('هذا مش رمز الربط المطلوب. تأكد إنك بتستخدم الرمز الصحيح وحاول مرة ثانية.');return;}
   if(want==='offer'){
     if(lanPending||role!=='guest')return;
     if(lanRoom&&q.room!==lanRoom){lanNotice('هذا الرمز لغرفة ثانية. خذ رمز جديد من صاحب غرفتك.');return;}
-    lanSheet.dataset.want='';await lanAnswer(q);return;
+    lanStopScan();lanSheet.dataset.want='';await lanAnswer(q);return;
   }
   const p=lanPending;
   if(!p||role!=='host'||p.room!==q.room||p.id!==q.id){lanNotice('رمز الرد ما بيطابق الرمز الحالي. خلّي اللاعب يمسح رمزك الحالي ويعرض لك الرد الجديد.');return;}
-  lanSheet.dataset.want='';lanPanel('عم نربط الجهازين','تأكد إن التلفونين على نفس الشبكة وخلي الصفحتين مفتوحتين.');
+  lanStopScan();lanSheet.dataset.want='';lanPanel('عم نربط الجهازين','تأكد إن التلفونين على نفس الشبكة وخلي الصفحتين مفتوحتين.');
   p.conn.on('open',()=>{if(lanPending!==p)return;clearLater(p.expiry);lanPending=null;lanForget();lanCloseSheet();});
   hostConnection(p.conn);
   try{await p.pc.setRemoteDescription(q.desc);if(lanPending===p){clearLater(p.expiry);p.expiry=later(()=>{if(lanPending===p)lanPairFailed('الشبكة ما سمحت للجهازين يتصلوا. تأكد إنكم على نفس الشبكة أو جرّبوا نقطة اتصال ثانية.');},20000);}}
@@ -1071,7 +1146,8 @@ function lanGuestLink(p,c){
     if(d.t==='ping'){safeSend(c,{t:'pong'});return;}receive(d);
   });
 }
-lanSheet.addEventListener('cancel',e=>{e.preventDefault();lanCancel();});
+lanSheet.addEventListener('cancel',e=>{e.preventDefault();if(lanSheet.classList.contains('lan-large'))lanLarge(false);else lanCancel();});
+lanSheet.addEventListener('change',e=>{if(e.target.id==='lan-photo'){const file=e.target.files[0];e.target.value='';void lanReadPhoto(file);}});
 lanSheet.addEventListener('input',e=>{
   if(e.target.id!=='lan-input'||!lanFlow)return;
   const text=e.target.value.trim(), pair=/^B2L(?:2\.[0-9A-Z$%*+./:-]*|1\.[A-Za-z0-9_-]*)$/.test(text);
@@ -1085,7 +1161,8 @@ lanSheet.addEventListener('click',e=>{
   if((action==='prev-qr'||action==='next-qr')&&lanPending?.parts){
     const p=lanPending;p.part=Math.min(p.parts.length-1,Math.max(0,p.part+(action==='next-qr'?1:-1)));lanDrawCode(p);
   }
-  if(action==='camera')void lanStartScan();
+  if(action==='large-qr'||action==='small-qr')lanLarge(action==='large-qr');
+  if(action==='camera'){if(lanStream){lanStopScan();lanNotice('');}else void lanStartScan();}
   if(action==='paste')void lanUse($('lan-input')?.value.trim()||'');
   if(action==='clipboard'){
     const field=$('lan-input');if(!field)return;
