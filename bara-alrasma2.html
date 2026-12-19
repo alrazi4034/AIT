@@ -106,7 +106,9 @@ let route=ROOM.test(fromHash())?'join':'home', name=persisted('bara2-name',''), 
 let role='', peer=null, link=null, model=null, view=null, me=-1, resumeKey='', timers=new Set(), generation=0;
 let board=[], live=null, local=null, ro=null, canvas=null, queued=false, drawSize=[0,0], fade=null;
 let roleOpen=false, smallRole=false, chosen=null, lastToken=-1, lastPhase='', lastRound=-1, waiting=false, drawUiKey='';
-let retryCount=0, inviteNote='';
+const GRACE=90000, PULSE=3000, LINK_DEAD=14000, GUEST_WAIT=GRACE+LINK_DEAD+6000;
+const HOST_SAVE='bara2-host-v2';
+let retryCount=0, retryAt=0, outage=0, hostGap=0, hostPulse=0, hostRestart=0, inviteNote='';
 let settings=persisted('bara2-cats',CATS.map(c=>c[0]));
 if(!Array.isArray(settings))settings=[];
 settings=settings.filter(c=>Object.hasOwn(WORDS,c)); if(!settings.length)settings=CATS.map(c=>c[0]);
@@ -123,84 +125,189 @@ function stop(){
   generation++; for(const id of timers)clearTimeout(id);timers.clear();
   const p=peer,c=link; peer=null;link=null; try{c?.close();p?.destroy()}catch{}
   network='idle';role='';model=null;view=null;board=[];local=null;live=null;fade=null;me=-1;waiting=false;
-  roleOpen=false;smallRole=false;chosen=null;lastToken=-1;lastPhase='';lastRound=-1;drawUiKey='';retryCount=0;
+  roleOpen=false;smallRole=false;chosen=null;lastToken=-1;lastPhase='';lastRound=-1;drawUiKey='';retryCount=0;retryAt=0;outage=0;hostGap=0;hostPulse=0;hostRestart=0;
 }
 function leave(confirmLeave=true){
   if(confirmLeave && role && !confirm(role==='host'?'إذا خرجت، رح تنتهي الغرفة عند الكل. تطلع؟':'تطلع من الغرفة؟'))return;
-  if(role==='host'&&model){ for(const p of model.players) if(p.conn?.open) safeSend(p.conn,{t:'closed'}); }
+  if(role==='host'&&model){forgetHost();for(const p of model.players) if(p.conn?.open) safeSend(p.conn,{t:'closed'});}
   if(role==='guest'){safeSend(link,{t:'leave'});forgetGuest();}
   stop();hash(false);route='home';msg='';code='';inviteNote='';render();
 }
-function createHost(attempt=0){
-  if(!attempt){stop();role='host';route='room';network='connecting';msg='';render();}
-  const gen=generation;code=makeCode();
+function readHost(){try{return JSON.parse(sessionStorage.getItem(HOST_SAVE))}catch{return null}}
+function forgetHost(){try{sessionStorage.removeItem(HOST_SAVE)}catch{}}
+function saveHost(){
+  if(role!=='host'||!model)return;
+  const h=model;
+  try{sessionStorage.setItem(HOST_SAVE,JSON.stringify({code,name,at:hostGap||Date.now(),room:{...h,
+    players:h.players.map(({conn,last,modern,...p})=>p),ready:[...h.ready],votes:[...h.votes]}}))}catch{}
+}
+function restoreHost(){
+  const saved=readHost();
+  if(saved?.code!==code||!ROOM.test(code)||Date.now()-saved.at>=GRACE||!saved.room)return false;
+  name=saved.name;role='host';route='room';network='retry';hostGap=saved.at;me=0;
+  const h=saved.room;h.ready=new Set(h.ready);h.votes=new Map(h.votes);
+  h.players.forEach((p,i)=>{p.conn=null;p.on=i===0;p.until=i?(p.until||saved.at+GRACE):0});
+  model=h;board=[...h.strokes];publish();openHost(0);return true;
+}
+function createHost(){
+  stop();role='host';route='room';network='connecting';msg='';render();code=makeCode();openHost(0);
+}
+function openHost(attempt){
+  const gen=generation;
   if(typeof Peer!=='function'){failure('تعذّر تشغيل الاتصال. افتح الصفحة من رابط GitHub Pages.');return}
   const p=peer=new Peer(PREFIX+code,peerOptions());
-  const timeout=later(()=>{if(gen===generation&&peer===p&&!model)failure('ما وصلنا لخدمة اللعب. جرّب شبكة ثانية.')},15000);
+  const timeout=later(()=>{
+    if(gen!==generation||peer!==p)return;
+    if(!model)failure('ما وصلنا لخدمة اللعب. جرّب شبكة ثانية.');
+    else if(hostGap){dropHostPeer();queueHostRestart();}
+  },model?10000:15000);
   p.on('open',()=>{
     if(gen!==generation||p!==peer)return;
-    clearLater(timeout);network='online';msg='';
+    clearLater(timeout);clearLater(hostRestart);hostRestart=0;
+    const wasPaused=!!hostGap;hostGap=0;network='online';msg='';
     if(!model){model={phase:'lobby',players:[{name,color:0,score:0,on:true,key:null,conn:null}],round:0,pass:0,turn:0,token:0,
       cat:null,word:null,out:null,ready:new Set(),order:[],strokes:[],preview:null,previewNo:0,votes:new Map(),gains:[],
-      options:[],pick:null,used:Object.create(null),mode:'live'};me=0;}
+      options:[],pick:null,used:Object.create(null),mode:'live'};me=0;hash(true);}
+    if(wasPaused)expireSeats();
     publish();
+    if(wasPaused)sendPreview();
+    if(!hostPulse)hostPulse=later(tickHost,PULSE);
   });
   p.on('connection',c=>{if(gen===generation&&peer===p) hostConnection(c); else c.close()});
-  p.on('disconnected',()=>{if(gen!==generation||p!==peer)return;visibleNote('الاتصال بخدمة الانضمام انقطع. عم نحاول نرجعه.');later(()=>{if(peer===p&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch{}},900)});
+  p.on('disconnected',()=>{if(gen!==generation||p!==peer||!model)return;pauseHost();queueHostRestart()});
   p.on('error',e=>{
     if(gen!==generation||p!==peer)return;
-    if(e.type==='unavailable-id'&&!model&&attempt<4){clearLater(timeout);p.destroy();createHost(attempt+1);return}
-    if(!model){failure(errorText(e.type));return}
-    visibleNote(errorText(e.type));
+    if(!model){
+      if(e.type==='unavailable-id'&&attempt<4){clearLater(timeout);peer=null;p.destroy();code=makeCode();openHost(attempt+1);return}
+      failure(errorText(e.type));return;
+    }
+    if(e.type!=='peer-unavailable'&&e.type!=='webrtc'){pauseHost();queueHostRestart()}
   });
+}
+function pauseHost(){
+  if(!model||hostGap)return;
+  hostGap=Date.now();network='retry';freezeStroke();publish();sendPreview();
+}
+function dropHostPeer(){const p=peer;peer=null;try{p?.destroy()}catch{}}
+function queueHostRestart(delay=1500){
+  if(hostRestart||!model||!hostGap)return;
+  hostRestart=later(()=>{
+    hostRestart=0;if(!model||!hostGap)return;
+    if(Date.now()-hostGap>=GRACE){forgetHost();failure('ما رجع اتصال صاحب الغرفة خلال دقيقة ونص. افتح غرفة جديدة.');return}
+    if(!navigator.onLine){queueHostRestart(2500);return}
+    // Give PeerJS a chance to re-register without tearing down still-working data channels.
+    const p=peer;
+    if(p&&!p.destroyed&&p.disconnected){try{p.reconnect()}catch{};hostRestart=later(()=>{hostRestart=0;if(hostGap){dropHostPeer();queueHostRestart(0)}},4500);return}
+    if(p)dropHostPeer();openHost(0);
+  },delay);
+}
+function tickHost(){
+  hostPulse=0;if(!model||role!=='host')return;
+  const now=Date.now();
+  for(const p of [...model.players].slice(1))if(p.on&&p.modern){
+    if(now-p.last>=LINK_DEAD){const c=p.conn;disconnectedSeat(c);try{c?.close()}catch{}}
+    else safeSend(p.conn,{t:'ping'});
+  }
+  if(hostGap){queueHostRestart();}
+  else{expireSeats();saveHost();}
+  hostPulse=later(tickHost,PULSE);
 }
 function failure(text){const old=role;stop();route=old==='guest'?'join':'create';msg=text;render()}
 function connectGuest(first=true){
-  if(first){stop();role='guest';route='room';network='connecting';msg='';const prev=recallGuest();resumeKey=prev&&namesEqual(prev.name||'',name)&&/^[0-9a-f]{32}$/.test(prev.key||'')?prev.key:randomKey();hash(true);render();}
+  if(first){
+    stop();role='guest';route='room';network='connecting';msg='';const prev=recallGuest();
+    const known=prev&&namesEqual(prev.name||'',name)&&/^[0-9a-f]{32}$/.test(prev.key||'');
+    resumeKey=known?prev.key:randomKey();if(known){outage=Date.now();network='retry'}hash(true);render();
+  }
+  clearLater(retryAt);retryAt=0;
   const gen=generation;
   if(typeof Peer!=='function'){failure('تعذّر تشغيل الاتصال. افتح الصفحة من رابط GitHub Pages.');return}
+  if(outage&&Date.now()-outage>=GUEST_WAIT){guestExpired();return}
+  if(!navigator.onLine){lost('اتصالك بالإنترنت منقطع.',peer);return}
   const old=peer;peer=null;link=null;try{old?.destroy()}catch{}
   const p=peer=new Peer(peerOptions());
-  const timeout=later(()=>{if(gen===generation&&peer===p&&network!=='online')lost('ما قدرنا نتصل بالغرفة. تأكد من اتصال صاحب الغرفة. لو استمر، جرّبوا شبكة واي فاي واحدة أو نقطة اتصال مشتركة.',p)},15500);
+  let last=0, watchdog=0, accepted=false;
+  const failed=text=>{clearLater(timeout);clearLater(watchdog);lost(text,p)};
+  const timeout=later(()=>{if(gen===generation&&peer===p&&!accepted)failed('ما قدرنا نوصل للغرفة.')},outage?8500:15500);
   p.on('open',()=>{
     if(gen!==generation||peer!==p)return;
     const c=link=p.connect(PREFIX+code,{reliable:true,serialization:'json'});
-    if(!c){lost('تعذّر فتح الاتصال.',p);return}
-    c.on('open',()=>{if(link===c)safeSend(c,{t:'hello',name,key:resumeKey})});
+    if(!c){failed('تعذّر فتح الاتصال.');return}
+    const watch=()=>{if(link!==c)return;if(Date.now()-last>=LINK_DEAD)failed('انقطع الاتصال بصاحب الغرفة.');else watchdog=later(watch,PULSE)};
+    c.on('open',()=>{if(link===c)safeSend(c,{t:'hello',name,key:resumeKey,reconnect:2,resume:!!outage})});
     c.on('data',d=>{
       if(gen!==generation||link!==c||!d||typeof d!=='object')return;
+      last=Date.now();
       if(d.t==='hello-ok'){
-        clearLater(timeout); network='online'; retryCount=0; msg=''; me=d.me; rememberGuest(); return;
+        if(accepted)return;
+        accepted=true;clearLater(timeout);network='online';outage=0;retryCount=0;msg='';me=d.me;rememberGuest();
+        if(d.reconnect===2)watchdog=later(watch,PULSE);return;
       }
       if(d.t==='reject'||d.t==='closed'){clearLater(timeout);forgetGuest();failure(d.t==='closed'?'صاحب الغرفة أنهى اللعبة.':String(d.message||'لم يتم قبول الانضمام.'));return}
-      if(network==='online')receive(d);
+      if(!accepted)return;
+      if(d.t==='ping'){safeSend(c,{t:'pong'});return}
+      receive(d);
     });
-    c.on('close',()=>{if(link===c){clearLater(timeout);lost('انقطع الاتصال بصاحب الغرفة.',p)}});
-    c.on('error',()=>{if(link===c){clearLater(timeout);lost('انقطع الاتصال بصاحب الغرفة.',p)}});
+    c.on('close',()=>{if(link===c)failed('انقطع الاتصال بصاحب الغرفة.');});
+    c.on('error',()=>{if(link===c)failed('انقطع الاتصال بصاحب الغرفة.');});
   });
-  p.on('error',e=>{if(gen!==generation||peer!==p)return;if(network==='online'){if(e.type==='network'||e.type==='socket-error')visibleNote(errorText(e.type));return;}clearLater(timeout);lost(errorText(e.type),p)});
-  p.on('disconnected',()=>{if(gen!==generation||peer!==p||p.destroyed)return;if(network==='online')later(()=>{if(peer===p&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch{}},1100)});
+  p.on('error',e=>{if(gen===generation&&peer===p&&!accepted)failed(errorText(e.type))});
+  p.on('disconnected',()=>{if(gen===generation&&peer===p&&!accepted)failed('انقطع الاتصال بخدمة اللعب.');});
 }
+function guestExpired(){forgetGuest();failure('انتهى وقت انتظار الاتصال. إذا الغرفة لسه مفتوحة، اسأل صاحبها متى تقدر تنضم من جديد.')}
 function lost(text,p){
-  if(peer!==p)return;
-  if(!view){failure(text);return}
-  peer=null;link=null;try{p.destroy()}catch{};
-  network='retry';waiting=false;local=null;live=null;msg=text;render();
-  if(retryCount<3){const gen=generation;retryCount++;later(()=>{if(gen===generation&&network==='retry'&&!peer)connectGuest(false)},[0,650,1800,3500][retryCount]);}
+  if(peer!==p||role!=='guest')return;
+  if(!view&&!outage){failure(text);return}
+  peer=null;link=null;try{p?.destroy()}catch{}
+  if(!outage)outage=Date.now();
+  const remaining=GUEST_WAIT-(Date.now()-outage);
+  if(remaining<=0){guestExpired();return}
+  const first=network!=='retry';network='retry';waiting=false;local=null;
+  if(first){msg='';render();}
+  clearLater(retryAt);const gen=generation;
+  retryAt=later(()=>{retryAt=0;if(gen===generation&&network==='retry'&&!peer)connectGuest(false)},Math.min(remaining,[500,1250,2500,4500][Math.min(retryCount++,3)]));
 }
 function safeSend(c,d){if(!c?.open)return false;try{c.send(d);return true}catch{return false}}
+function roomPaused(){return !!model&&(!!hostGap||model.players.some(p=>!p.on));}
+function freezeStroke(){
+  const h=model;
+  if(h.phase==='draw'&&h.preview&&!h.preview.final)h.preview.final=true;
+  local=null;
+}
+function sendPreview(){const h=model;if(h?.phase==='draw'&&h.preview?.final)broadcast({t:'ink-final',token:h.token,stroke:h.preview.stroke});}
+function disconnectedSeat(c){
+  if(!c||!model)return;
+  const p=model.players.find(p=>p.conn===c);
+  if(!p)return;
+  p.on=false;p.conn=null;p.until=Date.now()+GRACE;
+  freezeStroke();publish();sendPreview();
+}
+function expireSeats(){
+  const now=Date.now(), gone=model?.players.filter((p,i)=>i&&!p.on&&p.until<=now)||[];
+  if(gone.length)removeSeats(gone);
+}
+function removeSeats(gone){
+  const h=model, inRound=h.phase!=='lobby';
+  const rollback=inRound&&!['guessdone','scores'].includes(h.phase);
+  const oldPlayers=h.players;
+  if(rollback)oldPlayers.forEach((p,i)=>{p.score-=h.gains[i]||0;});
+  h.players=oldPlayers.filter(p=>!gone.includes(p));
+  gone.forEach(p=>{const c=p.conn;p.conn=null;p.on=false;try{c?.close()}catch{}});
+  h.players.forEach((p,i)=>{p.color=i;if(i&&p.on)safeSend(p.conn,{t:'seat',me:i});});
+  if(inRound){
+    h.phase='lobby';h.cat=null;h.word=null;h.out=null;h.pass=0;h.turn=0;h.order=[];h.strokes=[];
+    h.ready=new Set();h.votes=new Map();h.gains=[];h.options=[];h.pick=null;newTurn();broadcast({t:'board-reset'});
+  }
+  h.notice=inRound?'لاعب ما رجع. رجعنا للغرفة بنفس الكود، والنقاط من الجولات المكتملة محفوظة.':'انشال مقعد لاعب بعد ما غادر أو انتهى وقت انتظاره.';
+  publish();
+}
 function hostConnection(c){
   const h=model;if(!h){c.close();return}
   let idx=-1, alive=true;
   const lim=later(()=>{if(idx<0)c.close()},9000);
   function close(){
     if(!alive)return;alive=false;clearLater(lim);
-    const player=h.players.find(p=>p.conn===c);
-    idx=h.players.indexOf(player);
-    if(!player||player.conn!==c||model!==h)return;
-    player.on=false; player.conn=null;
-    if(h.phase==='draw'&&current()===idx){h.preview=null;h.previewNo=0;broadcast({t:'ink-reset',token:h.token});}
-    publish();
+    if(model===h)disconnectedSeat(c);
   }
   function reject(message){safeSend(c,{t:'reject',message});later(()=>c.close(),450)}
   c.on('close',close);c.on('error',()=>{close();try{c.close()}catch{}});
@@ -209,33 +316,36 @@ function hostConnection(c){
     if(idx<0){
       if(d.t!=='hello'||typeof d.key!=='string'||!/^[0-9a-f]{32}$/.test(d.key))return;
       const n=cleanName(d.name);if(!n){reject('اكتب اسمك قبل الانضمام.');return}
+      if(!hostGap)expireSeats();
       const existing=h.players.findIndex(p=>p.key===d.key);
       if(existing>0){
-        idx=existing; const p=h.players[idx], old=p.conn; p.conn=c;p.on=true;
+        idx=existing;const p=h.players[idx], old=p.conn;p.conn=c;p.on=true;p.until=0;p.last=Date.now();p.modern=d.reconnect===2;
         if(old&&old!==c)try{old.close()}catch{}
       }else{
+        if(d.resume===true){reject('انتهى وقت الانتظار أو الغرفة تغيّرت. انضم من جديد لما تكون في شاشة الانتظار.');return}
         if(h.phase!=='lobby'){reject('الجولة بدأت. فقط اللاعبون الموجودون يقدروا يرجعوا لها.');return}
         if(h.players.length>=10){reject('الغرفة ممتلئة (10 لاعبين).');return}
         if(h.players.some(p=>namesEqual(p.name,n))){reject('الاسم مستخدم في الغرفة. جرّب اسم ثاني.');return}
-        idx=h.players.length;h.players.push({name:n,color:idx,score:0,on:true,key:d.key,conn:c});
+        idx=h.players.length;h.players.push({name:n,color:idx,score:0,on:true,key:d.key,conn:c,until:0,last:Date.now(),modern:d.reconnect===2});
       }
-      clearLater(lim);safeSend(c,{t:'hello-ok',me:idx});
+      clearLater(lim);safeSend(c,{t:'hello-ok',me:idx,reconnect:2});
       safeSend(c,{t:'board-reset'});for(const stroke of h.strokes)safeSend(c,{t:'ink-commit',stroke});
       publish();
-      if(h.phase==='draw'&&h.preview&&h.preview.final)safeSend(c,{t:'ink-final',token:h.token,stroke:h.preview.stroke});
+      if(h.phase==='draw'&&h.preview?.final)safeSend(c,{t:'ink-final',token:h.token,stroke:h.preview.stroke});
       return;
     }
-    idx=h.players.findIndex(p=>p.conn===c); if(idx>=0)handle(idx,d);
+    idx=h.players.findIndex(p=>p.conn===c);
+    if(idx>=0){h.players[idx].last=Date.now();if(d.t!=='pong')handle(idx,d);}
   });
 }
 function current(){return model.order[model.turn]??-1}
 function playersReady(){return model.players.every(p=>p.on)}
 function playerView(i){
   const h=model, reveal=['results','guess','guessdone','scores'].includes(h.phase);
-  return {t:'view',phase:h.phase,code,round:h.round,pass:h.pass,turn:h.turn,token:h.token,cat:h.cat,
+  return {t:'view',phase:h.phase,code,round:h.round,pass:h.pass,turn:h.turn,token:h.token,cat:h.cat,hostWaiting:!!hostGap,notice:h.notice||'',paused:roomPaused(),
     players:h.players.map(p=>({name:p.name,color:p.color,score:p.score,on:p.on})),order:h.order,
-    ready:h.ready.size,iReady:h.ready.has(i),selfRole:h.round?i===h.out?'out':'in':null,
-    selfWord:h.round&&i!==h.out?h.word:null,mode:h.mode,
+    ready:h.ready.size,iReady:h.ready.has(i),selfRole:h.phase!=='lobby'&&h.round?i===h.out?'out':'in':null,
+    selfWord:h.phase!=='lobby'&&h.round&&i!==h.out?h.word:null,mode:h.mode,
     voted:h.votes.size,iVoted:h.votes.has(i),outsider:reveal?h.out:null,
     votes:reveal?[...h.votes]:[],gains:reveal?h.gains:[],
     options:(h.phase==='guess'&&i===h.out)||['guessdone','scores'].includes(h.phase)?h.options:[],
@@ -246,7 +356,7 @@ function playerView(i){
 function publish(){
   if(!model)return;
   receive(playerView(0));
-  model.players.forEach((p,i)=>{if(i&&p.on)safeSend(p.conn,playerView(i))});
+  model.players.forEach((p,i)=>{if(i&&p.on)safeSend(p.conn,playerView(i))});saveHost();
 }
 function broadcast(d,exclude=-1){
   if(exclude!==0)receive(d);
@@ -259,7 +369,7 @@ function send(d){if(role==='host'){handle(0,d);return true}return safeSend(link,
 function phase(p){model.phase=p;publish()}
 function newTurn(){model.token++;model.preview=null;model.previewNo=0;}
 function startRound(){
-  const h=model,cats=h.cats||settings;
+  const h=model,cats=h.cats||settings;h.notice='';
   const cat=cats[rand(cats.length)], words=WORDS[cat], used=h.used[cat]||[];
   let pool=words.filter(w=>!used.includes(w));if(!pool.length){h.used[cat]=[];pool=words;}
   h.cat=cat;h.word=pool[rand(pool.length)];(h.used[cat]??=[]).push(h.word);
@@ -272,10 +382,12 @@ function ptsOK(ps,min,max){return Array.isArray(ps)&&ps.length>=min&&ps.length<=
 function validDraw(h,i,d){return h.phase==='draw'&&i===current()&&d.token===h.token;}
 function handle(i,d){
   const h=model; if(!h||!h.players[i]?.on)return;
+  if(d.t==='leave'){if(i)removeSeats([h.players[i]]);return;}
+  if(roomPaused()&&d.t!=='abort')return;
   switch(d.t){
-    case 'leave': if(i){const p=h.players[i];p.on=false;const c=p.conn;p.conn=null;try{c?.close()}catch{};if(current()===i){h.preview=null;h.previewNo=0;broadcast({t:'ink-reset',token:h.token})}publish();}break;
+
     case 'start':
-      if(i||h.phase!=='lobby'||h.players.filter(p=>p.on).length<4)return;
+      if(i||h.phase!=='lobby'||h.players.length<2)return;
       h.players=h.players.filter(p=>p.on);h.players.forEach((p,j)=>{p.color=j;if(j)safeSend(p.conn,{t:'seat',me:j})});
       h.cats=[...settings];startRound();break;
     case 'ready':
@@ -293,15 +405,15 @@ function handle(i,d){
       broadcast({t:'ink-part',token:h.token,offset,color,points:d.points},i);break;
     }
     case 'ink-cancel':
-      if(validDraw(h,i,d)&&!h.preview?.final){h.preview=null;broadcast({t:'ink-reset',token:h.token});}break;
+      if(validDraw(h,i,d)&&!h.preview?.final){h.preview=null;h.previewNo=0;broadcast({t:'ink-reset',token:h.token});}break;
     case 'ink-final': {
       if(!validDraw(h,i,d)||h.preview?.final||!ptsOK(d.points,1,MAX))return;
       const s={color:h.players[i].color,pts:d.points};h.preview={final:true,stroke:s};
-      broadcast({t:'ink-final',token:h.token,stroke:s});break;
+      broadcast({t:'ink-final',token:h.token,stroke:s});saveHost();break;
     }
     case 'undo':
       if(!validDraw(h,i,d)||!h.preview?.final)return;
-      h.preview=null;broadcast({t:'ink-reset',token:h.token});break;
+      h.preview=null;h.previewNo=0;broadcast({t:'ink-reset',token:h.token});saveHost();break;
     case 'commit':
       if(!validDraw(h,i,d)||!h.preview?.final)return;
       h.strokes.push(h.preview.stroke);broadcast({t:'ink-commit',stroke:h.preview.stroke});
@@ -358,6 +470,12 @@ function header(stage=''){
   return `<header><div class="logo"><span>${palette}</span> برا الرسمة <span class="version">2</span></div>${stage?tag(stage):''}</header>`;
 }
 function status(){return `<p id="status" class="notice" role="status" ${msg?'':'hidden'}>${esc(msg)}</p>`;}
+function connectionNote(){
+  if(network==='retry'&&role==='guest')return `<div class="retry-box" role="status"><strong>انقطع الاتصال، عم نحاول نرجّعك</strong><p>خلي الصفحة مفتوحة. مقعدك محفوظ لمدة دقيقة ونص.</p><div class="row">${btn('أعد الاتصال','retry','blue')}</div></div>`;
+  if(!view?.paused)return view?.notice?warn(view.notice):'';
+  const missing=view.players.filter(p=>!p.on).map(p=>`<bdi>${esc(p.name)}</bdi>`).join('، ');
+  return `<div class="retry-box" role="status"><strong>${view.hostWaiting?'اتصال صاحب الغرفة منقطع. عم نحاول نرجّعه.':`عم نستنى يرجع الاتصال: ${missing}`}</strong><p>اللعبة متوقفة مؤقتاً. خَلّوا الصفحة مفتوحة. المقعد محفوظ لمدة دقيقة ونص.</p></div>`;
+}
 function home(){
   return header()+status()+`<section class="card hero center"><div class="hero-icon" aria-hidden="true">${palette}</div><h1>برا الرسمة 2</h1><p>نفس اللعبة، وكل واحد على تلفونه.</p>
   ${btn('أنشئ غرفة','to-create')}${btn('انضم بكود','to-join','blue')}</section>
@@ -385,8 +503,8 @@ function lobby(){
   <div class="room-code" dir="ltr">${esc(code)}</div><div class="row">${btn('نسخ الكود','copy-code','blue')}${btn('نسخ الرابط','copy-link','ghost')}</div>
   <div id="copy-status" class="muted" role="status">${esc(inviteNote)||'ابعث الكود لأصحابك.'}</div></section>
   <section class="card"><h2>اللاعبون <span class="muted"><bdi dir="ltr">${n} / 10</bdi></span></h2><div class="members">${view.players.map(member).join('')}</div>
-  ${host?`<button type="button" class="btn green" data-act="start" ${n<4?'disabled':''}>ابدأ اللعبة</button>`:warn('صاحب الغرفة رح يبدأ اللعبة لما يكتمل العدد.')}
-  ${n<4?`<p class="muted">أقل عدد للبدء: 4 لاعبين.</p>`:''}</section>
+  ${host?`<button type="button" class="btn green" data-act="start" ${n<2||view.paused?'disabled':''}>ابدأ اللعبة</button>`:warn('صاحب الغرفة رح يبدأ اللعبة لما يكتمل العدد.')}
+  ${n<2?`<p class="muted">أقل عدد للبدء: لاعبان.</p>`:''}</section>
   ${host?`<section class="card"><h2>فئات الرسم <span class="muted"><bdi dir="ltr">${settings.length} / ${CATS.length}</bdi></span></h2><div class="chips">
     ${CATS.map(([n],i)=>`<button type="button" class="chip ${settings.includes(n)?'on':''}" aria-pressed="${settings.includes(n)}" data-act="cat" data-i="${i}">${esc(n)}</button>`).join('')}
     <button class="chip" data-act="all">${settings.length===CATS.length?'اختيار فئة واحدة':'تحديد الكل'}</button></div>
@@ -419,6 +537,7 @@ function drawing(){
 }
 function drawControls(){
   const box=$('draw-controls');if(!box||!view)return;
+  if(network==='retry'||view.paused){box.innerHTML='<div class="hint">بنكمّل لما يرجع الاتصال.</div>';return;}
   const myTurn=view.phase==='draw'&&view.order[view.turn]===me&&network==='online';
   if(view.phase==='draw-end'){
     box.innerHTML=role==='host'?`<div class="card decision"><h2>تكملوا الرسم أو تصوّتوا؟</h2><div class="row">${btn('لفة رسم إضافية','more','blue')}${btn('ابدأ التصويت','vote-start')}</div>${view.players.some(p=>!p.on)?warn('في لاعب منقطع. خليه يرجع قبل المتابعة.'):''}</div>`:'<div class="hint">بنستنى قرار صاحب الغرفة: لفة رسم إضافية أو تصويت.</div>';return;
@@ -461,15 +580,18 @@ const renderRoom={lobby,role:roleScreen,draw:drawing,'draw-end':drawing,vote:vot
 function render(force=false){
   // Keep the canvas and pointer capture in place for status-only updates during a stroke.
   const playing=route==='room'&&view&&['draw','draw-end'].includes(view.phase);
-  const key=playing?[view.phase,view.token,view.mode,network,smallRole,view.players.map(p=>Number(p.on)).join('')].join('|'):'';
+  const key=playing?JSON.stringify([view.phase,view.token,view.mode,network,smallRole,view.paused,view.hostWaiting,view.players.map(p=>[p.name,p.on])]):'';
   if(!force&&playing&&key===drawUiKey&&canvas?.isConnected){visibleNote(msg);drawControls();return;}
   drawUiKey=key;ro?.disconnect();ro=null;canvas=null;
   if(route==='home'){app.innerHTML=home();window.scrollTo(0,0);return}
   if(route==='join'||route==='create'){app.innerHTML=entry(route==='join');const input=$('code');if(input)input.addEventListener('input',()=>{input.value=cleanCode(input.value)});return;}
-  if(!view){app.innerHTML=header()+status()+`<section class="card center"><div class="spinner"></div><h1>${role==='host'?'عم نفتح الغرفة':'عم نتصل بالغرفة'}</h1><p class="muted">خلي الصفحة مفتوحة.</p>${btn('إلغاء','leave','ghost')}</section>`;return;}
+  if(!view){app.innerHTML=header()+status()+connectionNote()+`<section class="card center"><div class="spinner"></div><h1>${role==='host'?'عم نفتح الغرفة':'عم نتصل بالغرفة'}</h1><p class="muted">خلي الصفحة مفتوحة.</p>${btn('إلغاء','leave','ghost')}</section>`;return;}
   const prevScroll=window.scrollY;
-  app.innerHTML=(renderRoom[view.phase]||lobby)();if(network==='retry'){
-    const b=document.createElement('div');b.className='retry-box';b.innerHTML=`<strong>الاتصال بالغرفة منقطع</strong><p>تأكد إن صاحب الغرفة لسه فاتح الصفحة. بنحاول نرجعك لنفس الجولة.</p><div class="row">${btn('أعد الاتصال','retry','blue')}${btn('خروج','leave','ghost')}</div>`;app.prepend(b);
+  app.innerHTML=(renderRoom[view.phase]||lobby)();
+  const note=connectionNote();if(note){const after=$('status');after.insertAdjacentHTML('afterend',note);}
+  if(network==='retry'||view.paused){
+    const active=['leave','retry','copy-code','copy-link','peek','role-open'];
+    app.querySelectorAll('button[data-act]').forEach(b=>{if(!active.includes(b.dataset.act))b.disabled=true;});
   }
   if(playing&&lastRenderPhase!==view.phase)window.scrollTo(0,0);else if(lastRenderPhase===view.phase)window.scrollTo(0,prevScroll);else window.scrollTo(0,0);
   lastRenderPhase=view.phase;
@@ -483,7 +605,7 @@ function act(a,i){
     case 'to-create':route='create';msg='';render();break;
     case 'home':route='home';msg='';hash(false);render();break;
     case 'leave':leave(!!view);break;
-    case 'retry':if(role==='guest'&&network==='retry'){retryCount=0;visibleNote('عم نحاول نرجّع الاتصال…');connectGuest(false);}break;
+    case 'retry':if(role==='guest'&&network==='retry'){if(!peer)connectGuest(false);}break;
     case 'copy-code':copy(code,false);break;
     case 'copy-link':{const url=new URL(location.href);url.hash=code;copy(url.href,true);break;}
     case 'cat':if(role==='host'){const n=CATS[i]?.[0];if(!n)return;if(settings.includes(n)){if(settings.length>1)settings=settings.filter(x=>x!==n);}else settings.push(n);store('bara2-cats',settings);render();}break;
@@ -516,9 +638,14 @@ app.addEventListener('submit',e=>{
 window.addEventListener('hashchange',()=>{
   if(role)return; const c=fromHash();if(ROOM.test(c)){code=c;route='join';msg='';render();}
 });
-window.addEventListener('pagehide',e=>{if(!e.persisted){try{peer?.destroy()}catch{}}});
+window.addEventListener('offline',()=>{if(role==='guest'&&view)lost('اتصالك بالإنترنت منقطع.',peer);else if(role==='host'&&model){pauseHost();queueHostRestart();}});
+window.addEventListener('online',()=>{
+  if(role==='guest'&&outage&&!peer)connectGuest(false);
+  else if(role==='host'&&hostGap){clearLater(hostRestart);hostRestart=0;queueHostRestart(0);}
+});
+window.addEventListener('pagehide',e=>{saveHost();if(!e.persisted){try{peer?.destroy()}catch{}}});
 function point(e,c){const r=c.getBoundingClientRect();return [Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*UNIT),Math.round(Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))*UNIT)];}
-function drawAllowed(){return network==='online'&&view?.phase==='draw'&&view.order[view.turn]===me&&!live?.final&&!waiting;}
+function drawAllowed(){return network==='online'&&!view?.paused&&view?.phase==='draw'&&view.order[view.turn]===me&&!live?.final&&!waiting;}
 let inkSeq=0;
 function mountCanvas(interactive){
   canvas=$('canvas');const c=canvas;
@@ -550,7 +677,7 @@ function appendPoint(p){
 }
 function inkPart(force){
   if(!local||view.mode!=='live')return;
-  const now=performance.now();if(!force&&now-local.when<47)return;
+  const now=performance.now();if(!force&&now-local.when<27)return;
   if(role==='guest'&&link?.dataChannel?.bufferedAmount>12000)return;
   if(local.pts.length<=local.sent)return;
   local.when=now;const offset=local.sent;
@@ -575,7 +702,7 @@ function paint(){
     }
   });
 }
-render();
+if(!restoreHost())render();
 
 </script>
 </body>
