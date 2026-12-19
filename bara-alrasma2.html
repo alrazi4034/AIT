@@ -500,7 +500,7 @@ function lobby(){
   const n=view.players.filter(p=>p.on).length;
   const host=role==='host';
   return header('انتظار')+status()+roomBar()+`<section class="card center room-card"><div class="muted">كود الغرفة</div>
-  <div class="room-code" dir="ltr">${esc(code)}</div><div class="row">${btn('نسخ الكود','copy-code','blue')}${btn('نسخ الرابط','copy-link','ghost')}</div>
+  <div class="room-code" dir="ltr">${esc(code)}</div><div class="row">${btn('نسخ الكود','copy-code','blue')}${btn('مشاركة الرابط','share-link','ghost')}</div>
   <div id="copy-status" class="muted" role="status">${esc(inviteNote)||'ابعث الكود لأصحابك.'}</div></section>
   <section class="card"><h2>اللاعبون <span class="muted"><bdi dir="ltr">${n} / 10</bdi></span></h2><div class="members">${view.players.map(member).join('')}</div>
   ${host?`<button type="button" class="btn green" data-act="start" ${n<2||view.paused?'disabled':''}>ابدأ اللعبة</button>`:warn('صاحب الغرفة رح يبدأ اللعبة لما يكتمل العدد.')}
@@ -607,7 +607,7 @@ function act(a,i){
     case 'leave':leave(!!view);break;
     case 'retry':if(role==='guest'&&network==='retry'){if(!peer)connectGuest(false);}break;
     case 'copy-code':copy(code,false);break;
-    case 'copy-link':{const url=new URL(location.href);url.hash=code;copy(url.href,true);break;}
+    case 'share-link':shareRoom();break;
     case 'cat':if(role==='host'){const n=CATS[i]?.[0];if(!n)return;if(settings.includes(n)){if(settings.length>1)settings=settings.filter(x=>x!==n);}else settings.push(n);store('bara2-cats',settings);render();}break;
     case 'all':if(role==='host'){settings=settings.length===CATS.length?[CATS[0][0]]:CATS.map(c=>c[0]);store('bara2-cats',settings);render();}break;
     case 'role-open':roleOpen=true;render();break;
@@ -622,6 +622,18 @@ function act(a,i){
     case 'more':case 'new-round':if(view.players.some(p=>!p.on)){visibleNote('خلي اللاعب المنقطع يرجع أول.');break;}send({t:a});break;
     default:send({t:a});
   }
+}
+async function shareRoom(){
+  const url=new URL(location.href);url.hash=code;
+  if(typeof navigator.share==='function'){
+    try{
+      await navigator.share({title:'برا الرسمة 2',text:`انضم لغرفة برا الرسمة 2. كود الغرفة: ${code}`,url:url.href});
+      inviteNote='تمت المشاركة. يمكنك إرسال الرابط لشخص آخر من خيارات المشاركة.';
+      if($('copy-status'))$('copy-status').textContent=inviteNote;
+      return;
+    }catch(e){if(e?.name==='AbortError')return;}
+  }
+  await copy(url.href,true);
 }
 async function copy(value,isLink){
   try{await navigator.clipboard.writeText(value);inviteNote=isLink?'الرابط اننسخ ✓':'الكود اننسخ ✓';}
