@@ -3,6 +3,10 @@
 <style>
 :root{color-scheme:light;--ink:#142823;--muted:#50645c;--cream:#f5f3ea;--green:#145744;--mint:#dff4e9;--lime:#deef9b;--line:#d5ded7;--danger:#9b3731;--paper:#fff}
 *{box-sizing:border-box} [hidden]{display:none!important}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55}button,input,select{font:inherit}button,input,select,summary{touch-action:manipulation}button,input,select{min-height:46px}button{cursor:pointer;border:1px solid transparent;background:var(--green);color:white;font-weight:750;border-radius:12px;padding:.63rem .9rem;line-height:1.35}button.alt{background:var(--paper);border-color:#a9bfb4;color:var(--green)}button.soft{background:var(--mint);color:var(--green)}button.danger{color:var(--danger)}button:disabled{opacity:.55;cursor:not-allowed}button:not(:disabled):hover{filter:brightness(.94)}:focus-visible{outline:3px solid #856000;outline-offset:3px}input:not([type=checkbox]),select{width:100%;border:1px solid #a9bfb4;border-radius:11px;background:var(--paper);color:var(--ink);padding:.58rem .75rem}input[type=checkbox]{min-height:0;width:19px;height:19px;accent-color:var(--green)}label{font-weight:700;display:block;margin-bottom:.35rem}p{margin:.25rem 0 .85rem}h1,h2,h3{margin:0;line-height:1.25}h2{font-size:1.38rem}h3{font-size:1rem}small,.muted{color:var(--muted)}main,.top>div{width:min(calc(100% - 24px),760px);margin-inline:auto}.top{background:var(--ink);color:white}.top>div{display:flex;justify-content:space-between;align-items:center;padding:13px 0;gap:12px}.brand{display:flex;align-items:center;gap:.55rem;font-weight:850}.brand svg{width:30px;height:30px;flex:none}.tag{border-radius:999px;padding:.25rem .65rem;background:var(--mint);color:var(--green);font-weight:750;font-size:.82rem;width:max-content;max-width:100%}.top .tag{background:var(--lime);color:var(--ink)}main{padding-block:15px 24px}.panel,.hero{border-radius:20px;padding:clamp(14px,3.3vw,26px);margin-bottom:12px}.panel{background:var(--paper);border:1px solid var(--line)}.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--green);color:white;padding-block:clamp(25px,5vw,50px)}.hero:after{content:"≠";position:absolute;inset-inline-end:-.08em;top:-.48em;z-index:-1;font-size:clamp(150px,31vw,330px);color:#ffffff18;font-weight:900;pointer-events:none}.hero h1{font-size:clamp(2rem,7vw,3.2rem);margin:.65rem 0 .55rem;font-weight:900}.hero p{color:#f3fbf6;margin:0;font-size:1.04rem}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.actions{display:flex;flex-wrap:wrap;gap:7px}.actions>*{flex:1 1 auto}.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.field,.gap{margin-top:12px}.full{width:100%}.joinrow{display:flex;gap:7px}.joinrow input{min-width:0;flex:1}.roomno{font:900 clamp(2rem,8vw,3.1rem)/1.2 ui-monospace,monospace;letter-spacing:.11em;color:var(--green)}.compact{border-radius:14px;padding:.7rem .9rem}.notice{background:var(--mint);color:var(--green);font-weight:700;border-radius:9px;padding:.6rem .8rem;margin-bottom:10px}.error{color:var(--danger);font-weight:700}.split{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:750;gap:.5rem}summary:before{content:'+';display:inline-grid;place-items:center;width:23px;height:23px;border-radius:7px;background:var(--mint);color:var(--green);font-weight:900}details[open]>summary:before{content:'−'}ol{margin:.25rem 0;padding-inline-start:1.4rem}ol li{margin:.3rem 0}.list{display:grid;gap:6px;margin-block:8px}.item{display:flex;justify-content:space-between;align-items:center;gap:7px;min-width:0;border-radius:10px;background:#f3f7f4;padding:.53rem .65rem}.item>div{min-width:0}.break{overflow-wrap:anywhere;unicode-bidi:plaintext}.mini{padding:.38rem .6rem;font-size:.83rem;min-height:44px}.check{display:flex;align-items:center;gap:6px;min-height:44px;margin:0}.question{background:#142823;color:white}.question .muted{color:#d3e2d9}.question h2{font-size:clamp(1.35rem,5vw,2.12rem);margin:.6rem 0 .5rem}.progress{height:8px;background:#4e695f;border-radius:999px;overflow:hidden;margin-top:14px}.progress div{height:100%;background:var(--lime);border-radius:999px}.status{font-weight:750}.status.found{color:var(--green)}.status.invalid{color:var(--danger)}.answer-tile{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.55fr);gap:7px;align-items:end}.answer-tile>div:first-child{grid-column:1/-1}.answer-tile .review-hint{grid-column:1/-1}.correction{border:1px solid var(--line);border-radius:11px;padding:.65rem;margin-block:.55rem}.status.pending{color:#815700}.priority{border-color:#c6a65e}.points{color:var(--green);font-weight:850;white-space:nowrap}.winner{background:var(--mint)}dialog{width:min(calc(100% - 24px),430px);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--ink)}dialog::backdrop{background:#081b14a6}#qr{width:min(230px,100%);height:auto;display:block;margin:10px auto;image-rendering:pixelated}.helptext{font-size:.91rem}.shade{margin:.25rem 0 0}.footer{color:var(--muted);font-size:.84rem;text-align:center;padding-bottom:18px}bdi{white-space:nowrap}
+#stakes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:.55rem 0 0;gap:6px}
+#stakes button{min-width:0;font-size:.95rem;padding-inline:.15rem}
+#stakes button[aria-pressed="true"]{opacity:1;background:var(--lime);border-color:var(--lime);color:var(--ink)}
+#stake-note{margin:.45rem 0 0;font-size:.85rem}
 @media(max-width:480px){.grid{grid-template-columns:1fr}#settings,#waiting{order:-1}.actions button{padding-inline:.7rem}.top .tag{font-size:.75rem}.answer-tile{grid-template-columns:minmax(0,1fr)}.answer-tile>div{grid-column:1/-1}}
 </style></head><body>
 <header class="top"><div><span class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#deef9b"/><path d="M8 12h16M8 20h16M12 25l8-18" stroke="#142823" stroke-width="2.4" stroke-linecap="round"/></svg>ممنوع التكرار</span><span class="tag">لعب جماعي</span></div></header>
@@ -19,12 +23,10 @@
 <div id="settings" class="panel"><h2>إعداد الجولة</h2><div class="field"><label for="length">عدد الأسئلة</label><select id="length"><option value="10">10 أسئلة</option><option value="15">15 سؤالًا</option><option value="20">20 سؤالًا</option></select></div><label class="check field"><input type="checkbox" id="host-play" checked> أشارك باللعب</label><p class="muted helptext">خلّي تبويب المضيف مفتوحًا أثناء اللعب. تنتهي الغرفة بعد ساعتين.</p><button id="start" class="full" type="button">ابدأ الجولة</button></div>
 <div id="waiting" class="panel"><h2>غرفة الانتظار</h2><p class="muted gap">بانتظار المضيف يبدأ الجولة.</p></div></div></section>
 <section id="game" hidden>
-<div class="panel question" id="question-panel"><div class="row"><span id="category" class="tag"></span><span class="muted" id="step"></span></div><h2 id="prompt"></h2><div class="progress" aria-hidden="true"><div id="bar"></div></div></div>
-<div id="bonus-wager" class="panel" hidden>
-<h2 id="wager-title">السؤال الفاصل</h2><p id="wager-help" class="muted"></p>
-<div id="stakes" class="actions"><button type="button" class="alt" data-stake="10">10 نقاط</button><button type="button" class="alt" data-stake="15">15 نقطة</button><button type="button" class="alt" data-stake="20">20 نقطة</button></div>
-<p id="stake-note" class="muted" role="status"></p><button id="show-bonus" type="button" class="full" hidden>اعرض السؤال الفاصل</button></div>
-<div id="answer-panel" class="panel" hidden><form id="answer-form"><label for="answer">إجابتك</label><input id="answer" dir="auto" autocomplete="off" maxlength="100" placeholder="اكتب إجابة واحدة" required><div class="field" id="weight-field"><label for="weight">وزن الإجابة</label><select id="weight" required></select></div><div class="field"><button id="submit" class="full">ثبّت إجابتي</button></div></form><p id="wager" class="muted gap" hidden></p><p id="spectator" class="muted" hidden>السؤال الفاصل للمتصدّرين. انتظر إجاباتهم.</p><p id="sent" class="notice" hidden></p><p id="progress" class="muted shade" aria-live="polite"></p><button id="lock" class="full alt field" type="button" hidden>أغلق الإجابات وابدأ المراجعة</button></div>
+<div class="panel question" id="question-panel"><div class="row"><span id="category" class="tag"></span><span class="muted" id="step"></span></div><h2 id="prompt"></h2>
+<div id="stakes" class="actions" role="group" aria-label="اختيار الرهان" hidden><button type="button" class="alt" data-stake="10" aria-pressed="false">10 نقاط</button><button type="button" class="alt" data-stake="15" aria-pressed="false">15 نقطة</button><button type="button" class="alt" data-stake="20" aria-pressed="false">20 نقطة</button></div>
+<p id="stake-note" class="muted" role="status" hidden></p><div class="progress" id="question-progress" aria-hidden="true"><div id="bar"></div></div></div>
+<div id="answer-panel" class="panel" hidden><form id="answer-form"><label for="answer">إجابتك</label><input id="answer" dir="auto" autocomplete="off" maxlength="100" placeholder="اكتب إجابة واحدة" required><div class="field" id="weight-field"><label for="weight">وزن الإجابة</label><select id="weight" required></select></div><div class="field"><button id="submit" class="full">ثبّت إجابتي</button></div></form><p id="spectator" class="muted" hidden>السؤال للمتصدّرين.</p><p id="sent" class="notice" hidden></p><p id="progress" class="muted shade" aria-live="polite"></p><button id="lock" class="full alt field" type="button" hidden>أغلق الإجابات وابدأ المراجعة</button></div>
 <div id="review-panel" class="panel" hidden><h2>مراجعة الإجابات</h2><p id="review-help" class="muted gap"></p><div id="review-rows"></div><p id="pending" class="status pending" role="status" hidden></p><button id="score" class="full field" type="button">احسب النقاط واكشف الإجابات</button></div>
 <div id="reveal-panel" class="panel" hidden><h2>نتيجة السؤال</h2><div id="results" class="list"></div><p class="muted shade" id="next-hint" hidden>بانتظار المضيف.</p><button id="next" class="full field" type="button"></button></div>
 <div id="ranking-panel" class="panel" hidden><h2 id="ranking-title">الترتيب</h2><div id="ranking" class="list"></div><button id="rematch" class="full field" type="button" hidden>العودة للانتظار لجولة جديدة</button></div></section>
@@ -301,7 +303,7 @@ const codeFormat=s=>s.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charC
 const safe=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n):'';
 function cache(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,JSON.stringify(v));}catch{}}
 function load(k){try{return JSON.parse(sessionStorage.getItem(k));}catch{return null;}}
-let session=null, ref=null, state=null, ws=null, ready=false, online=false, msg='', retry=0, deadline=0, gap=0, busy=0, sentTimer=0, submitting=false;
+let session=null, ref=null, state=null, ws=null, ready=false, online=false, msg='', retry=0, deadline=0, gap=0, busy=0, sentTimer=0, submitting=false, stakePending=0, stakeTimer=0;
 const wires=new Map();
 let lastScreen='', lastQuestion='', reviewDrawn='', lastRx=0;
 const outer={hello:'ready',act:'guess',leave:'leave',state:'view',reject:'reject',closed:'closed',ping:'ping',pong:'pong'};
@@ -309,14 +311,15 @@ function send(op){if(!ready||ws?.readyState!==WebSocket.OPEN||ws.bufferedAmount>
 function packet(type,data={},id){return send({op:'data',...(id?{id}:{}),body:{t:outer[type],app:APP,type,...data}});}
 function hash(c){history.replaceState(null,'',location.pathname+location.search+(c?'#'+c:''));}
 function detach(){const old=ws;ws=null;ready=false;online=false;clearTimeout(deadline);try{old?.close()}catch{}}
+function clearStake(){stakePending=0;clearTimeout(stakeTimer);}
 function clearSend(){submitting=false;clearTimeout(sentTimer);}
-function forget(why='',preserve=false){const c=preserve&&!session?.host?session?.code||'':'';detach();clearTimeout(retry);retry=gap=busy=0;clearSend();wires.clear();session=ref=state=null;msg=CONN[why]||'';cache(SAVED,null);cache(REF,null);cache(DRAFT,null);cache(DRAFT+':review',null);hash(c);$('code').value=c;if($('dialog').open)$('dialog').close();render();}
+function forget(why='',preserve=false){const c=preserve&&!session?.host?session?.code||'':'';detach();clearTimeout(retry);retry=gap=busy=0;clearSend();clearStake();wires.clear();session=ref=state=null;msg=CONN[why]||'';cache(SAVED,null);cache(REF,null);cache(DRAFT,null);cache(DRAFT+':review',null);hash(c);$('code').value=c;if($('dialog').open)$('dialog').close();render();}
 function enter(host){if(session)return;const name=safe($('name').value,24),code=host?newCode():codeFormat($('code').value);if(!name||!keyOf(name)){msg='اكتب اسمك أولاً.';render();$('name').focus();return;}if(!CODE.test(code)){msg='اكتب كود الغرفة من 4 أرقام.';render();$('code').focus();return;}session={host,code,name,secret:key(),joined:false,created:Date.now()};connect();}
 function fail(reason='offline'){
   if(!session)return;
   if(['expired','ended','kicked'].includes(reason)){forget(reason,true);return;}
   if(!session.joined){if(session.host&&reason==='busy'&&busy++<4){session.code=newCode();connect();return;}forget(CONN[reason]?reason:'offline',true);return;}
-  detach();clearSend();wires.clear();if(ref)update();
+  detach();clearSend();clearStake();wires.clear();if(ref)update();
   gap=gap||Date.now();msg=CONN.retry;if(Date.now()-gap>=80000){forget('offline',true);return;}
   render();clearTimeout(retry);retry=setTimeout(connect,reason==='rate'?6000:1800+Math.random()*650);
 }
@@ -354,7 +357,8 @@ function fromGuest(id,d){const w=wires.get(id);if(!d||d.app!==APP||w.denied)retu
 }
 function fromHost(d){if(!d||d.app!==APP)return;lastRx=Date.now();if(d.type==='reject'){forget(d.why,true);return;}if(d.type==='closed'){forget('ended',true);return;}if(d.type==='ping'){packet('pong');return;}if(d.type!=='state'||!d.state?.me)return;
   clearTimeout(deadline);gap=0;online=true;msg='';session.joined=true;hash(session.code);cache(SAVED,session);state=d.state;
-  if(state.game?.mine||state.game?.phase!=='play')clearSend();render();
+  if(state.game?.mine||state.game?.phase!=='play')clearSend();
+  if(state.game?.bonus?.weight||state.game?.phase!=='wager')clearStake();render();
 }
 function refreshPeers(){if(!session?.joined||!online)return;if(!session.host){if(Date.now()-lastRx>37000)fail();return;}
   let changed=false;for(const [id,w] of wires){if(Date.now()-w.seen>35000){send({op:'drop',id});wires.delete(id);changed=changed||!!w.seat;}else if(w.seat)packet('ping',{},id);}
@@ -366,7 +370,7 @@ function questionOf(g){return BANK[g.bonus?.question??g.questions[g.i]];}
 function roundKey(g){return g.id+':'+(g.bonus?'bonus-'+g.bonus.num:g.i);}
 function forPlayer(p,host){const g=ref.game;
   const v={me:p.id,players:ref.players.map(x=>({id:x.id,name:x.name,host:!x.key,on:connected(x)})),settings:{...ref.settings},game:null};if(!g)return v;
-  const open=g.phase==='reveal'||g.phase==='final', player=activeSeats(g).includes(p.id), q=g.phase==='wager'?null:questionOf(g);
+  const open=g.phase==='reveal'||g.phase==='final', player=activeSeats(g).includes(p.id), q=questionOf(g);
   v.game={id:g.id,round:roundKey(g),phase:g.phase,bonus:g.bonus?{num:g.bonus.num,weight:g.bonus.stakes[p.id]??null,picked:Object.keys(g.bonus.stakes).length}:null,i:g.i,n:g.questions.length,cat:q?.cat||'',prompt:q?.prompt||'',player,mine:player?g.entries[p.id]||null:null,submitted:Object.keys(g.entries).length,total:activeSeats(g).length,
     result:open?g.result:null,rank:g.ids.map(id=>({id,name:ref.players.find(x=>x.id===id).name,score:g.scores[id]})).sort((a,b)=>b.score-a.score)};
   if(host&&g.phase==='review')v.game.entries=g.entries;
@@ -413,15 +417,13 @@ const STAKE_OPTIONS=[10,15,20];
 function setStake(id,d){
   const g=ref?.game;
   if(!online||g?.phase!=='wager'||d.round!==roundKey(g)||!g.bonus.ids.includes(id)||g.bonus.stakes[id]||!STAKE_OPTIONS.includes(d.stake))return false;
-  g.bonus.stakes[id]=d.stake;update();return true;
+  g.bonus.stakes[id]=d.stake;
+  if(Object.keys(g.bonus.stakes).length===g.bonus.ids.length)g.phase='play';
+  update();return true;
 }
 function startBonus(g,ids){
-  g.bonus={num:(g.bonus?.num||0)+1,question:null,ids,stakes:{}};
+  g.bonus={num:(g.bonus?.num||0)+1,question:draw(1)[0],ids,stakes:{}};
   g.entries={};g.result=null;g.phase='wager';
-}
-function showBonus(){
-  const g=ref?.game;if(!online||g?.phase!=='wager'||Object.keys(g.bonus.stakes).length!==g.bonus.ids.length)return;
-  g.bonus.question=draw(1)[0];g.phase='play';update();
 }
 function next(){
   if(!online||ref?.game?.phase!=='reveal')return;const g=ref.game;
@@ -466,24 +468,26 @@ function render(){
     const roster=$('roster');roster.replaceChildren();for(const p of state.players){const r=item(p.name,[p.host?'المضيف':'',!p.on?'غير متصل':''].filter(Boolean).join(' · '),null);if(can&&!p.host){const x=el('button','إزالة','alt mini danger');x.type='button';x.setAttribute('aria-label',`إزالة ${p.name}`);x.disabled=!online;x.onclick=()=>eject(ref.players.find(o=>o.id===p.id));r.append(x);}roster.append(r);}return;
   }
   if($('dialog').open)$('dialog').close();screen('game');
-  if(lastQuestion!==g.round){lastQuestion=g.round;reviewDrawn='';clearSend();const draft=load(DRAFT);$('answer').setCustomValidity('');$('answer').value=draft?.round===g.round?draft.text:'';$('weight').replaceChildren();
+  if(lastQuestion!==g.round){lastQuestion=g.round;reviewDrawn='';clearSend();clearStake();const draft=load(DRAFT);$('answer').setCustomValidity('');$('answer').value=draft?.round===g.round?draft.text:'';$('weight').replaceChildren();
     const placeholder=el('option','اختر الوزن');placeholder.value='';placeholder.disabled=true;$('weight').append(placeholder);for(let i=1;i<=g.n;i++){const o=el('option',String(i));o.value=String(i);$('weight').append(o);}$('weight').value=draft?.round===g.round?draft.weight:'';
     window.scrollTo(0,0);
   }
-  const wagering=g.phase==='wager';visible('question-panel',!wagering&&g.phase!=='final');visible('bonus-wager',wagering);txt('category',g.cat);txt('step',g.bonus?`السؤال الفاصل${g.bonus.num>1?' '+g.bonus.num:''}${g.bonus.weight?' · رهانك '+g.bonus.weight+' نقطة':''}`:`السؤال ${g.i+1} من ${g.n}`);txt('prompt',g.prompt);$('bar').style.width=`${100*(g.i+1)/g.n}%`;
-  visible('answer-panel',g.phase==='play');visible('review-panel',g.phase==='review');visible('reveal-panel',g.phase==='reveal');visible('ranking-panel',g.phase==='reveal'||g.phase==='final');
-  if(wagering){
-    const z=g.bonus;
-    txt('wager-title',`السؤال الفاصل${z.num>1?' '+z.num:''}`);
-    txt('wager-help',g.player?'اختَر رهانك قبل ما تشوف السؤال. الصح الفريد بزيد رهانك والغلط أو التكرار أو عدم الإجابة بيخصمه.':'المتصدّرون عم يختاروا رهاناتهم قبل السؤال الفاصل.');
-    visible('stakes',g.player&&!z.weight);visible('show-bonus',can);
-    $('show-bonus').disabled=!online||z.picked!==g.total;
-    $('stakes').querySelectorAll('button').forEach(b=>b.disabled=!online);
-    txt('stake-note',`${z.weight?`ثبّتت رهانك: ${z.weight} نقطة. `:''}${z.picked} من ${g.total} اختاروا رهانهم.`);
-    return;
-  }
-  if(g.phase==='play'){
-    visible('answer-form',g.player&&!g.mine);visible('spectator',!!g.bonus&&!g.player);visible('wager',!!g.bonus&&g.player&&!g.mine);if(g.bonus)txt('wager',`الإجابة الصحيحة والفريدة بتزيد ${g.bonus.weight} نقطة. الغلط أو التكرار أو عدم الإجابة بيخصم ${g.bonus.weight} نقطة.`);visible('weight-field',!g.bonus);$('weight').disabled=!!g.bonus;visible('sent',!!g.mine);if(g.mine)txt('sent',`تم تثبيت إجابتك بوزن ${g.mine.weight}: «${g.mine.text}».`);
+  const wagering=g.phase==='wager', playing=g.phase==='play', bonus=g.bonus;
+  const showStakes=!!bonus&&g.player&&(wagering||playing), selected=bonus?.weight||stakePending;
+  visible('question-panel',g.phase!=='final');visible('category',!!g.cat);txt('category',g.cat);
+  txt('step',bonus?`السؤال الفاصل${bonus.num>1?' '+bonus.num:''}`:`السؤال ${g.i+1} من ${g.n}`);
+  txt('prompt',g.prompt||'السؤال الفاصل');visible('question-progress',!bonus);$('bar').style.width=`${100*(g.i+1)/g.n}%`;
+  visible('stakes',showStakes);
+  $('stakes').querySelectorAll('button').forEach(b=>{
+    b.disabled=!online||!wagering||!!selected;
+    b.setAttribute('aria-pressed',String(Number(b.dataset.stake)===selected));
+  });
+  const stakeNote=wagering?(stakePending?'جارٍ تثبيت الرهان…':g.player&&!bonus.weight?'اختَر رهانك.':`بانتظار الرهانات: ${bonus.picked} من ${g.total}`):'';
+  visible('stake-note',!!stakeNote);txt('stake-note',stakeNote);
+  visible('answer-panel',playing);visible('review-panel',g.phase==='review');visible('reveal-panel',g.phase==='reveal');visible('ranking-panel',g.phase==='reveal'||g.phase==='final');
+  if(wagering)return;
+  if(playing){
+    visible('answer-form',g.player&&!g.mine);visible('spectator',!!bonus&&!g.player);visible('weight-field',!bonus);$('weight').disabled=!!bonus;visible('sent',!!g.mine);if(g.mine)txt('sent',`تم تثبيت إجابتك بوزن ${g.mine.weight}: «${g.mine.text}».`);
     $('submit').disabled=!online||submitting;$('submit').textContent=submitting?'جارٍ تثبيت الإجابة…':'ثبّت إجابتي';
     txt('progress',`${g.submitted} من ${g.total} ثبّتوا إجاباتهم.`);visible('lock',can);$('lock').disabled=!online;return;
   }
@@ -506,9 +510,9 @@ $('join').onsubmit=e=>{e.preventDefault();enter(false);};$('create').onclick=()=
 $('code').oninput=()=>{$('code').value=codeFormat($('code').value);};
 $('length').onchange=()=>{const n=Number($('length').value);if(online&&ref&&!ref.game&&[10,15,20].includes(n)){ref.settings.n=n;update();}};
 $('host-play').onchange=()=>{if(online&&ref&&!ref.game){ref.settings.play=$('host-play').checked;update();}};
-$('show-bonus').onclick=showBonus;
-$('stakes').onclick=e=>{const b=e.target.closest('[data-stake]'),g=state?.game;if(!b||!online||g?.phase!=='wager'||!g.player||g.bonus.weight)return;const d={round:g.round,stake:Number(b.dataset.stake)};
-  if(session.host)setStake(state.me,d);else packet('act',d);
+$('stakes').onclick=e=>{const b=e.target.closest('[data-stake]'),g=state?.game;if(!b||b.disabled||!online||g?.phase!=='wager'||!g.player||g.bonus.weight||stakePending)return;const d={round:g.round,stake:Number(b.dataset.stake)};
+  if(session.host){setStake(state.me,d);return;}
+  if(packet('act',d)){stakePending=d.stake;stakeTimer=setTimeout(()=>{clearStake();render();},3000);render();}
 };
 $('start').onclick=begin;$('lock').onclick=lock;$('score').onclick=score;$('next').onclick=next;$('rematch').onclick=()=>{if(online&&ref?.game?.phase==='final'){ref.game=null;ref.players=ref.players.filter(connected);update();}};
 $('leave').onclick=()=>{if(!session)return;if(!confirm(session.host?'رح تسكر الغرفة عند الجميع. متأكد؟':'تطلع من الغرفة؟'))return;
@@ -527,7 +531,13 @@ if(invite&&saved?.joined&&(!saved.host||Date.now()-saved.created<7200000)&&saved
   // Keep rooms started before the individual-wager update resumable.
   const g=ref?.game;
   if(g?.phase==='vote'||g?.phase==='vote-tie')startBonus(g,leaders(g));
-  else if(g?.bonus&&!g.bonus.stakes)g.bonus.stakes=Object.fromEntries(g.bonus.ids.map(id=>[id,g.bonus.weight]));
+  else if(g?.bonus){
+    if(!g.bonus.stakes)g.bonus.stakes=Object.fromEntries(g.bonus.ids.map(id=>[id,g.bonus.weight]));
+    if(g.phase==='wager'){
+      if(g.bonus.question==null)g.bonus.question=draw(1)[0];
+      if(Object.keys(g.bonus.stakes).length===g.bonus.ids.length)g.phase='play';
+    }
+  }
   $('name').value=saved.name;gap=Date.now();if(ref)state=forPlayer(ref.players[0],true);connect();
 }else render();
 </script>
