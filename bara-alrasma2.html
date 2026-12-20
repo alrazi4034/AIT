@@ -702,12 +702,13 @@ function removeSeats(gone){
   h.notice=inRound?'لاعب ما رجع. رجعنا للغرفة بنفس الكود، والنقاط من الجولات المكتملة محفوظة.':'انشال مقعد لاعب بعد ما غادر أو انتهى وقت انتظاره.';
   publish();
 }
-function hostConnection(c){
+function hostConnection(c,onLanAccepted){
   const h=model;if(!h){c.close();return}
   let idx=-1, alive=true;
   const closePending=()=>{if(idx<0)c.close()};
-  let lim=later(closePending,ICE_WAIT+3000);
-  c.on('open',()=>{if(!alive||idx>=0)return;clearLater(lim);lim=later(closePending,HELLO_WAIT+2000);});
+  // LAN pairing owns its staged deadlines; keep the Internet timers unchanged.
+  let lim=onLanAccepted?0:later(closePending,ICE_WAIT+3000);
+  if(!onLanAccepted)c.on('open',()=>{if(!alive||idx>=0)return;clearLater(lim);lim=later(closePending,HELLO_WAIT+2000);});
   function close(){
     if(!alive)return;alive=false;clearLater(lim);
     if(model===h)disconnectedSeat(c);
@@ -731,7 +732,8 @@ function hostConnection(c){
         if(h.players.some(p=>namesEqual(p.name,n))){reject('الاسم مستخدم في الغرفة. جرّب اسم ثاني.');return}
         idx=h.players.length;h.players.push({name:n,color:idx,score:0,on:true,key:d.key,conn:c,until:0,last:Date.now(),modern:d.reconnect===2});
       }
-      clearLater(lim);safeSend(c,{t:'hello-ok',me:idx,reconnect:2});
+      clearLater(lim);
+      if(safeSend(c,{t:'hello-ok',me:idx,reconnect:2}))onLanAccepted?.();
       safeSend(c,{t:'board-reset'});for(const stroke of h.strokes)safeSend(c,{t:'ink-commit',stroke});
       publish();
       if(h.phase==='draw'&&h.preview?.final)safeSend(c,{t:'ink-final',token:h.token,stroke:h.preview.stroke});
@@ -1053,7 +1055,10 @@ async function copy(value,isLink){
 }
 // Local-only mode: direct WebRTC, no broker/STUN/TURN. The wire format is lossless.
 const lanSheet=$('lan-sheet'), LAN_TAG='B2L3.', LAN_V2='B2L2.', LAN_OLD='B2L1.', LAN_PART='B2Q2.', LAN_MAX=5000, LAN_SDP=14000;
-const LAN_PAIR_WAIT=10*60000, LAN_SLOT='bara2-lan-pair-v2';
+const LAN_PAIR_WAIT=10*60000, LAN_GATHER_WAIT=12000, LAN_CONNECT_WAIT=55000, LAN_SLOW_WAIT=12000, LAN_HELLO_WAIT=15000, LAN_SLOT='bara2-lan-pair-v2';
+const LAN_NO_PATH='قرأنا الرمزين، بس ما قدرنا نفتح اتصال مباشر. هالشي ممكن يصير حتى لو التلفونين على نفس الواي فاي.';
+const LAN_PATH_TIPS='جرّبوا واي فاي ثانية (مش شبكة الضيوف) أو نقطة اتصال ثانية. إذا الشبكة بتمنع الأجهزة من الاتصال ببعض، اللعبة ما بتقدر تتجاوز هالمنع بدون وسيط على الإنترنت.';
+const LAN_NO_CANDIDATES='المتصفح ما قدر يجهّز عنوان للاتصال المحلي. تأكد إن الواي فاي شغّال، وافتح اللعبة بمتصفح التلفون بدل المتصفح داخل التطبيق.';
 const LAN_ALPHA='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$%*+-./:';
 // Frozen dictionary for version 2. All browser-specific SDP fields survive byte for byte.
 const LAN_DICT=new TextEncoder().encode([
@@ -1080,7 +1085,7 @@ const LAN_DICT3=new Uint8Array([...new TextEncoder().encode([
 let lanFlow=null;
 function lanHome(){return header('لعب محلي')+status()+`<section class="card"><h1>العبوا بنفس المكان بدون إنترنت</h1>
 <ol class="lan-steps"><li>افتحوا هالصفحة على كل تلفون قبل ما ينقطع الإنترنت، وخلوها مفتوحة.</li><li>شبّكوا كل التلفونات بنفس الواي فاي، أو شغّل الهوتسبوت من إعدادات تلفونك وخلي الكل يشبك عليه.</li><li>صاحب الغرفة بيفتح رمز QR لكل لاعب. اللاعب بمسحه وبفرجيه رمز الرد. لما صاحب الغرفة يمسح الرد، بينضم اللاعب.</li></ol>
-<p class="muted">بعض الشبكات أو نقاط الاتصال بتعزل الأجهزة عن بعض. إذا ما اتصلتوا، جرّبوا شبكة مشتركة ثانية. افتحوا اللعبة بمتصفح التلفون إذا الكاميرا ما اشتغلت داخل التطبيق.</p>
+<p class="muted">حتى لو التلفونين على نفس الواي فاي، بعض الشبكات (خصوصاً شبكات الضيوف) بتمنع الاتصال بين الأجهزة. إذا ما زبطت، جرّبوا شبكة مشتركة ثانية. افتحوا اللعبة بمتصفح التلفون إذا واجهتوا مشكلة داخل التطبيق.</p>
 ${btn('أنشئ غرفة محلية','lan-create','green')}${btn('انضم لغرفة محلية','lan-join','blue')}${btn('رجوع','home','ghost')}</section>`;}
 function lanInviteCard(host,n){return `<section class="card center room-card"><h2>غرفة محلية</h2>${host?`<p class="muted">اعمل رمز QR جديد لكل لاعب. لازم تكونوا على نفس الشبكة.</p>${n<10?btn('أضف لاعب بـ QR','lan-invite','blue'):''}`:`<p class="muted">خلي هالصفحة مفتوحة وإنت على نفس الشبكة مع صاحب الغرفة.</p>`}</section>`;}
 function lanId(){return randomKey().slice(0,16);}
@@ -1206,7 +1211,7 @@ function lanStopScan(){
 function lanCloseSheet(){lanStopScan();lanSheet.classList.remove('lan-large');lanSheet.dataset.want='';if(lanSheet.open)lanSheet.close();lanSheet.replaceChildren();}
 function lanResetPending(){
   lanCloseSheet();lanForget();const p=lanPending;lanPending=null;
-  if(p){clearLater(p.expiry);try{p.conn?.close();p.pc?.close()}catch{}}
+  if(p){clearLater(p.expiry);clearLater(p.slow);if(link===p.conn)link=null;try{p.conn?.close();p.pc?.close()}catch{}}
 }
 function lanStop(){lanResetPending();lanRoom='';lanResumeUntil=0;lanResumeTimer=0;lanGuestWatch=0;}
 function lanNotice(text){const el=$('lan-note');if(el){el.textContent=text;el.hidden=!text;}}
@@ -1365,14 +1370,18 @@ function lanLarge(on){
   lanSheet.classList.toggle('lan-large',on);lanSheet.scrollTop=0;
   lanSheet.querySelector(`[data-lan="${on?'small-qr':'large-qr'}"]`)?.focus({preventScroll:true});
 }
-function lanAdapter(pc,dc){
+function lanAdapter(pc,dc,p){
   const map=new Map();let closed=false,opened=false;
   const emit=(ev,...v)=>{for(const fn of map.get(ev)||[])fn(...v);};
   const c={get open(){return !closed&&dc.readyState==='open'},dataChannel:dc,peerConnection:pc,on(ev,fn){if(!map.has(ev))map.set(ev,[]);map.get(ev).push(fn);},send(d){dc.send(JSON.stringify(d));},close(){if(closed)return;closed=true;try{dc.close();pc.close()}catch{}emit('close');}};
   const onOpen=()=>{if(!closed&&!opened){opened=true;emit('open');}};
   dc.addEventListener('open',onOpen);if(c.open)queueMicrotask(onOpen);
   dc.addEventListener('close',()=>c.close());dc.addEventListener('error',()=>c.close());
-  pc.addEventListener('connectionstatechange',()=>{if(['failed','closed'].includes(pc.connectionState))c.close();});
+  pc.addEventListener('connectionstatechange',()=>{
+    // A pending manual exchange has its own deadline. Don't tear it down
+    // while a peer is still handing the other phone its QR.
+    if(pc.connectionState==='closed'||(pc.connectionState==='failed'&&(lanPending!==p||opened)))c.close();
+  });
   dc.addEventListener('message',e=>{if(closed||typeof e.data!=='string'||e.data.length>160000)return;let d;try{d=JSON.parse(e.data);}catch{return;}emit('data',d);});
   return c;
 }
@@ -1380,11 +1389,28 @@ function lanGather(pc){
   return new Promise(resolve=>{
     let timer;const finish=()=>{clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',check);resolve(pc.localDescription);};
     const check=()=>{if(pc.iceGatheringState==='complete'||pc.signalingState==='closed')finish();};
-    pc.addEventListener('icegatheringstatechange',check);timer=setTimeout(finish,3800);check();
+    pc.addEventListener('icegatheringstatechange',check);timer=setTimeout(finish,LAN_GATHER_WAIT);check();
   });
 }
 function lanHasPath(desc){return typeof desc?.sdp==='string'&&/\r\na=candidate:/.test(desc.sdp);}
-function lanMakePeer(){return new RTCPeerConnection({iceServers:[]});}
+function lanMakePeer(p){
+  // No STUN or TURN, and no rewriting or second-guessing browser-generated mDNS candidates.
+  const pc=new RTCPeerConnection({iceServers:[]});
+  pc.addEventListener('iceconnectionstatechange',()=>{
+    if(['connected','completed'].includes(pc.iceConnectionState))p.hadIce=true;
+    if(lanPending===p&&p.side==='guest'&&p.text&&pc.iceConnectionState==='failed'){
+      lanNotice('الاتصال لسه ما اكتمل. إذا صاحب الغرفة قرأ الرد وما دخلت، اطلب منه دعوة جديدة بدل إعادة مسح نفس الرد.');
+    }
+  });
+  return pc;
+}
+function lanConnectFailed(p){
+  if(p.channelOpened){lanPairFailed('الجهازين اتصلوا، بس الغرفة ما أكّدت دخول اللاعب. اعملوا دعوة جديدة وحاولوا مرة ثانية.');return;}
+  if(p.hadIce||['connected','completed'].includes(p.pc.iceConnectionState)){
+    lanPairFailed('الجهازين تواصلوا، بس اللعبة ما قدرت تفتح قناة اللعب. جرّبوا دعوة جديدة بمتصفح التلفون.');return;
+  }
+  lanPairFailed(LAN_NO_PATH,LAN_PATH_TIPS);
+}
 function lanCancel(){
   lanResetPending();
   if(role==='guest'&&!view){stop();route='lan-join';msg='';render();}
@@ -1397,36 +1423,36 @@ function lanStartGuest(){
   stop();transport='lan';role='guest';route='room';network='connecting';msg='';hash(false);code='';resumeKey=randomKey();render();lanScanPanel('offer');
 }
 function lanExpire(p,ms){clearLater(p.expiry);p.expiry=later(()=>{if(lanPending===p)lanPairFailed('انتهى وقت هذا الرمز. اعملوا رمز جديد وحاولوا مرة ثانية.');},ms);}
-function lanPairFailed(text){
-  const reconnect=role==='guest'&&!!view;lanResetPending();
-  if(role==='guest'&&!reconnect){stop();route='lan-join';msg=text;render();}
-  else{visibleNote(text);}
+function lanPairFailed(text,tip=''){
+  const host=role==='host';lanResetPending();
+  if(!host&&role!=='guest')return;
+  lanPanel('ما اكتمل الربط',text,`${tip?`<p class="muted">${esc(tip)}</p>`:''}${lanBtn(host?'جهّز دعوة جديدة':'امسح دعوة جديدة',host?'retry-host':'retry-guest','blue')}`);
 }
 async function lanOffer(restored=false){
   if(role!=='host'||!model||lanPending||(model.phase!=='lobby'&&!model.players.some(p=>!p.on)))return;
-  const p={room:lanRoom,id:lanId(),side:'host'};lanPending=p;lanStep('host-offer');
+  visibleNote('');const p={room:lanRoom,id:lanId(),side:'host'};lanPending=p;lanStep('host-offer');
   lanPanel('عم نجهّز رمز الربط','لحظة، خلي الصفحة مفتوحة.');
   try{
-    p.pc=lanMakePeer();p.conn=lanAdapter(p.pc,p.pc.createDataChannel('bara2-lan',{ordered:true}));
-    p.conn.on('close',()=>{if(lanPending===p)lanPairFailed('تعذّر الربط. اعمل رمز جديد وجرّبوا مرة ثانية.');});
+    p.pc=lanMakePeer(p);p.conn=lanAdapter(p.pc,p.pc.createDataChannel('bara2-lan',{ordered:true}),p);
+    p.conn.on('close',()=>{if(lanPending===p){if(p.answerApplied)lanConnectFailed(p);else lanPairFailed('المتصفح سكّر الاتصال قبل اكتمال الربط. جهّز دعوة جديدة.');}});
     await p.pc.setLocalDescription(await p.pc.createOffer());const desc=await lanGather(p.pc);if(lanPending!==p)return;
-    if(!lanHasPath(desc)){lanPairFailed('المتصفح ما لقى اتصال محلي. تأكد من الواي فاي وافتح اللعبة بمتصفح الهاتف.');return;}
+    if(!lanHasPath(desc)){lanPairFailed(LAN_NO_CANDIDATES);return;}
     p.text=lanEncode('offer',p,desc);lanExpire(p,LAN_PAIR_WAIT);
     lanCodePanel(p,'رمز الربط للاعب',restored?'هذا رمز ربط جديد. خلي اللاعب يمسحه أو ينسخ النص الجديد.':'خلّي اللاعب يمسح الرمز من داخل اللعبة. بعدين استقبل رمز الرد اللي بيطلع عنده.',true);
-  }catch{if(lanPending===p)lanPairFailed('ما قدرنا نجهّز الرمز. تأكد من الشبكة وجرّب مرة ثانية.');}
+  }catch{if(lanPending===p)lanPairFailed('المتصفح ما قدر يجهّز الدعوة. افتح اللعبة بمتصفح التلفون وحاول مرة ثانية.');}
 }
 async function lanAnswer(packet,restored=false){
   const p={room:packet.room,id:packet.id,side:'guest',offerTag:packet.text.slice(0,5)};lanPending=p;lanStep('guest-answer',{offer:packet.text,draft:''});
   lanPanel('عم نجهّز رمز الرد','لحظة، خلي الصفحة مفتوحة.');
   try{
-    p.pc=lanMakePeer();p.pc.addEventListener('datachannel',e=>{
-      const c=p.conn=lanAdapter(p.pc,e.channel);if(lanPending!==p||e.channel.label!=='bara2-lan'){c.close();return;}lanGuestLink(p,c);
+    p.pc=lanMakePeer(p);p.pc.addEventListener('datachannel',e=>{
+      const c=p.conn=lanAdapter(p.pc,e.channel,p);if(lanPending!==p||e.channel.label!=='bara2-lan'){c.close();return;}lanGuestLink(p,c);
     },{once:true});
     await p.pc.setRemoteDescription(packet.desc);await p.pc.setLocalDescription(await p.pc.createAnswer());
     const desc=await lanGather(p.pc);if(lanPending!==p)return;
-    if(!lanHasPath(desc)){lanPairFailed('المتصفح ما لقى اتصال محلي. تأكد من الواي فاي وافتح اللعبة بمتصفح الهاتف.');return;}
+    if(!lanHasPath(desc)){lanPairFailed(LAN_NO_CANDIDATES);return;}
     p.text=lanEncode('answer',p,desc);lanExpire(p,LAN_PAIR_WAIT);
-    lanCodePanel(p,'رمز الرد',restored?'هذا رد جديد. ابعثه أو فرجيه لصاحب الغرفة بدل الرد القديم.':'فرجي الرمز لصاحب الغرفة ليمسحه. خلي التبويب مفتوح لحد ما تنضم.',false);
+    lanCodePanel(p,'رمز الرد',restored?'هذا رد جديد. فرجيه لصاحب الغرفة. إذا كان مسح الرد القديم، لازم يبدأ بدعوة جديدة.':'فرجي الرمز لصاحب الغرفة ليمسحه. خلو اللعب مفتوح قدّامكم عالتلفونين لحد ما تنضم.',false);
     if(restored&&$('lan-code'))$('lan-code').closest('details').open=true;
   }catch{if(lanPending===p)lanPairFailed('الرمز ما اشتغل. اطلب رمز جديد من صاحب الغرفة وجرّب مرة ثانية.');}
 }
@@ -1459,24 +1485,38 @@ function lanUse(raw,fromScan=false){
   lanStopScan();lanSheet.dataset.want='';void lanApplyAnswer(p,q);return true;
 }
 async function lanApplyAnswer(p,q){
-  lanPanel('عم نربط الجهازين','تأكد إن التلفونين على نفس الشبكة وخلي الصفحتين مفتوحتين.');
-  p.conn.on('open',()=>{if(lanPending!==p)return;clearLater(p.expiry);lanPending=null;lanForget();lanCloseSheet();});
-  hostConnection(p.conn);
-  try{await p.pc.setRemoteDescription(q.desc);if(lanPending===p){clearLater(p.expiry);p.expiry=later(()=>{if(lanPending===p)lanPairFailed('الشبكة ما سمحت للجهازين يتصلوا. تأكد إنكم على نفس الشبكة أو جرّبوا نقطة اتصال ثانية.');},20000);}}
-  catch{if(lanPending===p)lanPairFailed('ما قدرنا نقبل رمز الرد. جرّبوا رمز جديد.');}
+  lanPanel('قرأنا رمز الرد','عم نحاول نوصل الجهازين. خلّوا اللعبة مفتوحة قدّامكم عالتلفونين.',lanBtn('جهّز دعوة جديدة','retry-host','ghost'));
+  clearLater(p.expiry);
+  p.expiry=later(()=>{if(lanPending===p){if(p.answerApplied)lanConnectFailed(p);else lanPairFailed('المتصفح ما قدر يقبل رمز الرد. جرّبوا دعوة جديدة.');}},LAN_CONNECT_WAIT);
+  p.slow=later(()=>{if(lanPending===p)lanNotice('الاتصال عم ياخد وقت أطول. خلو الصفحتين مفتوحتين، أو جهّزوا دعوة جديدة.');},LAN_SLOW_WAIT);
+  p.conn.on('open',()=>{
+    if(lanPending!==p)return;
+    p.channelOpened=true;clearLater(p.expiry);clearLater(p.slow);
+    lanPanel('الجهازين اتصلوا','عم نستنى الغرفة تأكّد دخول اللاعب.');
+    p.expiry=later(()=>{if(lanPending===p)lanConnectFailed(p);},LAN_HELLO_WAIT);
+  });
+  hostConnection(p.conn,()=>{
+    if(lanPending!==p)return;
+    clearLater(p.expiry);clearLater(p.slow);lanPending=null;lanForget();lanCloseSheet();
+  });
+  try{await p.pc.setRemoteDescription(q.desc);p.answerApplied=true;}
+  catch{if(lanPending===p)lanPairFailed('المتصفح ما قدر يقبل رمز الرد. حدّثوا الصفحة عالتلفونين وابدأوا بدعوة جديدة.');}
 }
 function lanGuestLink(p,c){
   let accepted=false,last=Date.now();link=c;
   function watch(){if(link!==c)return;if(Date.now()-last>=LINK_DEAD)broken();else lanGuestWatch=later(watch,PULSE);}
   function broken(){
     if(link!==c)return;link=null;clearLater(lanGuestWatch);try{c.close()}catch{}
-    if(!accepted){if(lanPending===p)lanPairFailed('ما اكتمل الربط. تأكد إن الجهازين على نفس الشبكة وحاول مرة ثانية.');return;}
+    if(!accepted){if(lanPending===p)lanConnectFailed(p);return;}
     network='retry';lanResumeUntil=Date.now()+GRACE;local=null;waiting=false;msg='';render(true);
     clearLater(lanResumeTimer);lanResumeTimer=later(()=>{if(network==='retry'){stop();route='lan-join';msg='انتهى وقت حفظ المقعد. اطلب رمز جديد وانضم من جديد.';render();}},GRACE);
   }
   c.on('close',broken);
   c.on('open',()=>{if(lanPending!==p||link!==c)return;
-    lanExpire(p,HELLO_WAIT+1000);safeSend(c,{t:'hello',name,key:resumeKey,reconnect:2,resume:!!lanResumeUntil});
+    p.channelOpened=true;clearLater(p.expiry);
+    lanPanel('الجهازين اتصلوا','عم نستنى الغرفة تأكّد دخولك.');
+    p.expiry=later(()=>{if(lanPending===p)lanConnectFailed(p);},LAN_HELLO_WAIT);
+    if(!safeSend(c,{t:'hello',name,key:resumeKey,reconnect:2,resume:!!lanResumeUntil}))lanConnectFailed(p);
   });
   c.on('data',d=>{
     if(link!==c||!d||typeof d!=='object')return;last=Date.now();
@@ -1504,7 +1544,8 @@ lanSheet.addEventListener('click',e=>{
   if(action==='lan-close')lanCancel();
   if(action==='scan-answer')lanScanPanel('answer');
   if(action==='show-offer'&&lanPending?.side==='host'){lanStep('host-offer');lanCloseSheet();lanCodePanel(lanPending,'رمز الربط للاعب','خلّي اللاعب يمسح الرمز من داخل اللعبة. بعدين استقبل رمز الرد اللي بيطلع عنده.',true);}
-  if(action==='rescan-offer'&&role==='guest'&&lanPending?.side==='guest'){lanResetPending();lanScanPanel('offer');}
+  if(action==='retry-host'&&role==='host'){lanResetPending();void lanOffer();}
+  if(['rescan-offer','retry-guest'].includes(action)&&role==='guest'){lanResetPending();lanScanPanel('offer');}
   if(action==='large-qr'||action==='small-qr')lanLarge(action==='large-qr');
   if(action==='camera'){if(lanStream){lanStopScan();lanNotice('');}else void lanStartScan();}
   if(action==='torch')void lanToggleTorch(e.target.closest('button'));
