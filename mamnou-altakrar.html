@@ -12,7 +12,7 @@
 <div class="hero"><span class="tag">لعبة الإجابات الفريدة</span><h1>ممنوع التكرار</h1><p>جاوب بشي صحيح ما رح يخطر ببال غيرك.</p></div>
 <div class="panel"><h2 id="entry-title">ابدأ أو انضم</h2><div class="field"><label for="name">اسمك في اللعبة</label><input dir="auto" id="name" maxlength="24" placeholder="اكتب اسمك" autocomplete="off"></div>
 <div class="grid field" id="entry-options"><div id="code-area"><label for="code">كود الغرفة</label><form id="join" class="joinrow"><input id="code" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="4 أرقام" aria-describedby="entry-title"><button id="join-btn">انضم</button></form></div><div id="create-area"><label>غرفة جديدة</label><button id="create" class="full alt" type="button">افتح غرفة</button></div></div></div>
-<div class="panel"><details><summary>كيف نلعب؟</summary><ol><li>اقرأ السؤال، اكتب إجابة واحدة، واختر وزنها من 1 إلى عدد الأسئلة. يمكنك اختيار نفس الوزن أكثر من مرة.</li><li>مفاتيح التصحيح مش معروضة للاعبين. إذا إجابتك مش موجودة ضمنها، المضيف براجعها قبل الاحتساب.</li><li>الإجابات مخفية حتى يكشفها المضيف. الإجابة الصحيحة اللي ما كتبها غيرك بتربح الوزن اللي اخترته. غير هيك: صفر.</li><li>بعد آخر سؤال، صوّتوا على نقاط السؤال الفاصل: 10 أو 15 أو 20. المتصدّر أو المتصدّرون بس هم اللي بجاوبوا عليه. الإجابة الصحيحة والفريدة تزيد النقاط، والغلط أو التكرار أو عدم الإجابة يخصمها.</li></ol></details></div></section>
+<div class="panel"><details><summary>كيف نلعب؟</summary><ol><li>اقرأ السؤال، اكتب إجابة واحدة، واختر وزنها من 1 إلى عدد الأسئلة. يمكنك اختيار نفس الوزن أكثر من مرة.</li><li>مفاتيح التصحيح مش معروضة للاعبين. إذا إجابتك مش موجودة ضمنها، المضيف براجعها قبل الاحتساب.</li><li>الإجابات مخفية حتى يكشفها المضيف. الإجابة الصحيحة اللي ما كتبها غيرك بتربح الوزن اللي اخترته. غير هيك: صفر.</li><li>بعد آخر سؤال، كل متصدّر بيختار رهانه لحاله: 10 أو 15 أو 20 نقطة قبل ما يشوف السؤال الفاصل. الإجابة الصحيحة والفريدة بتزيد الرهان، والغلط أو التكرار أو عدم الإجابة بيخصمه.</li></ol></details></div></section>
 <section id="lobby" hidden>
 <div class="panel"><div class="row"><div><small>كود الغرفة</small><div class="roomno" id="roomno" dir="ltr"></div></div><button id="share" class="soft" type="button">مشاركة الرابط أو QR</button></div></div>
 <div class="grid"><div class="panel"><div class="row"><h2>اللاعبون</h2><span id="count" class="tag"></span></div><div id="roster" class="list"></div><p class="muted helptext shade">من لاعبين إلى 10 أجهزة في الغرفة.</p></div>
@@ -20,11 +20,10 @@
 <div id="waiting" class="panel"><h2>غرفة الانتظار</h2><p class="muted gap">بانتظار المضيف يبدأ الجولة.</p></div></div></section>
 <section id="game" hidden>
 <div class="panel question" id="question-panel"><div class="row"><span id="category" class="tag"></span><span class="muted" id="step"></span></div><h2 id="prompt"></h2><div class="progress" aria-hidden="true"><div id="bar"></div></div></div>
-<div id="bonus-vote" class="panel" hidden>
-<h2>صوّت على نقاط السؤال الفاصل</h2><p class="muted">كل لاعب إله صوت. المتصدّر أو المتصدّرون هم اللي بجاوبوا على السؤال الفاصل.</p>
-<div id="ballot" class="actions"><button type="button" class="alt" data-vote="10">10 نقاط</button><button type="button" class="alt" data-vote="15">15 نقطة</button><button type="button" class="alt" data-vote="20">20 نقطة</button></div>
-<p id="vote-note" class="muted" role="status"></p><button id="vote-lock" type="button" class="full" hidden>أغلق التصويت</button>
-<div id="vote-tie" hidden><p id="vote-tie-note"></p><div class="actions" id="vote-tie-options"></div></div></div>
+<div id="bonus-wager" class="panel" hidden>
+<h2 id="wager-title">السؤال الفاصل</h2><p id="wager-help" class="muted"></p>
+<div id="stakes" class="actions"><button type="button" class="alt" data-stake="10">10 نقاط</button><button type="button" class="alt" data-stake="15">15 نقطة</button><button type="button" class="alt" data-stake="20">20 نقطة</button></div>
+<p id="stake-note" class="muted" role="status"></p><button id="show-bonus" type="button" class="full" hidden>اعرض السؤال الفاصل</button></div>
 <div id="answer-panel" class="panel" hidden><form id="answer-form"><label for="answer">إجابتك</label><input id="answer" dir="auto" autocomplete="off" maxlength="100" placeholder="اكتب إجابة واحدة" required><div class="field" id="weight-field"><label for="weight">وزن الإجابة</label><select id="weight" required></select></div><div class="field"><button id="submit" class="full">ثبّت إجابتي</button></div></form><p id="wager" class="muted gap" hidden></p><p id="spectator" class="muted" hidden>السؤال الفاصل للمتصدّرين. انتظر إجاباتهم.</p><p id="sent" class="notice" hidden></p><p id="progress" class="muted shade" aria-live="polite"></p><button id="lock" class="full alt field" type="button" hidden>أغلق الإجابات وابدأ المراجعة</button></div>
 <div id="review-panel" class="panel" hidden><h2>مراجعة الإجابات</h2><p id="review-help" class="muted gap"></p><div id="review-rows"></div><p id="pending" class="status pending" role="status" hidden></p><button id="score" class="full field" type="button">احسب النقاط واكشف الإجابات</button></div>
 <div id="reveal-panel" class="panel" hidden><h2>نتيجة السؤال</h2><div id="results" class="list"></div><p class="muted shade" id="next-hint" hidden>بانتظار المضيف.</p><button id="next" class="full field" type="button"></button></div>
@@ -351,7 +350,7 @@ function fromGuest(id,d){const w=wires.get(id);if(!d||d.app!==APP||w.denied)retu
   }
   const p=ref.players.find(x=>x.id===w.seat);if(!p)return;
   if(d.type==='leave'){w.seat=null;w.denied=true;if(!ref.game)ref.players=ref.players.filter(x=>x!==p);update();return;}
-  if(d.type==='act'){const ok=d.vote!==undefined?voteForBonus(p.id,d):commit(p.id,d);if(!ok)packet('state',{state:forPlayer(p,false)},id);}
+  if(d.type==='act'){const ok=d.stake!==undefined?setStake(p.id,d):commit(p.id,d);if(!ok)packet('state',{state:forPlayer(p,false)},id);}
 }
 function fromHost(d){if(!d||d.app!==APP)return;lastRx=Date.now();if(d.type==='reject'){forget(d.why,true);return;}if(d.type==='closed'){forget('ended',true);return;}if(d.type==='ping'){packet('pong');return;}if(d.type!=='state'||!d.state?.me)return;
   clearTimeout(deadline);gap=0;online=true;msg='';session.joined=true;hash(session.code);cache(SAVED,session);state=d.state;
@@ -367,10 +366,9 @@ function questionOf(g){return BANK[g.bonus?.question??g.questions[g.i]];}
 function roundKey(g){return g.id+':'+(g.bonus?'bonus-'+g.bonus.num:g.i);}
 function forPlayer(p,host){const g=ref.game;
   const v={me:p.id,players:ref.players.map(x=>({id:x.id,name:x.name,host:!x.key,on:connected(x)})),settings:{...ref.settings},game:null};if(!g)return v;
-  const open=g.phase==='reveal'||g.phase==='final', player=activeSeats(g).includes(p.id), q=questionOf(g);
-  v.game={id:g.id,round:roundKey(g),phase:g.phase,bonus:g.bonus?{num:g.bonus.num,weight:g.bonus.weight}:null,i:g.i,n:g.questions.length,cat:q.cat,prompt:q.prompt,player,mine:player?g.entries[p.id]||null:null,submitted:Object.keys(g.entries).length,total:activeSeats(g).length,
+  const open=g.phase==='reveal'||g.phase==='final', player=activeSeats(g).includes(p.id), q=g.phase==='wager'?null:questionOf(g);
+  v.game={id:g.id,round:roundKey(g),phase:g.phase,bonus:g.bonus?{num:g.bonus.num,weight:g.bonus.stakes[p.id]??null,picked:Object.keys(g.bonus.stakes).length}:null,i:g.i,n:g.questions.length,cat:q?.cat||'',prompt:q?.prompt||'',player,mine:player?g.entries[p.id]||null:null,submitted:Object.keys(g.entries).length,total:activeSeats(g).length,
     result:open?g.result:null,rank:g.ids.map(id=>({id,name:ref.players.find(x=>x.id===id).name,score:g.scores[id]})).sort((a,b)=>b.score-a.score)};
-  if(g.phase==='vote'||g.phase==='vote-tie')v.game.vote={mine:g.ballots[p.id]??null,can:g.ids.includes(p.id),count:Object.keys(g.ballots).length,total:g.ids.length,tied:g.voteTied||null};
   if(host&&g.phase==='review')v.game.entries=g.entries;
   return v;
 }
@@ -392,17 +390,17 @@ function begin(){if(!session?.host||!online||ref.game)return;const ids=eligible(
 }
 function commit(id,d){const g=ref?.game;
   if(!online||g?.phase!=='play'||d.round!==roundKey(g)||!activeSeats(g).includes(id)||g.entries[id])return false;
-  const text=safe(d.text,100), weight=d.weight;if(!keyOf(text)||!Number.isInteger(weight)||(g.bonus?weight!==g.bonus.weight:weight<1||weight>g.questions.length))return false;
+  const text=safe(d.text,100), weight=d.weight;if(!keyOf(text)||!Number.isInteger(weight)||(g.bonus?weight!==g.bonus.stakes[id]:weight<1||weight>g.questions.length))return false;
   g.entries[id]={text,weight};update();return true;
 }
 function verdict(q,text,override){const a=answer(q,text);return {...a,valid:!!a.key&&(override==='yes'||(override!=='no'&&a.status==='known')),pending:!!a.key&&a.status==='pending'&&override!=='yes'&&override!=='no'};}
-function settle(g,q,edits){const tally=new Map();const answers=activeSeats(g).map(id=>{const raw=g.entries[id];if(!raw)return {id,text:'',weight:0,status:'missing',gain:g.bonus?-g.bonus.weight:0};const text=safe(edits[id]?.text??raw.text,100),a=verdict(q,text,edits[id]?.mode);
+function settle(g,q,edits){const tally=new Map();const answers=activeSeats(g).map(id=>{const raw=g.entries[id];if(!raw){const weight=g.bonus?.stakes[id]||0;return {id,text:'',weight,status:'missing',gain:weight?-weight:0};}const text=safe(edits[id]?.text??raw.text,100),a=verdict(q,text,edits[id]?.mode);
   if(a.valid)tally.set(a.key,(tally.get(a.key)||0)+1);
   return {id,text,label:a.label,key:a.key,weight:raw.weight,status:a.valid?'valid':'invalid',gain:0};});
-  return answers.map(({key:normalized,...a})=>{if(a.status==='valid'){if(tally.get(normalized)===1){a.status='unique';a.gain=a.weight;}else a.status='repeat';}if(g.bonus&&a.status!=='unique')a.gain=-g.bonus.weight;return a;});
+  return answers.map(({key:normalized,...a})=>{if(a.status==='valid'){if(tally.get(normalized)===1){a.status='unique';a.gain=a.weight;}else a.status='repeat';}if(g.bonus&&a.status!=='unique')a.gain=-a.weight;return a;});
 }
 function lock(){if(!online||ref?.game?.phase!=='play')return;const g=ref.game;
-  if(Object.keys(g.entries).length<activeSeats(g).length&&!confirm(g.bonus?`في لاعبين لسه ما جاوبوا. إذا سكّرت الفاصل رح ينخصم منهم ${g.bonus.weight} نقطة. تكمّل؟`:'في لاعبين لسه ما جاوبوا. إذا أغلقت السؤال، يأخذون صفرًا. تكمّل؟'))return;
+  if(Object.keys(g.entries).length<activeSeats(g).length&&!confirm(g.bonus?'في لاعبين لسه ما جاوبوا. إذا سكّرت الفاصل رح ينخصم من كل واحد رهانه. تكمّل؟':'في لاعبين لسه ما جاوبوا. إذا أغلقت السؤال، يأخذون صفرًا. تكمّل؟'))return;
   g.phase='review';update();
 }
 function score(){if(!online||ref?.game?.phase!=='review')return;const g=ref.game, edits={};
@@ -411,27 +409,24 @@ function score(){if(!online||ref?.game?.phase!=='review')return;const g=ref.game
   g.result=settle(g,q,edits);for(const r of g.result)g.scores[r.id]+=r.gain;g.phase='reveal';update();
 }
 function leaders(g){const best=Math.max(...g.ids.map(id=>g.scores[id]));return g.ids.filter(id=>g.scores[id]===best);}
-const BONUS_OPTIONS=[10,15,20];
-function voteForBonus(id,d){
-  const g=ref?.game;if(!online||g?.phase!=='vote'||d.round!==roundKey(g)||!g.ids.includes(id)||g.ballots[id]||!BONUS_OPTIONS.includes(d.vote))return false;
-  g.ballots[id]=d.vote;update();return true;
+const STAKE_OPTIONS=[10,15,20];
+function setStake(id,d){
+  const g=ref?.game;
+  if(!online||g?.phase!=='wager'||d.round!==roundKey(g)||!g.bonus.ids.includes(id)||g.bonus.stakes[id]||!STAKE_OPTIONS.includes(d.stake))return false;
+  g.bonus.stakes[id]=d.stake;update();return true;
 }
-function closeBonusVote(){
-  const g=ref?.game;if(!online||g?.phase!=='vote')return;const votes=Object.values(g.ballots);if(!votes.length)return;
-  if(votes.length<g.ids.length&&!confirm('في لاعبين لسه ما صوّتوا. نسكّر التصويت ونحسب الأصوات اللي وصلت؟'))return;
-  const counts=BONUS_OPTIONS.map(n=>votes.filter(v=>v===n).length);
-  g.voteTied=BONUS_OPTIONS.filter((_,i)=>counts[i]===Math.max(...counts));
-  if(g.voteTied.length===1)startBonus(g,leaders(g),g.voteTied[0]);else g.phase='vote-tie';
-  update();
+function startBonus(g,ids){
+  g.bonus={num:(g.bonus?.num||0)+1,question:null,ids,stakes:{}};
+  g.entries={};g.result=null;g.phase='wager';
 }
-function startBonus(g,ids,weight=g.bonus?.weight){
-  g.bonus={num:(g.bonus?.num||0)+1,question:draw(1)[0],ids,weight};
-  g.entries={};g.result=null;g.phase='play';
+function showBonus(){
+  const g=ref?.game;if(!online||g?.phase!=='wager'||Object.keys(g.bonus.stakes).length!==g.bonus.ids.length)return;
+  g.bonus.question=draw(1)[0];g.phase='play';update();
 }
 function next(){
   if(!online||ref?.game?.phase!=='reveal')return;const g=ref.game;
   if(g.bonus){const top=leaders(g);if(top.length>1)startBonus(g,top);else g.phase='final';}
-  else if(g.i+1===g.questions.length){g.phase='vote';g.ballots={};g.voteTied=null;}
+  else if(g.i+1===g.questions.length)startBonus(g,leaders(g));
   else{g.i++;g.entries={};g.result=null;g.phase='play';}
   update();
 }
@@ -475,16 +470,16 @@ function render(){
     const placeholder=el('option','اختر الوزن');placeholder.value='';placeholder.disabled=true;$('weight').append(placeholder);for(let i=1;i<=g.n;i++){const o=el('option',String(i));o.value=String(i);$('weight').append(o);}$('weight').value=draft?.round===g.round?draft.weight:'';
     window.scrollTo(0,0);
   }
-  const voting=g.phase==='vote'||g.phase==='vote-tie';visible('question-panel',!voting&&g.phase!=='final');visible('bonus-vote',voting);txt('category',g.cat);txt('step',g.bonus?`السؤال الفاصل${g.bonus.num>1?' '+g.bonus.num:''} · ${g.bonus.weight} نقطة`:`السؤال ${g.i+1} من ${g.n}`);txt('prompt',g.prompt);$('bar').style.width=`${100*(g.i+1)/g.n}%`;
+  const wagering=g.phase==='wager';visible('question-panel',!wagering&&g.phase!=='final');visible('bonus-wager',wagering);txt('category',g.cat);txt('step',g.bonus?`السؤال الفاصل${g.bonus.num>1?' '+g.bonus.num:''}${g.bonus.weight?' · رهانك '+g.bonus.weight+' نقطة':''}`:`السؤال ${g.i+1} من ${g.n}`);txt('prompt',g.prompt);$('bar').style.width=`${100*(g.i+1)/g.n}%`;
   visible('answer-panel',g.phase==='play');visible('review-panel',g.phase==='review');visible('reveal-panel',g.phase==='reveal');visible('ranking-panel',g.phase==='reveal'||g.phase==='final');
-  if(voting){
-    const v=g.vote, t=g.phase==='vote-tie';
-    visible('ballot',!t&&v.can&&!v.mine);visible('vote-lock',can&&!t);visible('vote-tie',t);
-    $('vote-lock').disabled=!online||!v.count;
-    $('ballot').querySelectorAll('button').forEach(b=>b.disabled=!online);
-    txt('vote-note',t?'':`${v.mine?`صوّتّ لـ${v.mine} نقطة. `:''}${v.count} من ${v.total} صوّتوا.`);
-    if(t){txt('vote-tie-note',can?'تعادلت القيم التالية بأعلى عدد من الأصوات. اختَر واحدة منها.':'تعادل التصويت. المضيف بختار من القيم اللي حصلت على أعلى عدد من الأصوات.');
-      const box=$('vote-tie-options');box.replaceChildren();if(can)for(const n of v.tied){const b=el('button',`${n} نقطة`,'alt');b.type='button';b.disabled=!online;b.onclick=()=>{if(online&&ref?.game?.phase==='vote-tie'&&ref.game.voteTied.includes(n)){startBonus(ref.game,leaders(ref.game),n);update();}};box.append(b);}}
+  if(wagering){
+    const z=g.bonus;
+    txt('wager-title',`السؤال الفاصل${z.num>1?' '+z.num:''}`);
+    txt('wager-help',g.player?'اختَر رهانك قبل ما تشوف السؤال. الصح الفريد بزيد رهانك والغلط أو التكرار أو عدم الإجابة بيخصمه.':'المتصدّرون عم يختاروا رهاناتهم قبل السؤال الفاصل.');
+    visible('stakes',g.player&&!z.weight);visible('show-bonus',can);
+    $('show-bonus').disabled=!online||z.picked!==g.total;
+    $('stakes').querySelectorAll('button').forEach(b=>b.disabled=!online);
+    txt('stake-note',`${z.weight?`ثبّتت رهانك: ${z.weight} نقطة. `:''}${z.picked} من ${g.total} اختاروا رهانهم.`);
     return;
   }
   if(g.phase==='play'){
@@ -495,7 +490,7 @@ function render(){
   if(g.phase==='review'){review(g);return;}
   if(g.phase==='reveal'){
     const r=$('results');r.replaceChildren();for(const a of g.result){const p=g.rank.find(x=>x.id===a.id);const row=item(p.name,`${a.text||'بدون إجابة'} · ${statuses[a.status]}`,a.gain>0?`+${a.gain}`:String(a.gain),a.gain>0?'winner':'');row.lastElementChild.dir='ltr';r.append(row);}
-    visible('next',can);visible('next-hint',!can);$('next').disabled=!online;txt('next',g.bonus?(g.rank[0].score===g.rank[1]?.score?'سؤال فاصل جديد':'النتيجة النهائية'):g.i+1===g.n?'صوّتوا على نقاط السؤال الفاصل':'السؤال التالي');
+    visible('next',can);visible('next-hint',!can);$('next').disabled=!online;txt('next',g.bonus?(g.rank[0].score===g.rank[1]?.score?'سؤال فاصل جديد':'النتيجة النهائية'):g.i+1===g.n?'ابدأ السؤال الفاصل':'السؤال التالي');
   }
   const final=g.phase==='final', rank=$('ranking');rank.replaceChildren();txt('ranking-title',final?'النتيجة النهائية':'الترتيب بعد هذا السؤال');let place=0, previous=null;
   for(const [i,p] of g.rank.entries()){if(p.score!==previous)place=i+1;previous=p.score;const title=p.name+(p.id===state.me?' (أنت)':'');rank.append(item(title,final&&place===1?(g.rank.filter(x=>x.score===p.score).length>1?'الأول مكرّر':'الفائز'):`المركز ${place}`,p.score,final&&place===1?'winner':''));}
@@ -511,9 +506,9 @@ $('join').onsubmit=e=>{e.preventDefault();enter(false);};$('create').onclick=()=
 $('code').oninput=()=>{$('code').value=codeFormat($('code').value);};
 $('length').onchange=()=>{const n=Number($('length').value);if(online&&ref&&!ref.game&&[10,15,20].includes(n)){ref.settings.n=n;update();}};
 $('host-play').onchange=()=>{if(online&&ref&&!ref.game){ref.settings.play=$('host-play').checked;update();}};
-$('vote-lock').onclick=closeBonusVote;
-$('ballot').onclick=e=>{const b=e.target.closest('[data-vote]'),g=state?.game;if(!b||!online||g?.phase!=='vote'||!g.vote?.can||g.vote.mine)return;const d={round:g.round,vote:Number(b.dataset.vote)};
-  if(session.host)voteForBonus(state.me,d);else packet('act',d);
+$('show-bonus').onclick=showBonus;
+$('stakes').onclick=e=>{const b=e.target.closest('[data-stake]'),g=state?.game;if(!b||!online||g?.phase!=='wager'||!g.player||g.bonus.weight)return;const d={round:g.round,stake:Number(b.dataset.stake)};
+  if(session.host)setStake(state.me,d);else packet('act',d);
 };
 $('start').onclick=begin;$('lock').onclick=lock;$('score').onclick=score;$('next').onclick=next;$('rematch').onclick=()=>{if(online&&ref?.game?.phase==='final'){ref.game=null;ref.players=ref.players.filter(connected);update();}};
 $('leave').onclick=()=>{if(!session)return;if(!confirm(session.host?'رح تسكر الغرفة عند الجميع. متأكد؟':'تطلع من الغرفة؟'))return;
@@ -528,7 +523,12 @@ txt('bank-count',`${BANK.length} سؤالًا متنوعًا`);
 const invite=CODE.test(location.hash.slice(1))?location.hash.slice(1):'', saved=load(SAVED), record=load(REF);
 $('code').value=invite;if(invite)txt('entry-title','انضم للغرفة');
 if(invite&&saved?.joined&&(!saved.host||Date.now()-saved.created<7200000)&&saved.code===invite&&TOKEN.test(saved.secret)&&(!saved.host||record?.players?.length)){
-  session=saved;ref=saved.host?record:null;$('name').value=saved.name;gap=Date.now();if(ref)state=forPlayer(ref.players[0],true);connect();
+  session=saved;ref=saved.host?record:null;
+  // Keep rooms started before the individual-wager update resumable.
+  const g=ref?.game;
+  if(g?.phase==='vote'||g?.phase==='vote-tie')startBonus(g,leaders(g));
+  else if(g?.bonus&&!g.bonus.stakes)g.bonus.stakes=Object.fromEntries(g.bonus.ids.map(id=>[id,g.bonus.weight]));
+  $('name').value=saved.name;gap=Date.now();if(ref)state=forPlayer(ref.players[0],true);connect();
 }else render();
 </script>
 </body></html>
