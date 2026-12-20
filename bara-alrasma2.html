@@ -10,24 +10,41 @@
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&amp;display=swap" rel="stylesheet">
 <style>
 :root{--ink:#232841;--paper:#fffcf5;--bg:#fce9c8;--accent:#a92e47;--blue:#205da8;--green:#216f52;--muted:#59596c;--line:#e8d5b5;--white:#fff;--shadow:0 3px 0 var(--line),0 9px 22px #28223212;font-family:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif;color:var(--ink);background:var(--bg)}
-*{box-sizing:border-box}html{min-height:100%;background-color:var(--bg);background-image:radial-gradient(#e4bf8999 1px,transparent 1px);background-size:20px 20px}body{margin:0}#app{max-width:750px;margin:0 auto;padding:14px 14px max(28px,env(safe-area-inset-bottom));min-height:100dvh}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 13px;min-height:42px}.logo{font-size:clamp(21px,6.5vw,29px);font-weight:900;display:flex;align-items:center;gap:6px;white-space:nowrap}.logo>span:first-child{transform:rotate(-9deg)}.version{color:#fff;background:var(--ink);border-radius:50%;width:27px;height:27px;display:grid;place-content:center;font-size:17px;align-self:center;line-height:1}.card{background:var(--paper);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}.hero{padding:22px 17px}.hero-icon{font-size:48px;line-height:1.2}.center{text-align:center}.muted{color:var(--muted);font-size:.93rem}h1,h2,p{overflow-wrap:anywhere}h1{font-size:clamp(1.44rem,6vw,2rem);line-height:1.2;margin:0 0 10px}h2{font-size:1.22rem;line-height:1.25;margin:0 0 8px}p{margin:.55rem 0;line-height:1.45}button,input{font:inherit}button{touch-action:manipulation}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #205da8;outline-offset:3px}.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;padding:11px 9px;min-height:46px;font-size:1.09rem;box-shadow:0 3px 0 #731e32;cursor:pointer;margin-top:10px}.btn.blue{background:var(--blue);box-shadow:0 3px 0 #184079}.btn.green{background:var(--green);box-shadow:0 3px 0 #144a36}.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line);border:1px solid #eadcbf}.btn.small{font-size:.93rem;padding:5px 8px;min-height:36px}.btn:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:default;transform:none}.row{display:flex;gap:8px}.row>.btn{flex:1;min-width:0}.tag{background:#fff;border:1px solid var(--line);border-radius:999px;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;font-size:.88rem;line-height:1.25;font-weight:700;max-width:100%;overflow-wrap:anywhere}.room-bar{display:flex;gap:7px;align-items:center;margin:0 0 10px;flex-wrap:wrap}.room-bar .exit{width:auto;margin:0;margin-inline-start:auto}.room-code{font:800 clamp(2rem,11vw,3.45rem)/1.2 system-ui,sans-serif;letter-spacing:.12em;margin:6px 0 10px;color:#203060;user-select:all}.mini-code{font-family:system-ui,sans-serif;letter-spacing:.08em}.room-card #copy-status{margin-top:10px}.members{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:10px 0}.member{display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:11px;background:#fff;border:1px solid #eadfc9;min-width:0;flex-wrap:wrap}.member bdi{font-weight:750;min-width:0;overflow-wrap:anywhere}.member small{font-size:.74rem;color:var(--muted)}.member .off{color:#9b2536}.dot{display:inline-block;width:17px;height:17px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #24263a4f;vertical-align:middle}.chips,.order{display:flex;flex-wrap:wrap;gap:6px}.chip{border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;min-height:36px;cursor:pointer;padding:4px 8px}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}label{font-weight:800;display:block;margin:10px 0 4px}input{width:100%;border-radius:11px;border:2px solid var(--line);padding:10px 12px;background:#fff;font-size:1.1rem;color:var(--ink);font-weight:700}.code-entry{text-align:center;letter-spacing:.28em;font-family:system-ui,sans-serif}.rules{padding-inline-start:1.35rem;margin:.3rem 0;line-height:1.5}.rules li+li{margin-top:.25em}.notice,.retry-box{padding:10px 12px;background:#fff3d1;border:1px solid #d8a94d;border-radius:12px;color:#633c18;margin:0 0 10px}.notice[hidden]{display:none}.retry-box{position:relative}.outsider{background:#232841;color:#fff}.outsider .tag{color:#232841}.secret{padding:23px 15px}.secret-word{font-size:clamp(2rem,8vw,3.3rem);font-weight:900;line-height:1.2;overflow-wrap:anywhere}.tiny-secret{padding:13px}.tiny-secret .secret-word{font-size:1.65rem}details{margin-top:13px}summary{cursor:pointer;font-weight:700}.turnbar{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:8px 11px;margin-bottom:10px;min-height:55px}.turnbar b{font-size:1.13rem}.turnbar .dot{width:23px;height:23px}.draw-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.board-col{min-width:0}.draw-grid aside .card{margin-bottom:8px}.draw-grid .decision{margin-top:12px}.order .p{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:4px 7px;color:var(--muted);font-weight:700;font-size:.9rem;min-width:0;overflow-wrap:anywhere}.order .p.now{color:var(--ink);border:2px solid var(--ink)}.order .p.done{color:var(--green)}.hint{text-align:center;color:var(--muted);min-height:30px;padding:8px 3px 1px;font-size:.94rem}canvas{display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:14px;box-shadow:0 3px 0 var(--line);border:1px solid #d8c8ae}canvas.can-draw{touch-action:none;cursor:crosshair}.thumbwrap{max-width:350px;margin:0 auto 14px}.vote,.opt{display:flex;align-items:center;gap:8px;border:2px solid #eee1cb;border-radius:12px;width:100%;margin:7px 0;background:#fff;padding:8px 12px;text-align:right;min-height:43px;font-weight:750;color:var(--ink);cursor:pointer}.vote.sel{border-color:#205da8;background:#e4f1ff}.opt.right{border-color:var(--green);background:#d1f3e1}.opt.wrong{border-color:var(--accent);background:#ffdce4}.opt.right:disabled,.opt.wrong:disabled{opacity:1}.bar{display:flex;gap:10px;align-items:center;margin:7px 0}.bar .name{flex:0 1 105px;overflow-wrap:anywhere}.track{flex:1;height:11px;background:#f1e4d1;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px}.score{display:flex;align-items:center;gap:9px;background:var(--paper);border-radius:14px;padding:9px 10px;margin:7px 0;box-shadow:var(--shadow)}.score .nm{flex:1;font-weight:800}.score .rank{min-width:23px}.delta,.plus{color:var(--green);font-weight:800}table{border-collapse:collapse;width:100%;text-align:start;font-size:.93rem;table-layout:fixed}th,td{overflow-wrap:anywhere;text-align:start;border-bottom:1px dashed var(--line);padding:6px 3px}.credit{text-align:center;margin:13px 0 0;color:var(--muted);font-size:.84rem}.spinner{width:32px;height:32px;border:4px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .9s linear infinite;margin:5px auto 14px}@keyframes spin{to{transform:rotate(360deg)}}
-@media(min-width:600px){.draw-grid{grid-template-columns:minmax(0,1fr) minmax(160px,31%)}.draw-grid aside>.card{padding:12px}.draw-grid .order{flex-direction:column;align-items:stretch}}
+*{box-sizing:border-box}html{min-height:100%;background-color:var(--bg);background-image:radial-gradient(#e4bf8999 1px,transparent 1px);background-size:20px 20px}body{margin:0}#app{max-width:750px;margin:0 auto;padding:14px 14px max(28px,env(safe-area-inset-bottom));min-height:100dvh}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 13px;min-height:42px}.logo{font-size:clamp(21px,6.5vw,29px);font-weight:900;display:flex;align-items:center;gap:6px;white-space:nowrap}.logo>span:first-child{transform:rotate(-9deg)}.version{color:#fff;background:var(--ink);border-radius:50%;width:27px;height:27px;display:grid;place-content:center;font-size:17px;align-self:center;line-height:1}.card{background:var(--paper);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}.hero{padding:22px 17px}.hero-icon{font-size:48px;line-height:1.2}.center{text-align:center}.muted{color:var(--muted);font-size:.93rem}h1,h2,p{overflow-wrap:anywhere}h1{font-size:clamp(1.44rem,6vw,2rem);line-height:1.2;margin:0 0 10px}h2{font-size:1.22rem;line-height:1.25;margin:0 0 8px}p{margin:.55rem 0;line-height:1.45}button,input{font:inherit}button{touch-action:manipulation}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #205da8;outline-offset:3px}.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;padding:11px 9px;min-height:46px;font-size:1.09rem;box-shadow:0 3px 0 #731e32;cursor:pointer;margin-top:10px}.btn.blue{background:var(--blue);box-shadow:0 3px 0 #184079}.btn.green{background:var(--green);box-shadow:0 3px 0 #144a36}.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line);border:1px solid #eadcbf}.btn.small{font-size:.93rem;padding:5px 8px;min-height:36px}.btn:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:default;transform:none}.row{display:flex;gap:8px}.row>.btn{flex:1;min-width:0}.tag{background:#fff;border:1px solid var(--line);border-radius:999px;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;font-size:.88rem;line-height:1.25;font-weight:700;max-width:100%;overflow-wrap:anywhere}.room-bar{display:flex;gap:7px;align-items:center;margin:0 0 10px;flex-wrap:wrap}.room-bar .exit{width:auto;margin:0;margin-inline-start:auto}.room-code{font:800 clamp(2rem,11vw,3.45rem)/1.2 system-ui,sans-serif;letter-spacing:.12em;margin:6px 0 10px;color:#203060;user-select:all}.mini-code{font-family:system-ui,sans-serif;letter-spacing:.08em}.room-card #copy-status{margin-top:10px}.members{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:10px 0}.member{display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:11px;background:#fff;border:1px solid #eadfc9;min-width:0;flex-wrap:wrap}.member bdi{font-weight:750;min-width:0;overflow-wrap:anywhere}.member small{font-size:.74rem;color:var(--muted)}.member .off{color:#9b2536}.dot{display:inline-block;width:17px;height:17px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #24263a4f;vertical-align:middle}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;min-height:36px;cursor:pointer;padding:4px 8px}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}label{font-weight:800;display:block;margin:10px 0 4px}input{width:100%;border-radius:11px;border:2px solid var(--line);padding:10px 12px;background:#fff;font-size:1.1rem;color:var(--ink);font-weight:700}.code-entry{text-align:center;letter-spacing:.28em;font-family:system-ui,sans-serif}.rules{padding-inline-start:1.35rem;margin:.3rem 0;line-height:1.5}.rules li+li{margin-top:.25em}.notice,.retry-box{padding:10px 12px;background:#fff3d1;border:1px solid #d8a94d;border-radius:12px;color:#633c18;margin:0 0 10px}.notice[hidden]{display:none}.retry-box{position:relative}.outsider{background:#232841;color:#fff}.outsider .tag{color:#232841}.secret{padding:23px 15px}.secret-word{font-size:clamp(2rem,8vw,3.3rem);font-weight:900;line-height:1.2;overflow-wrap:anywhere}.tiny-secret{padding:13px}.tiny-secret .secret-word{font-size:1.65rem}details{margin-top:13px}summary{cursor:pointer;font-weight:700}.hint{text-align:center;color:var(--muted);min-height:30px;padding:8px 3px 1px;font-size:.94rem}canvas{display:block;width:100%;aspect-ratio:8/5;background:#fff;border-radius:14px;box-shadow:0 3px 0 var(--line);border:1px solid #d8c8ae}canvas.can-draw{touch-action:none;cursor:crosshair}.thumbwrap{max-width:350px;margin:0 auto 14px}.vote,.opt{display:flex;align-items:center;gap:8px;border:2px solid #eee1cb;border-radius:12px;width:100%;margin:7px 0;background:#fff;padding:8px 12px;text-align:right;min-height:43px;font-weight:750;color:var(--ink);cursor:pointer}.vote.sel{border-color:#205da8;background:#e4f1ff}.opt.right{border-color:var(--green);background:#d1f3e1}.opt.wrong{border-color:var(--accent);background:#ffdce4}.opt.right:disabled,.opt.wrong:disabled{opacity:1}.bar{display:flex;gap:10px;align-items:center;margin:7px 0}.bar .name{flex:0 1 105px;overflow-wrap:anywhere}.track{flex:1;height:11px;background:#f1e4d1;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px}.score{display:flex;align-items:center;gap:9px;background:var(--paper);border-radius:14px;padding:9px 10px;margin:7px 0;box-shadow:var(--shadow)}.score .nm{flex:1;font-weight:800}.score .rank{min-width:23px}.delta,.plus{color:var(--green);font-weight:800}table{border-collapse:collapse;width:100%;text-align:start;font-size:.93rem;table-layout:fixed}th,td{overflow-wrap:anywhere;text-align:start;border-bottom:1px dashed var(--line);padding:6px 3px}.credit{text-align:center;margin:13px 0 0;color:var(--muted);font-size:.84rem}.spinner{width:32px;height:32px;border:4px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .9s linear infinite;margin:5px auto 14px}@keyframes spin{to{transform:rotate(360deg)}}
 body.drawing-mode{overflow:hidden;overscroll-behavior:none}
 #app.drawing-mode{position:fixed;z-index:2;top:0;left:0;width:var(--draw-w);height:var(--draw-h);min-height:0;max-width:none;margin:0;padding:0;transform-origin:top left;background:inherit}
 #app.drawing-mode.turned{transform:translateX(var(--draw-h)) rotate(90deg)}
-.drawing-mode .draw-grid{height:100%;padding:10px;gap:10px;grid-template-columns:minmax(0,1fr) clamp(150px,32%,295px);grid-template-areas:"board sidebar"}
-.drawing-mode .board-col{grid-area:board;min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
-.drawing-mode .board-col canvas{width:min(100cqw,calc(100cqh * 4 / 3));box-sizing:border-box}
-.drawing-mode aside{grid-area:sidebar;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 1px 6px}
-.drawing-mode .turnbar{min-height:0;margin-bottom:5px;padding:6px 8px}
-.drawing-mode .order{flex-direction:row}
-.drawing-mode .room-bar{margin-bottom:6px;gap:4px}
-.drawing-mode .tag{padding:4px 7px;font-size:.8rem}
-.drawing-mode .hint{padding:6px 2px;min-height:0}
-.drawing-mode #draw-controls .btn{margin-top:2px;padding:4px 5px;min-height:40px;font-size:1rem}
-.drawing-mode .draw-grid .decision{margin-top:6px;padding:8px}
-.drawing-mode .draw-grid .decision .row{flex-wrap:wrap}
-.drawing-mode .draw-grid .decision .row .btn{flex:1 1 100%}
+.draw-grid{display:grid;height:100%;padding:6px 6px 8px;gap:6px;grid-template-columns:clamp(82px,12.5%,130px) minmax(0,1fr) clamp(94px,15%,160px);grid-template-areas:"controls board roster"}
+.draw-grid .board-col{grid-area:board;min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
+.draw-grid .board-col canvas{width:min(100cqw,calc(100cqh * 8 / 5));border-radius:10px}
+.draw-side{grid-area:controls;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 2px 5px}
+.draw-side .room-bar{margin:0 0 4px;gap:3px}
+.draw-side .room-bar .exit{margin:0;margin-inline-start:auto}
+.draw-side .tag{padding:2px 5px;font-size:.73rem}
+.draw-side .btn{margin-top:4px;padding:4px 3px;min-height:36px;font-size:.83rem;line-height:1.15;border-radius:8px}
+.draw-side .row{gap:3px;flex-wrap:wrap}
+.draw-side .row .btn{flex:1 1 100%}
+.draw-side .hint,.draw-side .muted{font-size:.78rem;line-height:1.3}
+.draw-side .hint{min-height:0;padding:5px 1px 4px}
+.draw-side .card,.draw-side .notice,.draw-side .retry-box{padding:6px;border-radius:9px;margin:4px 0 6px;overflow-wrap:anywhere;font-size:.76rem}
+.draw-side h2{font-size:.86rem;margin:0 0 4px}
+.draw-side summary{font-size:.78rem;line-height:1.2;padding:6px 1px}
+.draw-side .tiny-secret .secret-word{font-size:1.05rem}
+.draw-side p{margin:4px 0}
+.draw-side .draw-stage{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px}
+.turn-list{grid-area:roster;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 4px 4px;box-shadow:0 2px 0 var(--line)}
+.turn-list h2{font-size:clamp(.79rem,1.7vw,.99rem);margin:0 1px 3px;text-align:center}
+.turn-status{font-size:.76rem;line-height:1.2;min-height:1.1em;color:var(--blue);font-weight:800;text-align:center;margin:0 1px 5px;overflow-wrap:anywhere}
+.turn-order{position:relative;min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b99c72 transparent;padding:0 2px;margin:0;list-style:none}
+.turned .turn-order,.turned .draw-side{touch-action:none}
+.turn-order:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:5px}
+.turn-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:4px;min-height:40px;padding:4px 3px;margin-bottom:3px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:800;font-size:.82rem;line-height:1.15}
+.turn-row bdi{overflow-wrap:anywhere}
+.turn-row .dot{width:13px;height:13px;border-width:1px}
+.turn-row[aria-current]{background:#e5f0ff;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.turn-num{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.turn-flag{grid-column:2/4;font-size:.69rem;color:var(--blue);white-space:nowrap}
+.turn-flag.done{color:var(--green)}
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}*{scroll-behavior:auto!important}}
 .logo>span:first-child{display:grid;place-items:center}.hero-icon svg{width:56px;height:56px;margin:4px 0 10px}.rank{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#f5e6cb;line-height:1;font-weight:850}.score:first-of-type .rank{background:#f6d57c}
 
@@ -509,7 +526,8 @@ function handle(i,d){
       h.turn++;newTurn();phase(h.turn===h.order.length?'draw-end':'draw');break;
     case 'more':
       if(i||h.phase!=='draw-end'||!playersReady())return;
-      h.pass++;h.turn=0;h.order=shuffle(h.order);newTurn();phase('draw');break;
+      // Additional drawing laps repeat the order set at the start of this round.
+      h.pass++;h.turn=0;newTurn();phase('draw');break;
     case 'vote-start':
       if(i||h.phase!=='draw-end')return;phase('vote');break;
     case 'vote':
@@ -571,7 +589,7 @@ function home(){
   <section class="card"><h2>كيف تلعبوا؟</h2><ol class="rules">
     <li>من لاعبين إلى 10. انضموا عالإنترنت بكود من 4 أرقام أو من رابط الغرفة.</li>
     <li>كل لاعب يشوف دوره لحاله. «برا الرسمة» يعرف الفئة بس.</li>
-    <li>ارسموا بالدور، خط واحد لكل لاعب، وبعدين صوّتوا سرّاً.</li>
+    <li>ترتيب الرسم عشوائي، وكل لاعب إله خط واحد بكل لفة. لو أضفتوا لفة، بتضل بنفس الترتيب. بعدها صوّتوا سرّاً.</li>
     <li>خلو الصفحة مفتوحة عند الكل.</li>
   </ol></section><div class="credit">إعداد: محمود شحادة</div>`;
 }
@@ -615,24 +633,32 @@ function roleScreen(){
 function thumbnail(){return '<div class="thumbwrap"><canvas id="canvas" aria-label="الرسمة المشتركة"></canvas></div>';}
 function drawing(){
   const ended=view.phase==='draw-end', turn=view.order[view.turn], p=view.players[turn];
-  const ord=view.order.map((i,j)=>`<div class="p ${j<view.turn?'done':''} ${j===view.turn?'now':''}">${dot(COLORS[view.players[i].color])}<bdi>${esc(view.players[i].name)}</bdi>${j<view.turn?' ✓':''}</div>`).join('');
+  const ord=view.order.map((i,j)=>{
+    const player=view.players[i], active=!ended&&j===view.turn, done=j<view.turn;
+    return `<li class="turn-row"${active?' aria-current="step"':''}>${dot(COLORS[player.color])}<bdi>${esc(player.name)}</bdi><span class="turn-num">${j+1}</span>${active?`<span class="turn-flag">✎ ${i===me?'دورك الآن':'يرسم الآن'}</span>`:done?'<span class="turn-flag done">✓ رسم</span>':''}</li>`;
+  }).join('');
   const mine=me===turn;
   return `<div class="draw-grid"><section class="board-col">
   <canvas id="canvas" class="${!ended&&mine&&p?.on?'can-draw':''}" aria-label="لوحة الرسم المشتركة"></canvas></section>
-  <aside>${status()}${roomBar(tag(`لفة رسم ${view.pass}`)+category(view.cat))}
-  <div class="turnbar" aria-live="polite">${p?dot(COLORS[p.color]):''}<div><b>${ended?'انتهت لفة الرسم':`الآن دور <bdi>${esc(p?.name)}</bdi>${mine?' (أنت)':''}`}</b><div class="muted">${ended?'الرسمة جاهزة':p?.on?(view.mode==='live'?'الرسم مباشر':'عرض بعد انتهاء الخط'):'عم نستنى يرجع يتصل'}</div></div></div>
-  <div id="draw-controls"></div><div class="card"><h2>ترتيب الرسم</h2><div class="order">${ord}</div>
+  <aside class="draw-side" aria-label="خيارات الرسم">${status()}${roomBar()}
+  <div class="draw-stage">${tag(`لفة ${view.pass}`)}${category(view.cat)}</div>
+  <div id="draw-controls"></div>
   ${btn(smallRole?'إخفاء دوري':'أراجع دوري','peek','ghost small')}
-  ${role==='host'&&!ended?`<details><summary>تغيير طريقة العرض</summary>${btn(view.mode==='live'?'بعد نهاية الخط':'مباشر','mode','ghost small')}</details>`:''}</div>${roleCard(true)}</aside></div>`;
+  ${role==='host'&&!ended?`<details><summary>طريقة العرض</summary>${btn(view.mode==='live'?'بعد نهاية الخط':'مباشر','mode','ghost small')}</details>`:''}${roleCard(true)}</aside>
+  <aside class="turn-list" aria-labelledby="turn-title">
+    <h2 id="turn-title">ترتيب الرسم</h2>
+    <div class="turn-status" aria-live="polite">${ended?'انتهت اللفة':`${mine?'دورك الآن':`<bdi>${esc(p?.name)}</bdi> يرسم`} ${!p?.on?'(منقطع)':''}`}</div>
+    <ol class="turn-order" tabindex="0" aria-labelledby="turn-title">${ord}</ol>
+  </aside></div>`;
 }
 function drawControls(){
   const box=$('draw-controls');if(!box||!view)return;
   if(network==='retry'||view.paused){box.innerHTML='<div class="hint">بنكمّل لما يرجع الاتصال.</div>';return;}
   const myTurn=view.phase==='draw'&&view.order[view.turn]===me&&network==='online';
   if(view.phase==='draw-end'){
-    box.innerHTML=role==='host'?`<div class="card decision"><h2>تكملوا الرسم أو تصوّتوا؟</h2><div class="row">${btn('لفة رسم إضافية','more','blue')}${btn('ابدأ التصويت','vote-start')}</div>${view.players.some(p=>!p.on)?warn('في لاعب منقطع. خليه يرجع قبل المتابعة.'):''}</div>`:'<div class="hint">بنستنى قرار صاحب الغرفة: لفة رسم إضافية أو تصويت.</div>';return;
+    box.innerHTML=role==='host'?`<div class="card decision"><h2>انتهت اللفة</h2><div class="row">${btn('لفة إضافية','more','blue')}${btn('ابدأ التصويت','vote-start')}</div>${view.players.some(p=>!p.on)?warn('في لاعب منقطع. خليه يرجع قبل المتابعة.'):''}</div>`:'<div class="hint">بنستنى صاحب الغرفة.</div>';return;
   }
-  box.innerHTML=myTurn?(live?.final?`<div class="row">${btn('↩ تراجع','undo','ghost')}${btn('تم ✓','commit','green')}</div>`:waiting?'<div class="hint" role="status">عم يتأكد إرسال الخط…</div>':'<div class="hint">ارسم <b>خطاً واحداً متواصلاً</b> بإصبعك.</div>'):`<div class="hint">${network==='retry'?'الاتصال منقطع. الرسم بيرجع لما تتصل.':view.mode==='live'?'تفرّج، بس اللاعب اللي عليه الدور بقدر يرسم.':'الخط رح يظهر على شاشتك أول ما اللاعب يرفع إصبعه.'}</div>`;
+  box.innerHTML=myTurn?(live?.final?`<div class="row">${btn('↩ تراجع','undo','ghost')}${btn('تم ✓','commit','green')}</div>`:waiting?'<div class="hint" role="status">عم يتأكد إرسال الخط…</div>':'<div class="hint">ارسم <b>خطاً واحداً متواصلاً</b> بإصبعك.</div>'):`<div class="hint">${network==='retry'?'الاتصال منقطع. الرسم بيرجع لما تتصل.':view.mode==='live'?'الرسم مباشر.':'الخط بيظهر بعد ما يرفع اللاعب إصبعه.'}</div>`;
 }
 function voteScreen(){
   const count=`<div class="muted">صوّت ${view.voted} / ${view.players.length}</div>`;
@@ -674,13 +700,30 @@ function layoutDrawing(){
   app.style.setProperty('--draw-h',Math.min(w,h)+'px');
 }
 window.addEventListener('resize',layoutDrawing);
+// A rotated phone's physical horizontal drag is vertical in the drawing layout.
+let rotatedScroll=null;
+app.addEventListener('touchstart',e=>{
+  rotatedScroll=null;
+  if(!app.classList.contains('turned')||e.touches.length!==1)return;
+  const pane=e.target.closest('.turn-order,.draw-side');
+  if(!pane||pane.scrollHeight<=pane.clientHeight)return;
+  rotatedScroll={pane,x:e.touches[0].clientX,top:pane.scrollTop};
+},{passive:true});
+app.addEventListener('touchmove',e=>{
+  const s=rotatedScroll;if(!s?.pane.isConnected||!app.classList.contains('turned')||e.touches.length!==1)return;
+  const dx=e.touches[0].clientX-s.x;if(Math.abs(dx)<5&&!s.moved)return;
+  s.moved=true;s.pane.scrollTop=s.top+dx;if(e.cancelable)e.preventDefault();
+},{passive:false});
+for(const event of ['touchend','touchcancel'])app.addEventListener(event,()=>{rotatedScroll=null},{passive:true});
 const renderRoom={lobby,role:roleScreen,draw:drawing,'draw-end':drawing,vote:voteScreen,reveal:revealScreen,results,guess:()=>guessScreen(false),guessdone:()=>guessScreen(true),scores};
 function render(force=false){
   // Keep the canvas and pointer capture in place for status-only updates during a stroke.
   const playing=route==='room'&&view&&['draw','draw-end'].includes(view.phase);
   const key=playing?JSON.stringify([view.phase,view.token,view.mode,network,smallRole,view.paused,view.hostWaiting,view.players.map(p=>[p.name,p.on])]):'';
   if(!force&&playing&&key===drawUiKey&&canvas?.isConnected){visibleNote(msg);drawControls();return;}
-  const sidebarScroll=app.querySelector('.draw-grid aside')?.scrollTop||0;
+  const sidebarScroll=app.querySelector('.draw-side')?.scrollTop||0;
+  const orderScroll=app.querySelector('.turn-order')?.scrollTop||0;
+  const changedTurn=playing&&lastDrawListToken!==view.token;
   document.body.classList.toggle('drawing-mode',!!playing);
   app.classList.toggle('drawing-mode',!!playing);
   if(playing)layoutDrawing();else app.classList.remove('turned');
@@ -698,9 +741,19 @@ function render(force=false){
   if(playing&&lastRenderPhase!==view.phase)window.scrollTo(0,0);else if(lastRenderPhase===view.phase)window.scrollTo(0,prevScroll);else window.scrollTo(0,0);
   lastRenderPhase=view.phase;
   if($('canvas'))mountCanvas(playing);
-  if(playing){drawControls();if(sidebarScroll&&['draw','draw-end'].includes(view.phase))app.querySelector('.draw-grid aside').scrollTop=sidebarScroll;}
+  if(playing){
+    drawControls();app.querySelector('.draw-side').scrollTop=sidebarScroll;
+    const list=app.querySelector('.turn-order'), active=list.querySelector('[aria-current]');
+    list.scrollTop=changedTurn&&view.turn===0?0:orderScroll;
+    if(changedTurn&&active){
+      const top=active.offsetTop,bottom=top+active.offsetHeight;
+      if(top<list.scrollTop)list.scrollTop=top;
+      else if(bottom>list.scrollTop+list.clientHeight)list.scrollTop=bottom-list.clientHeight;
+    }
+    lastDrawListToken=view.token;
+  }else lastDrawListToken=-1;
 }
-let lastRenderPhase='';
+let lastRenderPhase='',lastDrawListToken=-1;
 function act(a,i){
   switch(a){
     case 'to-join':route='join';msg='';render();break;
