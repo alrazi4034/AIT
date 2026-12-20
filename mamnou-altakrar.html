@@ -8,6 +8,7 @@
 #stakes button[aria-pressed="true"]{opacity:1;background:var(--lime);border-color:var(--lime);color:var(--ink)}
 #stake-note{margin:.45rem 0 0;font-size:.85rem}
 @media(max-width:480px){.grid{grid-template-columns:1fr}#settings,#waiting{order:-1}.actions button{padding-inline:.7rem}.top .tag{font-size:.75rem}.answer-tile{grid-template-columns:minmax(0,1fr)}.answer-tile>div{grid-column:1/-1}}
+.weight-head{margin-bottom:6px;gap:2px 8px}.weight-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.weight-option{display:grid;place-content:center;justify-items:center;gap:1px;padding:3px 0;font-size:1rem;min-height:46px}.weight-option small{font-size:.69rem;line-height:1.15;color:inherit;font-weight:700}.weight-option[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green);box-shadow:inset 0 0 0 1px #fff}.weight-option.used{opacity:1;background:#edf0ee;border-color:#d5ded7;color:#50645c}
 </style></head><body>
 <header class="top"><div><span class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#deef9b"/><path d="M8 12h16M8 20h16M12 25l8-18" stroke="#142823" stroke-width="2.4" stroke-linecap="round"/></svg>ممنوع التكرار</span><span class="tag">لعب جماعي</span></div></header>
 <main>
@@ -16,7 +17,7 @@
 <div class="hero"><span class="tag">لعبة الإجابات الفريدة</span><h1>ممنوع التكرار</h1><p>جاوب بشي صحيح ما رح يخطر ببال غيرك.</p></div>
 <div class="panel"><h2 id="entry-title">ابدأ أو انضم</h2><div class="field"><label for="name">اسمك في اللعبة</label><input dir="auto" id="name" maxlength="24" placeholder="اكتب اسمك" autocomplete="off"></div>
 <div class="grid field" id="entry-options"><div id="code-area"><label for="code">كود الغرفة</label><form id="join" class="joinrow"><input id="code" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="4 أرقام" aria-describedby="entry-title"><button id="join-btn">انضم</button></form></div><div id="create-area"><label>غرفة جديدة</label><button id="create" class="full alt" type="button">افتح غرفة</button></div></div></div>
-<div class="panel"><details><summary>كيف نلعب؟</summary><ol><li>اقرأ السؤال، اكتب إجابة واحدة، واختر وزنها من 1 إلى عدد الأسئلة. يمكنك اختيار نفس الوزن أكثر من مرة.</li><li>مفاتيح التصحيح مش معروضة للاعبين. إذا إجابتك مش موجودة ضمنها، المضيف براجعها قبل الاحتساب.</li><li>الإجابات مخفية حتى يكشفها المضيف. الإجابة الصحيحة اللي ما كتبها غيرك بتربح الوزن اللي اخترته. غير هيك: صفر.</li><li>بعد آخر سؤال، كل متصدّر بيختار رهانه لحاله: 10 أو 15 أو 20 نقطة قبل ما يشوف السؤال الفاصل. الإجابة الصحيحة والفريدة بتزيد الرهان، والغلط أو التكرار أو عدم الإجابة بيخصمه.</li></ol></details></div></section>
+<div class="panel"><details><summary>كيف نلعب؟</summary><ol><li>اقرأ السؤال، اكتب إجابة واحدة، واختر وزنها من 1 إلى عدد الأسئلة. كل وزن يُستخدم مرة واحدة في الجولة.</li><li>مفاتيح التصحيح مش معروضة للاعبين. إذا إجابتك مش موجودة ضمنها، المضيف براجعها قبل الاحتساب.</li><li>الإجابات مخفية حتى يكشفها المضيف. الإجابة الصحيحة اللي ما كتبها غيرك بتربح الوزن اللي اخترته. غير هيك: صفر.</li><li>بعد آخر سؤال، كل متصدّر بيشوف السؤال الفاصل وبيختار رهانه: 10 أو 15 أو 20 نقطة. الإجابة الصحيحة والفريدة بتزيد الرهان، والغلط أو التكرار أو عدم الإجابة بيخصمه.</li></ol></details></div></section>
 <section id="lobby" hidden>
 <div class="panel"><div class="row"><div><small>كود الغرفة</small><div class="roomno" id="roomno" dir="ltr"></div></div><button id="share" class="soft" type="button">مشاركة الرابط أو QR</button></div></div>
 <div class="grid"><div class="panel"><div class="row"><h2>اللاعبون</h2><span id="count" class="tag"></span></div><div id="roster" class="list"></div><p class="muted helptext shade">من لاعبين إلى 10 أجهزة في الغرفة.</p></div>
@@ -26,7 +27,7 @@
 <div class="panel question" id="question-panel"><div class="row"><span id="category" class="tag"></span><span class="muted" id="step"></span></div><h2 id="prompt"></h2>
 <div id="stakes" class="actions" role="group" aria-label="اختيار الرهان" hidden><button type="button" class="alt" data-stake="10" aria-pressed="false">10 نقاط</button><button type="button" class="alt" data-stake="15" aria-pressed="false">15 نقطة</button><button type="button" class="alt" data-stake="20" aria-pressed="false">20 نقطة</button></div>
 <p id="stake-note" class="muted" role="status" hidden></p><div class="progress" id="question-progress" aria-hidden="true"><div id="bar"></div></div></div>
-<div id="answer-panel" class="panel" hidden><form id="answer-form"><label for="answer">إجابتك</label><input id="answer" dir="auto" autocomplete="off" maxlength="100" placeholder="اكتب إجابة واحدة" required><div class="field" id="weight-field"><label for="weight">وزن الإجابة</label><select id="weight" required></select></div><div class="field"><button id="submit" class="full">ثبّت إجابتي</button></div></form><p id="spectator" class="muted" hidden>السؤال للمتصدّرين.</p><p id="sent" class="notice" hidden></p><p id="progress" class="muted shade" aria-live="polite"></p><button id="lock" class="full alt field" type="button" hidden>أغلق الإجابات وابدأ المراجعة</button></div>
+<div id="answer-panel" class="panel" hidden><form id="answer-form"><label for="answer">إجابتك</label><input id="answer" dir="auto" autocomplete="off" maxlength="100" placeholder="اكتب إجابة واحدة" required><div class="field" id="weight-field"><div class="row weight-head"><strong id="weight-title">وزن الإجابة</strong><small id="weight-count"></small></div><div id="weights" class="weight-grid" role="group" aria-labelledby="weight-title" aria-describedby="weight-count"></div></div><div class="field"><button id="submit" class="full">ثبّت إجابتي</button></div></form><p id="spectator" class="muted" hidden>السؤال للمتصدّرين.</p><p id="sent" class="notice" hidden></p><p id="progress" class="muted shade" aria-live="polite"></p><button id="lock" class="full alt field" type="button" hidden>أغلق الإجابات وابدأ المراجعة</button></div>
 <div id="review-panel" class="panel" hidden><h2>مراجعة الإجابات</h2><p id="review-help" class="muted gap"></p><div id="review-rows"></div><p id="pending" class="status pending" role="status" hidden></p><button id="score" class="full field" type="button">احسب النقاط واكشف الإجابات</button></div>
 <div id="reveal-panel" class="panel" hidden><h2>نتيجة السؤال</h2><div id="results" class="list"></div><p class="muted shade" id="next-hint" hidden>بانتظار المضيف.</p><button id="next" class="full field" type="button"></button></div>
 <div id="ranking-panel" class="panel" hidden><h2 id="ranking-title">الترتيب</h2><div id="ranking" class="list"></div><button id="rematch" class="full field" type="button" hidden>العودة للانتظار لجولة جديدة</button></div></section>
@@ -371,7 +372,7 @@ function roundKey(g){return g.id+':'+(g.bonus?'bonus-'+g.bonus.num:g.i);}
 function forPlayer(p,host){const g=ref.game;
   const v={me:p.id,players:ref.players.map(x=>({id:x.id,name:x.name,host:!x.key,on:connected(x)})),settings:{...ref.settings},game:null};if(!g)return v;
   const open=g.phase==='reveal'||g.phase==='final', player=activeSeats(g).includes(p.id), q=questionOf(g);
-  v.game={id:g.id,round:roundKey(g),phase:g.phase,bonus:g.bonus?{num:g.bonus.num,weight:g.bonus.stakes[p.id]??null,picked:Object.keys(g.bonus.stakes).length}:null,i:g.i,n:g.questions.length,cat:q?.cat||'',prompt:q?.prompt||'',player,mine:player?g.entries[p.id]||null:null,submitted:Object.keys(g.entries).length,total:activeSeats(g).length,
+  v.game={id:g.id,round:roundKey(g),phase:g.phase,bonus:g.bonus?{num:g.bonus.num,weight:g.bonus.stakes[p.id]??null,picked:Object.keys(g.bonus.stakes).length}:null,i:g.i,n:g.questions.length,cat:q?.cat||'',prompt:q?.prompt||'',player,spent:!g.bonus&&player?(g.spent?.[p.id]||[]):[],mine:player?g.entries[p.id]||null:null,submitted:Object.keys(g.entries).length,total:activeSeats(g).length,
     result:open?g.result:null,rank:g.ids.map(id=>({id,name:ref.players.find(x=>x.id===id).name,score:g.scores[id]})).sort((a,b)=>b.score-a.score)};
   if(host&&g.phase==='review')v.game.entries=g.entries;
   return v;
@@ -390,11 +391,12 @@ function draw(n){
 }
 function eligible(){return ref.players.filter(p=>p.key?connected(p):ref.settings.play).map(p=>p.id);}
 function begin(){if(!session?.host||!online||ref.game)return;const ids=eligible();if(ids.length<2)return;
-  ref.game={id:key(),phase:'play',i:0,questions:draw(ref.settings.n),ids,entries:{},scores:Object.fromEntries(ids.map(id=>[id,0])),result:null};update();
+  ref.game={id:key(),phase:'play',i:0,questions:draw(ref.settings.n),ids,entries:{},spent:{},scores:Object.fromEntries(ids.map(id=>[id,0])),result:null};update();
 }
 function commit(id,d){const g=ref?.game;
   if(!online||g?.phase!=='play'||d.round!==roundKey(g)||!activeSeats(g).includes(id)||g.entries[id])return false;
-  const text=safe(d.text,100), weight=d.weight;if(!keyOf(text)||!Number.isInteger(weight)||(g.bonus?weight!==g.bonus.stakes[id]:weight<1||weight>g.questions.length))return false;
+  const text=safe(d.text,100), weight=d.weight;if(!keyOf(text)||!Number.isInteger(weight)||(g.bonus?weight!==g.bonus.stakes[id]:weight<1||weight>g.questions.length||g.spent?.[id]?.includes(weight)))return false;
+  if(!g.bonus)((g.spent??={})[id]??=[]).push(weight);
   g.entries[id]={text,weight};update();return true;
 }
 function verdict(q,text,override){const a=answer(q,text);return {...a,valid:!!a.key&&(override==='yes'||(override!=='no'&&a.status==='known')),pending:!!a.key&&a.status==='pending'&&override!=='yes'&&override!=='no'};}
@@ -459,6 +461,25 @@ function review(g){const can=session.host;
 }
 function reviewReady(){const n=$('review-rows').querySelectorAll('[data-pending="1"]').length;visible('pending',n>0);txt('pending',n===1?'في إجابة خارج القائمة تنتظر قرارك.':`إجابات خارج القائمة تنتظر قرارك: ${n}`);$('score').disabled=!online||n>0;}
 const statuses={unique:'صحيحة وفريدة',repeat:'مكررة',invalid:'غير مقبولة',missing:'لم يرسل إجابة'};
+let weightChoice=0;
+function renderWeights(g){
+  const spent=new Set(g.spent||[]), wrap=$('weights');
+  if(spent.has(weightChoice)||weightChoice>g.n)weightChoice=0;
+  if(wrap.children.length!==g.n){
+    wrap.replaceChildren();
+    for(let i=1;i<=g.n;i++){
+      const b=el('button',null,'alt weight-option'), note=el('small');
+      b.type='button';b.dataset.weight=i;note.hidden=true;b.append(el('span',String(i)),note);wrap.append(b);
+    }
+  }
+  txt('weight-count',`المتبقي: ${g.n-spent.size} من ${g.n}`);
+  for(const b of wrap.children){
+    const n=Number(b.dataset.weight), used=spent.has(n), picked=n===weightChoice;
+    b.disabled=used||!online||submitting;b.classList.toggle('used',used);
+    b.setAttribute('aria-pressed',String(picked));
+    b.lastElementChild.hidden=!used&&!picked;b.lastElementChild.textContent=used?'مستخدم':'مختار';
+  }
+}
 function render(){
   const joined=!!(session?.joined&&state);visible('notice',!!msg);txt('notice',msg);$('create').disabled=$('join-btn').disabled=!!session;visible('leave',joined);txt('leave',session?.host?'إغلاق الغرفة للجميع':'الخروج من الغرفة');
   if(!joined){screen('entry');lastQuestion=reviewDrawn='';return;}
@@ -468,8 +489,7 @@ function render(){
     const roster=$('roster');roster.replaceChildren();for(const p of state.players){const r=item(p.name,[p.host?'المضيف':'',!p.on?'غير متصل':''].filter(Boolean).join(' · '),null);if(can&&!p.host){const x=el('button','إزالة','alt mini danger');x.type='button';x.setAttribute('aria-label',`إزالة ${p.name}`);x.disabled=!online;x.onclick=()=>eject(ref.players.find(o=>o.id===p.id));r.append(x);}roster.append(r);}return;
   }
   if($('dialog').open)$('dialog').close();screen('game');
-  if(lastQuestion!==g.round){lastQuestion=g.round;reviewDrawn='';clearSend();clearStake();const draft=load(DRAFT);$('answer').setCustomValidity('');$('answer').value=draft?.round===g.round?draft.text:'';$('weight').replaceChildren();
-    const placeholder=el('option','اختر الوزن');placeholder.value='';placeholder.disabled=true;$('weight').append(placeholder);for(let i=1;i<=g.n;i++){const o=el('option',String(i));o.value=String(i);$('weight').append(o);}$('weight').value=draft?.round===g.round?draft.weight:'';
+  if(lastQuestion!==g.round){lastQuestion=g.round;reviewDrawn='';clearSend();clearStake();const draft=load(DRAFT);$('answer').setCustomValidity('');$('answer').value=draft?.round===g.round?draft.text:'';weightChoice=draft?.round===g.round?Number(draft.weight)||0:0;
     window.scrollTo(0,0);
   }
   const wagering=g.phase==='wager', playing=g.phase==='play', bonus=g.bonus;
@@ -487,8 +507,8 @@ function render(){
   visible('answer-panel',playing);visible('review-panel',g.phase==='review');visible('reveal-panel',g.phase==='reveal');visible('ranking-panel',g.phase==='reveal'||g.phase==='final');
   if(wagering)return;
   if(playing){
-    visible('answer-form',g.player&&!g.mine);visible('spectator',!!bonus&&!g.player);visible('weight-field',!bonus);$('weight').disabled=!!bonus;visible('sent',!!g.mine);if(g.mine)txt('sent',`تم تثبيت إجابتك بوزن ${g.mine.weight}: «${g.mine.text}».`);
-    $('submit').disabled=!online||submitting;$('submit').textContent=submitting?'جارٍ تثبيت الإجابة…':'ثبّت إجابتي';
+    visible('answer-form',g.player&&!g.mine);visible('spectator',!!bonus&&!g.player);visible('weight-field',!bonus);if(!bonus&&g.player&&!g.mine)renderWeights(g);visible('sent',!!g.mine);if(g.mine)txt('sent',`تم تثبيت إجابتك بوزن ${g.mine.weight}: «${g.mine.text}».`);
+    $('submit').disabled=!online||submitting||(!bonus&&!weightChoice);$('submit').textContent=submitting?'جارٍ تثبيت الإجابة…':'ثبّت إجابتي';
     txt('progress',`${g.submitted} من ${g.total} ثبّتوا إجاباتهم.`);visible('lock',can);$('lock').disabled=!online;return;
   }
   if(g.phase==='review'){review(g);return;}
@@ -500,10 +520,15 @@ function render(){
   for(const [i,p] of g.rank.entries()){if(p.score!==previous)place=i+1;previous=p.score;const title=p.name+(p.id===state.me?' (أنت)':'');rank.append(item(title,final&&place===1?(g.rank.filter(x=>x.score===p.score).length>1?'الأول مكرّر':'الفائز'):`المركز ${place}`,p.score,final&&place===1?'winner':''));}
   visible('rematch',can&&final);$('rematch').disabled=!online;
 }
-function rememberAnswer(){if(state?.game?.phase==='play')cache(DRAFT,{round:state.game.round,text:$('answer').value,weight:$('weight').value});}
-$('answer').oninput=$('weight').onchange=rememberAnswer;
+function rememberAnswer(){if(state?.game?.phase==='play')cache(DRAFT,{round:state.game.round,text:$('answer').value,weight:weightChoice});}
+$('answer').oninput=rememberAnswer;
+$('weights').onclick=e=>{
+  const b=e.target.closest('[data-weight]'),g=state?.game;
+  if(!b||b.disabled||!online||g?.phase!=='play'||g.bonus||!g.player||g.mine)return;
+  weightChoice=Number(b.dataset.weight);rememberAnswer();render();
+};
 $('answer-form').onsubmit=e=>{e.preventDefault();const g=state?.game;if(!online||!g?.player||g.mine||g.phase!=='play'||submitting)return;
-  const text=safe($('answer').value,100), weight=g.bonus?g.bonus.weight:Number($('weight').value);if(!keyOf(text)){$('answer').setCustomValidity('اكتب إجابة فيها حروف أو أرقام.');$('answer').reportValidity();$('answer').addEventListener('input',()=>$('answer').setCustomValidity(''),{once:true});return;}
+  const text=safe($('answer').value,100), weight=g.bonus?g.bonus.weight:weightChoice;if(!g.bonus&&(!weight||(g.spent||[]).includes(weight)))return;if(!keyOf(text)){$('answer').setCustomValidity('اكتب إجابة فيها حروف أو أرقام.');$('answer').reportValidity();$('answer').addEventListener('input',()=>$('answer').setCustomValidity(''),{once:true});return;}
   const d={round:g.round,text,weight};if(session.host){commit(state.me,d);return;}submitting=true;if(!packet('act',d))submitting=false;clearTimeout(sentTimer);sentTimer=setTimeout(()=>{submitting=false;render();},3000);render();
 };
 $('join').onsubmit=e=>{e.preventDefault();enter(false);};$('create').onclick=()=>enter(true);
@@ -530,6 +555,7 @@ if(invite&&saved?.joined&&(!saved.host||Date.now()-saved.created<7200000)&&saved
   session=saved;ref=saved.host?record:null;
   // Keep rooms started before the individual-wager update resumable.
   const g=ref?.game;
+  if(g&&!g.spent)g.spent=g.bonus?{}:Object.fromEntries(Object.entries(g.entries).map(([id,a])=>[id,[a.weight]]));
   if(g?.phase==='vote'||g?.phase==='vote-tie')startBonus(g,leaders(g));
   else if(g?.bonus){
     if(!g.bonus.stakes)g.bonus.stakes=Object.fromEntries(g.bonus.ids.map(id=>[id,g.bonus.weight]));
