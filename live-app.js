@@ -41,15 +41,8 @@
       if (d.op === 'fail') { self.dead = true; on.fail(d.reason || ''); return; }
       if (d.op === 'ready') { self.open = true; on.ready(); return; }
       if (d.op === 'join') {
-        var g = {
-          id: d.id,
-          send: function (m) {
-            if (ws.readyState === 1) ws.send(JSON.stringify({ op: 'data', id: d.id, body: m }));
-          },
-          drop: function () { try { ws.send(JSON.stringify({ op: 'drop', id: d.id })); } catch (err) { } }
-        };
-        self.guests[d.id] = g;
-        on.join(g);
+        self.guests[d.id] = self.makeGuest(d.id, ws, on);
+        on.join(self.guests[d.id]);
         return;
       }
       if (d.op === 'gone') {
@@ -60,12 +53,25 @@
       }
       if (d.op === 'data') {
         var g2 = self.guests[d.id];
-        if (g2) on.data(g2, d.body);
+        if (!g2) {                       // the relay can deliver the first packet before the join event
+          g2 = self.guests[d.id] = self.makeGuest(d.id, ws, on);
+          on.join(g2);
+        }
+        on.data(g2, d.body);
       }
     };
     ws.onclose = function () { if (!self.dead) { self.dead = true; on.close && on.close(); } };
     ws.onerror = function () { };
   }
+  HostRoom.prototype.makeGuest = function (id, ws, on) {
+    return {
+      id: id,
+      send: function (m) {
+        if (ws.readyState === 1) ws.send(JSON.stringify({ op: 'data', id: id, body: m }));
+      },
+      drop: function () { try { ws.send(JSON.stringify({ op: 'drop', id: id })); } catch (err) { } }
+    };
+  };
   HostRoom.prototype.sendAll = function (m) {
     for (var k in this.guests) this.guests[k].send(m);
   };
@@ -261,6 +267,9 @@
         $('#sNet').textContent = 'connected';
         $('#sDot').className = 'dot live';
         St.room.send({ t: 'hello', sid: St.sid, name: St.name, cls: St.cls });
+        setTimeout(function () {
+          if (St.room && St.room.open) St.room.send({ t: 'hello', sid: St.sid, name: St.name, cls: St.cls });
+        }, 1400);
         St.retry = 0;
       },
       data: function (m) { studentMsg(m); },
