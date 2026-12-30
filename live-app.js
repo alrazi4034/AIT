@@ -17,7 +17,7 @@
   };
 
   /* ---------------- relay ---------------- */
-  var RELAY = 'wss://bara-alrasma2-relay.bara2-relay-5e285c.workers.dev';
+  var RELAY = 'wss://td-live-relay.bara2-relay-5e285c.workers.dev';
   var PROTO = 'bara2-v1';
   var MAX = 10;
 
@@ -35,7 +35,7 @@
   function HostRoom(code, key, on) {
     var self = this;
     this.code = code; this.key = key; this.guests = {}; this.open = false; this.dead = false;
-    var ws = this.ws = new WebSocket(RELAY + '/v1/room/' + code + '/host', [PROTO, key]);
+    var ws = this.ws = new WebSocket(RELAY + '/v1/room/' + code + '/host');
     ws.onmessage = function (e) {
       var d; try { d = JSON.parse(e.data); } catch (err) { return; }
       if (d.op === 'fail') { self.dead = true; on.fail(d.reason || ''); return; }
@@ -75,7 +75,7 @@
   function GuestRoom(code, on) {
     var self = this;
     this.code = code; this.dead = false; this.open = false;
-    var ws = this.ws = new WebSocket(RELAY + '/v1/room/' + code + '/guest', [PROTO]);
+    var ws = this.ws = new WebSocket(RELAY + '/v1/room/' + code + '/guest');
     ws.onmessage = function (e) {
       var d; try { d = JSON.parse(e.data); } catch (err) { return; }
       if (d.op === 'fail') { self.dead = true; on.fail(d.reason || ''); return; }
