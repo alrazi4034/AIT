@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Technical Drawing Live · Al Razi</title>
+<link rel="stylesheet" href="live.css">
+</head>
+<body>
+
+<!-- ============================ HOME ============================ -->
+<section id="v-home" class="view show">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">📐</div>
+      <div>
+        <h1>Technical Drawing Live</h1>
+        <div class="mu small">Live lessons, drawing practice and quiz races · Grades 5-8</div>
+      </div>
+    </div>
+    <div class="home-hero">
+      <div class="pick" data-go="join">
+        <div class="em">🎒</div>
+        <b>I am a student</b>
+        <span>Enter the teacher code, pick your class and name</span>
+      </div>
+      <div class="pick" data-go="teacher">
+        <div class="em">🧑‍🏫</div>
+        <b>I am the teacher</b>
+        <span>Open a room, run a lesson or a quiz race</span>
+      </div>
+    </div>
+    <p class="center mu small" style="margin-top:22px">Use a computer with a mouse. The drawing sheet is A4 landscape.</p>
+  </div>
+</section>
+
+<!-- ============================ JOIN ============================ -->
+<section id="v-join" class="view">
+  <div class="wrap" style="max-width:560px">
+    <div class="row between" style="margin-bottom:14px">
+      <button class="btn lt sm" data-go="home">← Back</button>
+      <span class="mu small">Student entry</span>
+    </div>
+    <div class="card">
+      <h2>Enter your details</h2>
+      <p class="mu small">Your teacher shows a 4-digit room code on the board.</p>
+      <label class="field"><span>Room code</span>
+        <input id="jCode" class="codebox" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
+      </label>
+      <label class="field"><span>Class</span>
+        <select id="jClass"><option value="">Choose your class</option></select>
+      </label>
+      <label class="field"><span>Your name</span>
+        <select id="jName"><option value="">Choose your class first</option></select>
+      </label>
+      <button id="jGo" class="btn xl" style="width:100%;margin-top:18px">Join the room</button>
+      <p id="jMsg" class="mu small center" style="margin-top:10px;min-height:18px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ STUDENT ROOM ============================ -->
+<section id="v-student" class="view">
+  <div class="sbar">
+    <div>
+      <div class="lesson" id="sLesson">Waiting for the teacher…</div>
+      <div class="step" id="sStep">You are connected</div>
+    </div>
+    <div id="sTimer" class="timer hidden">00:00</div>
+    <div class="who">
+      <div id="sWho">—</div>
+      <div><span id="sDot" class="dot"></span> <span id="sNet" class="small">connecting</span></div>
+    </div>
+    <button class="btn lt sm" id="sLeave">Leave</button>
+  </div>
+  <div class="swork">
+    <aside class="stools">
+      <button class="iconbtn on" data-tool="pen" title="Pencil (free hand)">✏️</button>
+      <button class="iconbtn" data-tool="line" title="Straight line">╱</button>
+      <button class="iconbtn" data-tool="erase" title="Eraser (click a line)">🧽</button>
+      <button class="iconbtn" data-tool="text" title="Write a label">🅰️</button>
+      <div class="grp"></div>
+      <button class="iconbtn" data-tool="ruler" title="Ruler">📏</button>
+      <button class="iconbtn" data-tool="setsquare" title="Set square (30-60-90)">📐</button>
+      <button class="iconbtn" data-tool="protractor" title="Protractor">🧭</button>
+      <button class="iconbtn" data-tool="compass" title="Compass">⚙️</button>
+      <div class="grp"></div>
+      <div id="sColors" class="sizes" style="width:56px">
+        <span class="swatch on" data-color="#22304f" style="background:#22304f"></span>
+        <span class="swatch" data-color="#2f6fde" style="background:#2f6fde"></span>
+        <span class="swatch" data-color="#ef4d68" style="background:#ef4d68"></span>
+        <span class="swatch" data-color="#16b38a" style="background:#16b38a"></span>
+      </div>
+      <div class="grp"></div>
+      <div id="sSizes" class="sizes">
+        <button data-w="0.25" title="Thin 0.25 mm"><i style="width:4px;height:4px"></i></button>
+        <button class="on" data-w="0.5" title="Medium 0.5 mm"><i style="width:7px;height:7px"></i></button>
+        <button data-w="0.9" title="Thick 0.9 mm"><i style="width:11px;height:11px"></i></button>
+      </div>
+      <div class="grp"></div>
+      <button class="iconbtn" id="sUndo" title="Undo">↶</button>
+      <button class="iconbtn" id="sRedo" title="Redo">↷</button>
+      <button class="iconbtn" id="sClear" title="Clear my sheet">🗑️</button>
+    </aside>
+    <div class="scwrap" id="sWrap">
+      <canvas id="sCanvas"></canvas>
+      <div class="mmhud" id="sHud">Ready</div>
+      <div class="zoombar">
+        <button id="sZoomOut" title="Zoom out">−</button>
+        <button id="sZoomFit" title="Fit sheet">⤢</button>
+        <button id="sZoomIn" title="Zoom in">+</button>
+      </div>
+    </div>
+    <aside class="sside">
+      <h4>What to do</h4>
+      <ol class="steplist" id="sSteps"><li>Wait for your teacher to open a lesson.</li></ol>
+      <div class="hintbox" id="sHint">Draw with the mouse. Hold <b>Shift</b> to lock 15° angles. The ruler, set square, protractor and compass snap your lines exactly.</div>
+      <div class="hintbox hidden" id="sShowcase"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================ TEACHER ============================ -->
+<section id="v-teacher" class="view">
+  <div class="tbar">
+    <div class="codes" id="tCodes"></div>
+    <div class="tabs" id="tTabs">
+      <button data-tab="lesson" class="on">📐 Lesson</button>
+      <button data-tab="quiz">🏁 Quiz race</button>
+      <button data-tab="board">📊 Scores</button>
+    </div>
+    <div class="grow"></div>
+    <span class="pill" id="tCount">0 students</span>
+    <button class="btn rd sm" id="tEnd">End session</button>
+  </div>
+  <div class="tbody">
+    <div class="tmain">
+      <!-- lesson tab -->
+      <div id="tab-lesson">
+        <div class="panel">
+          <div class="row between">
+            <div>
+              <h2 id="tLessonTitle">Choose a lesson</h2>
+              <div class="mu small" id="tLessonSub">Pick a grade, then open a lesson to the class.</div>
+            </div>
+            <div class="row">
+              <select id="tGrade" style="width:130px">
+                <option value="0">All grades</option>
+                <option value="5">Grade 5</option>
+                <option value="6">Grade 6</option>
+                <option value="7">Grade 7</option>
+                <option value="8">Grade 8</option>
+              </select>
+              <button class="btn gr" id="tOpen">Open to class</button>
+            </div>
+          </div>
+          <div class="lesson-grid" id="tLessons"></div>
+        </div>
+        <div class="panel" id="tRun" style="display:none">
+          <div class="row between" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn" id="tReveal">Reveal next line</button>
+              <button class="btn lt sm" id="tRevealStep">Whole step</button>
+              <button class="btn lt sm" id="tRevealAll">Show all</button>
+            </div>
+            <div class="row">
+              <select id="tMinutes" style="width:120px">
+                <option value="3">3 min</option>
+                <option value="5" selected>5 min</option>
+                <option value="8">8 min</option>
+                <option value="12">12 min</option>
+              </select>
+              <button class="btn ac" id="tDrawTime">Start drawing time</button>
+              <button class="btn lt sm" id="tStopDraw">Stop</button>
+            </div>
+          </div>
+          <div class="tboardwrap"><canvas id="tCanvas"></canvas></div>
+          <div class="row" style="margin-top:10px;align-items:flex-start;gap:14px">
+            <div style="flex:1;min-width:260px">
+              <h3 style="margin-bottom:6px">Steps</h3>
+              <div class="steps" id="tSteps"></div>
+            </div>
+            <div style="flex:1;min-width:280px">
+              <h3 style="margin-bottom:6px">Student drawings <span class="mu small" id="tGalCount"></span></h3>
+              <div class="gallery" id="tGallery"><div class="empty">No drawings yet.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- quiz tab -->
+      <div id="tab-quiz" class="hidden">
+        <div class="panel" id="qSetup">
+          <div class="row between">
+            <div>
+              <h2>Quiz race</h2>
+              <div class="mu small">Students answer on their screens. Fastest correct answer scores most.</div>
+            </div>
+            <div class="row">
+              <select id="qGrade" style="width:140px">
+                <option value="0">All grades</option>
+                <option value="5">Grade 5</option>
+                <option value="6">Grade 6</option>
+                <option value="7">Grade 7</option>
+                <option value="8">Grade 8</option>
+              </select>
+              <select id="qCount" style="width:120px">
+                <option value="5">5 questions</option>
+                <option value="8">8 questions</option>
+                <option value="10" selected>10 questions</option>
+                <option value="15">15 questions</option>
+              </select>
+              <select id="qSecs" style="width:130px">
+                <option value="20">20 s each</option>
+                <option value="30" selected>30 s each</option>
+                <option value="45">45 s each</option>
+              </select>
+              <button class="btn gr" id="qStart">Start quiz</button>
+            </div>
+          </div>
+          <p class="mu small" style="margin-top:8px" id="qBankInfo"></p>
+        </div>
+        <div id="qRun" class="hidden">
+          <div class="qcard">
+            <div class="row between">
+              <div class="bigcount" id="qProg">Question 1 of 10</div>
+              <div class="row"><span class="bigcount" id="qClock">30</span><span class="mu small">sec</span></div>
+            </div>
+            <div class="qfig" id="qFig"></div>
+            <div class="qtext" id="qText"></div>
+            <div class="optrow" id="qOpts"></div>
+            <div class="qbar"><i id="qBar" style="width:100%"></i></div>
+            <div class="row between" style="margin-top:10px">
+              <span class="bigcount" id="qAnswered">0 answers</span>
+              <div class="row">
+                <button class="btn lt sm" id="qSkip">Skip</button>
+                <button class="btn" id="qNext">Next question</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel" id="qLeader" style="display:none">
+            <h3>Leaderboard</h3>
+            <div class="lb" id="qLeaderList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- scores tab -->
+      <div id="tab-board" class="hidden">
+        <div class="panel">
+          <div class="row between"><h2>Race</h2><span class="mu small">Score = correct answers + speed</span></div>
+          <div class="race" id="raceBox" style="margin-top:10px"><div class="empty">Start a quiz to see the race.</div></div>
+          <div class="podium" id="podium"></div>
+        </div>
+        <div class="panel">
+          <h3>Every student</h3>
+          <div class="lb" id="boardList"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="trail">
+      <div class="head">
+        <h3 style="margin:0">In the room</h3>
+        <span class="pill" id="tCount2">0</span>
+      </div>
+      <div class="list" id="tStudents"><div class="empty">Waiting for students to join…</div></div>
+      <div style="padding:8px 10px;border-top:1px solid var(--ln)">
+        <button class="btn lt sm" id="tShowAll" style="width:100%">Show a drawing to the class</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div id="modal" class="modal"><div class="mbox"><button id="mclose">✕</button><div id="mbody"></div></div></div>
+<div id="toast"></div>
+
+<script src="students.js"></script>
+<script src="live-content.js"></script>
+<script src="live-quiz.js"></script>
+<script src="live-draw.js"></script>
+<script src="live-app.js"></script>
+</body>
+</html>
