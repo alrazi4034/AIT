@@ -205,7 +205,12 @@
       }
       s.conn = g; s.online = true; s.name = m.name || s.name; s.cls = m.cls || s.cls;
       g.sid = m.sid;
-      g.send({ t: 'sync', mode: T.mode, paper: paper, strokes: T.mode === 'explain' ? board.getStrokes() : [] });
+      var snap = function () {
+        g.send({ t: 'sync', mode: T.mode, paper: paper, strokes: T.mode === 'explain' ? board.getStrokes() : [] });
+      };
+      snap();
+      setTimeout(snap, 700);
+      setTimeout(snap, 2000);
       renderWall(); renderCodes();
       return;
     }
