@@ -525,7 +525,7 @@
   }
 
   Board.prototype._snapToGeo = function (p) {
-    var g = this.geo, tol = 14 / this.view.s;
+    var g = this.geo, tol = 20 / this.view.s;
     if (g.ruler.on) {
       var a = g.ruler.ang * Math.PI / 180;
       var A = [g.ruler.x, g.ruler.y];
@@ -585,17 +585,20 @@
       var o = this.toPx(B);
       var pp = this.toPx(mm);
       if (Math.hypot(pp[0] - o[0], pp[1] - o[1]) < 12) return 'ruler-rot';
-      if (segPointDist(mm, A, B) < 9) return 'ruler-body';
+      // the edge itself is for drawing; the body away from the edge moves the ruler
+      var dEdge = segPointDist(mm, A, B);
+      var inside = segPointDist(mm, [A[0] - Math.sin(a) * 11, A[1] + Math.cos(a) * 11],
+        [B[0] - Math.sin(a) * 11, B[1] + Math.cos(a) * 11]) < 9;
+      if (dEdge > 3.5 && dEdge < 14 && inside) return 'ruler-body';
     }
     if (g.set.on) {
       var v = this.setVerts();
       var c = [(v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][1] + v[1][1] + v[2][1]) / 3];
       var pc = this.toPx(c), pm = this.toPx(mm);
       if (Math.hypot(pc[0] - pm[0], pc[1] - pm[1]) < 12) return 'set-rot';
-      for (var i = 0; i < 3; i++) {
-        if (segPointDist(mm, v[i], v[(i + 1) % 3]) < 6) return 'set-body';
-      }
-      if (pointInTri(mm, v)) return 'set-body';
+      var near = 99;
+      for (var i = 0; i < 3; i++) near = Math.min(near, segPointDist(mm, v[i], v[(i + 1) % 3]));
+      if (near > 4 && pointInTri(mm, v)) return 'set-body';
     }
     if (g.prot.on) {
       var pcx = this.toPx([g.prot.x, g.prot.y]), pmx = this.toPx(mm);
@@ -603,8 +606,8 @@
       var hx = g.prot.x + Math.cos(a2 + Math.PI / 2) * g.prot.r * .5;
       var hy = g.prot.y + Math.sin(a2 + Math.PI / 2) * g.prot.r * .5;
       var hp = this.toPx([hx, hy]);
-      if (Math.hypot(hp[0] - pmx[0], hp[1] - pmx[1]) < 12) return 'prot-rot';
-      if (Math.hypot(pcx[0] - pmx[0], pcx[1] - pmx[1]) < g.prot.r * this.view.s) return 'prot-body';
+      if (Math.hypot(hp[0] - pmx[0], hp[1] - pmx[1]) < 14) return 'prot-rot';
+      if (Math.hypot(pcx[0] - pmx[0], pcx[1] - pmx[1]) < 7) return 'prot-body';
     }
     return null;
   };
