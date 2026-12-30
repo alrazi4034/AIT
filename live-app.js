@@ -333,7 +333,10 @@
         $('#sLesson').textContent = 'Waiting for the teacher…';
         $('#sStep').textContent = 'You are connected';
       }
-      if (St.board) St.board.setLocked(!!m.locked);
+      if (St.board) {
+        St.board.setLocked(!!m.locked);
+        if (St.lesson && m.rs != null && m.rs >= 0) St.board.setReveal(m.rs, m.rl, null);
+      }
       renderStudentSteps(m.step || 0);
       tickStudent();
       return;
@@ -568,6 +571,7 @@
     var msg = {
       t: 'state', phase: H.phase, step: H.step, line: H.line, note: note,
       lessonTitle: H.lesson ? H.lesson.title : '',
+      rs: H.lesson ? H.step : -1, rl: H.lesson ? H.line : -1,
       end: H.timerEnd || 0, locked: H.phase === 'quiz'
     };
     if (s && s.conn) s.conn.send(msg); else broadcast(msg);
