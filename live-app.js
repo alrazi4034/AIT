@@ -183,7 +183,7 @@
     geo.style.color = '#33507f';
     geo.innerHTML = '<b>Set square</b><br><select id="sSetKind" style="margin-top:5px;font-size:14px;padding:7px">' +
       '<option value="30-60-90">30-60-90</option><option value="45-45-90">45-45-90</option></select>' +
-      '<div style="margin-top:8px" class="small">Turn the tool with its blue ⟳ handle. Hold Shift for 15° steps.</div>';
+      '';
     side.insertBefore(geo, $('#sHint'));
     $('#sSetKind').onchange = function () { St.board.setGeoOption('setKind', this.value); };
 
@@ -335,6 +335,7 @@
         $('#sStep').textContent = 'You are connected';
       }
       St.mode = m.mode || 'practice';
+      var hb = $('#sHint'); if (hb) hb.classList.toggle('hidden', St.mode === 'practice');
       if (St.board) {
         St.board.setLocked(!!m.locked);
         if (St.lesson && St.mode === 'teach' && m.rs != null && m.rs >= 0) St.board.setReveal(m.rs, m.rl, null);
