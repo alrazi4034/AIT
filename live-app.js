@@ -674,6 +674,8 @@
     $('#tLessonTitle').textContent = l.title;
     $('#tLessonSub').textContent = l.goal;
     $('#tRun').style.display = '';
+    $('#tab-lesson').classList.add('running');
+    var bk = $('#tBack'); if (bk) bk.style.display = '';
     H.board.setPaper(l.paper || 'grid', l.sheet || { border: true, title: true });
     H.board.setSolution(l.steps);
     H.board.setReveal(-1, -1, null);
@@ -755,6 +757,11 @@
     H.board.setReveal(H.step, H.line, null);
     broadcast({ t: 'reveal', step: H.step, line: H.line });
     sendState(); renderTeacherSteps();
+  };
+  $('#tBack').onclick = function () {
+    $('#tab-lesson').classList.remove('running');
+    $('#tBack').style.display = 'none';
+    $('#tRun').style.display = 'none';
   };
   $('#tOpen').onclick = function () {
     var first = $$('#tLessons .lcard')[0];

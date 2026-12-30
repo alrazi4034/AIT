@@ -203,3 +203,7 @@ label.field span{display:block;font-size:13.5px;font-weight:600;color:var(--mu);
   .trail{width:190px}
   .optrow{grid-template-columns:1fr}
 }
+
+/* when an activity is running, collapse the picker so the board is on screen */
+#tab-lesson.running .panel:first-child{display:none}
+#tab-lesson.running .tboardwrap{height:min(52vh,430px)}
