@@ -391,7 +391,7 @@
       board.setPaper(paper, { border: true, title: true });
       board.setStrokes(m.strokes || []);
       board.fit();
-      setLocked(m.mode !== 'explain');
+      setLocked(m.mode === 'explain');
       return;
     }
     if (m.t === 'mode') { setLocked(m === 'explain'); return; }
