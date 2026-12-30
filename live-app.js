@@ -325,6 +325,7 @@
   function studentMsg(m) {
     if (!m || !m.t) return;
     if (m.t === 'state') {
+      St.lastState = m;
       St.phase = m.phase;
       St.timerEnd = m.end || 0;
       $('#sStep').textContent = m.note || '';
@@ -350,7 +351,9 @@
       }
       $('#sLesson').textContent = m.lesson.title;
       $('#sHint').innerHTML = esc(m.lesson.hint || '') || 'Draw with the mouse.';
-      renderStudentSteps(0);
+      var ls = St.lastState;
+      if (St.board && ls && ls.rs != null && ls.rs >= 0) St.board.setReveal(ls.rs, ls.rl, null);
+      renderStudentSteps(ls ? (ls.step || 0) : 0);
       return;
     }
     if (m.t === 'reveal') {
@@ -536,8 +539,8 @@
       s.name = m.name || s.name; s.cls = m.cls || s.cls;
       s.conn = g; s.online = true;
       g.sid = m.sid;
-      sendState(s);
       if (H.lesson) g.send({ t: 'lesson', lesson: H.lesson });
+      sendState(s);
       renderStudents(); renderCodes();
       return;
     }
