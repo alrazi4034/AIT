@@ -334,11 +334,13 @@
         $('#sLesson').textContent = 'Waiting for the teacher…';
         $('#sStep').textContent = 'You are connected';
       }
+      St.mode = m.mode || 'practice';
       if (St.board) {
         St.board.setLocked(!!m.locked);
-        if (St.lesson && m.rs != null && m.rs >= 0) St.board.setReveal(m.rs, m.rl, null);
+        if (St.lesson && St.mode === 'teach' && m.rs != null && m.rs >= 0) St.board.setReveal(m.rs, m.rl, null);
+        if (St.mode === 'practice') St.board.setReveal(-1, -1, null);
       }
-      renderStudentSteps(m.step || 0);
+      renderStudentSteps(St.mode === 'teach' ? (m.step || 0) : -2);
       tickStudent();
       return;
     }
@@ -403,7 +405,11 @@
 
   function renderStudentSteps(now) {
     var box = $('#sSteps');
-    if (!St.lesson) { box.innerHTML = '<li>Wait for your teacher to open a lesson.</li>'; return; }
+    if (!St.lesson) { box.innerHTML = '<li>Wait for your teacher.</li>'; return; }
+    if (now === -2) {
+      box.innerHTML = '<li class="now" style="font-size:15px">' + esc(St.lesson.task || 'Draw on the sheet.') + '</li>';
+      return;
+    }
     box.innerHTML = St.lesson.steps.map(function (s, i) {
       var cls = i < now ? 'done' : i === now ? 'now' : '';
       return '<li class="' + cls + '">' + esc(s.note) + '</li>';
@@ -468,7 +474,8 @@
      ====================================================================== */
   var H = {
     rooms: [], students: {}, lesson: null, step: 0, line: -1,
-    phase: 'idle', timerEnd: 0, quiz: null, sel: null, tick: 0, board: null
+    phase: 'idle', timerEnd: 0, quiz: null, sel: null, tick: 0, board: null,
+    mode: 'practice'
   };
 
   function startTeacher() {
@@ -572,11 +579,13 @@
   function broadcast(m) { H.rooms.forEach(function (r) { r.sendAll(m); }); }
   function sendState(s) {
     var note = '';
-    if (H.lesson && H.lesson.steps[H.step]) note = H.lesson.steps[H.step].note;
+    if (H.lesson && H.mode === 'practice') note = H.lesson.task || 'Draw on the sheet.';
+    else if (H.lesson && H.lesson.steps[H.step]) note = H.lesson.steps[H.step].note;
     var msg = {
       t: 'state', phase: H.phase, step: H.step, line: H.line, note: note,
       lessonTitle: H.lesson ? H.lesson.title : '',
-      rs: H.lesson ? H.step : -1, rl: H.lesson ? H.line : -1,
+      rs: (H.lesson && H.mode === 'teach') ? H.step : -1, rl: (H.lesson && H.mode === 'teach') ? H.line : -1,
+      mode: H.mode, task: H.lesson ? (H.lesson.task || '') : '',
       end: H.timerEnd || 0, locked: H.phase === 'quiz'
     };
     if (s && s.conn) s.conn.send(msg); else broadcast(msg);
@@ -649,7 +658,7 @@
     $('#tLessons').innerHTML = list.map(function (l) {
       return '<button class="lcard" data-id="' + l.id + '">' +
         '<span class="gchip g' + l.grade + '">G' + l.grade + '</span>' +
-        '<b>' + esc(l.title) + '</b><span>' + esc(l.sub) + '</span></button>';
+        '<b>' + esc(l.title) + '</b><span>' + esc(l.task || l.sub) + '</span></button>';
     }).join('');
     $$('#tLessons .lcard').forEach(function (el) {
       el.onclick = function () { openLesson(el.getAttribute('data-id')); };
@@ -660,7 +669,7 @@
   function openLesson(id) {
     var l = (window.LIVE_LESSONS || []).filter(function (x) { return x.id === id; })[0];
     if (!l) return;
-    H.lesson = l; H.step = 0; H.line = -1; H.phase = 'teach'; H.timerEnd = 0;
+    H.lesson = l; H.step = 0; H.line = -1; H.phase = 'practice'; H.timerEnd = 0; H.mode = 'practice';
     $('#tLessonTitle').textContent = l.title;
     $('#tLessonSub').textContent = l.goal;
     $('#tRun').style.display = '';
@@ -671,7 +680,17 @@
     renderTeacherSteps();
     broadcast({ t: 'lesson', lesson: l });
     sendState();
-    toast('Lesson open on every screen');
+    renderMode();
+    toast('Activity open on every screen');
+  }
+
+  function renderMode() {
+    var teach = H.mode === 'teach';
+    var pr = $('#tPractice'), te = $('#tTeach'), row = $('#tRevealRow');
+    if (pr) pr.classList.toggle('on', !teach);
+    if (te) te.classList.toggle('on', teach);
+    if (row) row.style.display = teach ? '' : 'none';
+    if (H.board) H.board.setReveal(teach ? H.step : -1, teach ? H.line : -1, null);
   }
 
   function renderTeacherSteps() {
@@ -708,6 +727,17 @@
     sendState(); renderTeacherSteps();
   }
 
+  $('#tPractice').onclick = function () {
+    H.mode = 'practice'; H.step = 0; H.line = -1;
+    renderMode(); renderTeacherSteps(); sendState();
+    broadcast({ t: 'reveal', step: -1, line: -1 });
+    toast('Free drawing: students draw with the tools');
+  };
+  $('#tTeach').onclick = function () {
+    H.mode = 'teach'; H.step = 0; H.line = -1;
+    renderMode(); renderTeacherSteps(); sendState();
+    toast('Step by step: reveal your solution one line at a time');
+  };
   $('#tReveal').onclick = revealNext;
   $('#tRevealStep').onclick = function () {
     if (!H.lesson) return;

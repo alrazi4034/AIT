@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Technical Drawing Live · Al Razi</title>
-<link rel="stylesheet" href="live.css?v=8">
+<link rel="stylesheet" href="live.css?v=9">
 </head>
 <body>
 
@@ -112,9 +112,9 @@
       </div>
     </div>
     <aside class="sside">
-      <h4>What to do</h4>
+      <h4>Your task</h4>
       <ol class="steplist" id="sSteps"><li>Wait for your teacher to open a lesson.</li></ol>
-      <div class="hintbox" id="sHint">Draw with the mouse. Hold <b>Shift</b> to lock 15° angles. The ruler, set square, protractor and compass snap your lines exactly.</div>
+      <div class="hintbox" id="sHint">Pen, straight line, eraser, ruler, set square, protractor, compass. The tools snap your lines.</div>
       <div class="hintbox hidden" id="sShowcase"></div>
     </aside>
   </div>
@@ -159,9 +159,13 @@
         <div class="panel" id="tRun" style="display:none">
           <div class="row between" style="margin-bottom:10px">
             <div class="row">
-              <button class="btn" id="tReveal">Reveal next line</button>
-              <button class="btn lt sm" id="tRevealStep">Whole step</button>
-              <button class="btn lt sm" id="tRevealAll">Show all</button>
+              <button class="btn sm on" id="tPractice" title="Students draw freely with the tools">✏️ Free drawing</button>
+              <button class="btn lt sm" id="tTeach" title="Show your solution line by line">👣 Step by step</button>
+              <span id="tRevealRow" class="row" style="display:none">
+                <button class="btn" id="tReveal">Reveal next line</button>
+                <button class="btn lt sm" id="tRevealStep">Whole step</button>
+                <button class="btn lt sm" id="tRevealAll">Show all</button>
+              </span>
             </div>
             <div class="row">
               <select id="tMinutes" style="width:120px">
@@ -275,10 +279,10 @@
 <div id="modal" class="modal"><div class="mbox"><button id="mclose">✕</button><div id="mbody"></div></div></div>
 <div id="toast"></div>
 
-<script src="students.js?v=8"></script>
-<script src="live-content.js?v=8"></script>
-<script src="live-quiz.js?v=8"></script>
-<script src="live-draw.js?v=8"></script>
-<script src="live-app.js?v=8"></script>
+<script src="students.js?v=9"></script>
+<script src="live-content.js?v=9"></script>
+<script src="live-quiz.js?v=9"></script>
+<script src="live-draw.js?v=9"></script>
+<script src="live-app.js?v=9"></script>
 </body>
 </html>

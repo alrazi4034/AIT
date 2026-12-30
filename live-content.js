@@ -225,7 +225,7 @@
       lines: []
     });
     add({
-      grade: 5, title: 'Frame, title block and straight lines', paper: 'grid',
+      grade: 5, title: 'Frame, title block and straight lines', task: 'Draw the frame, the title block and 10 straight lines.', paper: 'grid',
       sheet: { border: false, title: false }, minutes: 10,
       sub: 'Sheet layout, line weights, ruler practice',
       goal: 'Set up an A4 drawing sheet correctly and draw clean horizontal, vertical and 45° lines.',
@@ -279,7 +279,7 @@
       lines: []
     });
     add({
-      grade: 5, title: 'My first isometric cube', paper: 'iso',
+      grade: 5, title: 'My first isometric cube', task: 'Draw a 30 mm cube. Shade one face.', paper: 'iso',
       sheet: { border: true, title: true }, minutes: 12,
       sub: 'Three axes, 30° lines, hatching',
       goal: 'Draw a 30 mm cube on isometric paper and shade one face with parallel hatch lines.',
@@ -312,7 +312,7 @@
       lines: []
     });
     add({
-      grade: 6, title: 'Isometric stack: three cubes', paper: 'iso',
+      grade: 6, title: 'Isometric stack: three cubes', task: 'Draw three cubes in an L shape.', paper: 'iso',
       sheet: { border: true, title: true }, minutes: 12,
       sub: 'L-shape from three cubes',
       goal: 'Draw a solid made of three cubes in isometric view, keeping the inside corner correct.',
@@ -369,7 +369,7 @@
       lines: []
     });
     add({
-      grade: 6, title: firstAngle ? 'Three views (first angle)' : 'Three views (third angle)', paper: 'grid',
+      grade: 6, title: firstAngle ? 'Three views (first angle)' : 'Three views (third angle)', task: 'Draw the front, top and side views.', paper: 'grid',
       sheet: { border: true, title: true }, minutes: 15,
       sub: firstAngle ? 'Front, top below, side right · first angle' : 'Front, top above, side right · third angle',
       goal: 'Draw the front, top and side views of a small solid in the correct positions and alignment.',
@@ -409,7 +409,7 @@
       lines: w.side
     });
     add({
-      grade: 7, title: 'From three views to a solid', paper: 'iso',
+      grade: 7, title: 'From three views to a solid', task: 'Build the solid in 3D.', paper: 'iso',
       sheet: { border: true, title: true }, minutes: 15,
       sub: 'Read front, top and side, then build it in 3D',
       goal: 'Turn a set of three orthographic views into the correct isometric drawing.',
@@ -472,7 +472,7 @@
         .map(function (q) { return seg(q[0], q[1], 0.3); })
     });
     add({
-      grade: 7, title: 'Isometric circle with the compass', paper: 'iso',
+      grade: 7, title: 'Isometric circle with the compass', task: 'Draw a cylinder with the compass.', paper: 'iso',
       sheet: { border: true, title: true }, minutes: 15,
       sub: 'Circle in isometric becomes an ellipse',
       goal: 'Draw the isometric view of a cylinder using a square face and compass arcs.',
@@ -530,7 +530,7 @@
       lines: [L(closePoly(oct), 0.55)]
     });
     add({
-      grade: 7, title: 'Polygons: compass, set square, protractor', paper: 'grid',
+      grade: 7, title: 'Polygons: compass, set square, protractor', task: 'Draw a triangle, a square, a hexagon and an octagon.', paper: 'grid',
       sheet: { border: true, title: true }, minutes: 20,
       sub: 'Triangle, square, hexagon, octagon',
       goal: 'Construct regular polygons accurately with the geometry tools, not by guessing.',
@@ -577,7 +577,7 @@
       lines: []
     });
     add({
-      grade: 8, title: 'Dimensioning a drawing', paper: 'grid',
+      grade: 8, title: 'Dimensioning a drawing', task: 'Draw a 90 x 55 rectangle and dimension it.', paper: 'grid',
       sheet: { border: true, title: true }, minutes: 15,
       sub: 'Extension lines, arrows, numbers',
       goal: 'Add correct dimensions to a technical drawing the way an engineer reads them.',
@@ -610,7 +610,7 @@
       lines: w.side
     });
     add({
-      grade: 8, title: 'Free design project', paper: 'iso',
+      grade: 8, title: 'Free design project', task: 'Design your own object with 6 cubes.', paper: 'iso',
       sheet: { border: true, title: true }, minutes: 20,
       sub: 'Design your own object, then draw three views',
       goal: 'Plan, draw and dimension your own small object made of cubes.',
