@@ -351,8 +351,14 @@
           board.onLocal = function (ev) { if (!S.locked) { var m = localToMsg(ev); if (m) S.room.send(m); } };
           wireToolbar(board);
         }
+        S.gotSync = false;
         S.room.send({ t: 'hello', sid: S.sid, name: S.name, cls: S.cls });
-        setTimeout(function () { if (S.room && S.room.open) S.room.send({ t: 'hello', sid: S.sid, name: S.name, cls: S.cls }); }, 1400);
+        var tries = 0;
+        (function ask() {
+          if (S.gotSync || tries++ > 6 || !S.room || !S.room.open) return;
+          S.room.send({ t: 'hello', sid: S.sid, name: S.name, cls: S.cls });
+          setTimeout(ask, 1500);
+        })();
         S.retry = 0;
       },
       data: function (m) { studentMsg(m); },
@@ -374,6 +380,7 @@
   function studentMsg(m) {
     if (!m || !m.t) return;
     if (m.t === 'sync') {
+      S.gotSync = true;
       paper = m.paper || 'grid';
       if (!board) return;
       board.setPaper(paper, { border: true, title: true });
