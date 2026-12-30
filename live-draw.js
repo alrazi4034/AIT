@@ -654,7 +654,9 @@
       var label = window.prompt('Text to add (for example FRONT, TOP, 90, 55):', '');
       if (label && label.trim()) {
         var sp0 = this.snap(mm);
-        this._commit({ tool: 'text', text: label.trim().slice(0, 24), at: sp0.p, size: 5, c: this.color });
+        var tx = { id: uid(), tool: 'text', text: label.trim().slice(0, 24), at: sp0.p, size: 5, c: this.color };
+        this._commit(tx);
+        if (this.onLocal) this.onLocal({ type: 'text', id: tx.id, text: tx.text, at: tx.at, c: tx.c, size: tx.size });
       }
       this.draw();
       return;
@@ -683,8 +685,10 @@
       tool: this.tool === 'pen' ? 'pen' : 'line',
       anchor: anchor.p, cur: anchor.p,
       pts: this.tool === 'pen' ? [anchor.p] : null,
-      color: this.color, width: this.width, shift: e.shiftKey
+      color: this.color, width: this.width, shift: e.shiftKey,
+      id: uid(), sent: 0
     };
+    if (this.onLocal) this.onLocal({ type: 'begin', id: this._active.id, tool: this._active.tool, c: this.color, w: this.width, p: anchor.p });
     this.draw();
   };
 
@@ -732,6 +736,10 @@
         var sp = this.snap(mm);
         a.pts.push(sp.p);
         this._hud('Free hand');
+        if (this.onLocal && a.pts.length - 1 > a.sent) {
+          this.onLocal({ type: 'pts', id: a.id, p: a.pts.slice(a.sent + 1) });
+          a.sent = a.pts.length - 1;
+        }
       }
       this.draw(); return;
     }
@@ -745,6 +753,7 @@
         // angle snap even without shift when close to 15 degree steps? no, keep free
       }
       a.cur = pt;
+      if (this.onLocal) this.onLocal({ type: 'line', id: a.id, a: a.anchor, b: pt });
       var len = dist(a.anchor, pt);
       var ang = Math.atan2(pt[1] - a.anchor[1], pt[0] - a.anchor[0]) * 180 / Math.PI;
       if (ang < 0) ang += 360;
@@ -771,9 +780,9 @@
     if (!a) { this.draw(); return; }
     if (a.tool === 'erase') { this.draw(); return; }
     if (a.tool === 'pen') {
-      if (a.pts.length > 1) this._commit({ tool: 'pen', c: a.color, w: a.width, pts: a.pts });
+      if (a.pts.length > 1) this._commit({ id: a.id, tool: 'pen', c: a.color, w: a.width, pts: a.pts });
     } else if (a.tool === 'line') {
-      if (dist(a.anchor, a.cur) > 0.8) this._commit({ tool: 'line', c: a.color, w: a.width, pts: [a.anchor, a.cur] });
+      if (dist(a.anchor, a.cur) > 0.8) this._commit({ id: a.id, tool: 'line', c: a.color, w: a.width, pts: [a.anchor, a.cur] });
     } else if (a.tool === 'compass') {
       if (a.center) { this.geo.compass.center = a.center; this.geo.compass.pending = true; }
     }
@@ -791,13 +800,14 @@
   }
 
   Board.prototype._commit = function (stroke) {
-    stroke.id = uid();
+    stroke.id = stroke.id || uid();
     this.undoStack.push(this.strokes.slice());
     if (this.undoStack.length > 60) this.undoStack.shift();
     this.redoStack.length = 0;
     this.strokes.push(stroke);
     this.draw();
     if (this.onChange) this.onChange(stroke);
+    if (this.onCommit) this.onCommit(stroke);
   };
 
   Board.prototype._eraseAt = function (mm) {
@@ -863,6 +873,43 @@
     this.draw(); if (this.onChange) this.onChange(null);
   };
   Board.prototype.getStrokes = function () { return this.strokes; };
+  Board.prototype._find = function (id) {
+    for (var i = this.strokes.length - 1; i >= 0; i--) if (this.strokes[i].id === id) return this.strokes[i];
+    return null;
+  };
+  Board.prototype.remoteBegin = function (id, tool, c, w, p) {
+    if (this._find(id)) return;
+    this.strokes.push({ id: id, tool: tool, c: c, w: w, pts: [p], remote: true });
+    this.draw();
+  };
+  Board.prototype.remotePts = function (id, pts) {
+    var st = this._find(id);
+    if (!st || !pts || !pts.length) return;
+    for (var i = 0; i < pts.length; i++) st.pts.push(pts[i]);
+    this.draw();
+  };
+  Board.prototype.remoteLine = function (id, a, b) {
+    var st = this._find(id);
+    if (!st) { this.strokes.push({ id: id, tool: 'line', c: '#2f6fde', w: 0.5, pts: [a, b], remote: true }); }
+    else { st.pts = [a, b]; }
+    this.draw();
+  };
+  Board.prototype.remoteText = function (id, text, at, c, size) {
+    if (this._find(id)) return;
+    this.strokes.push({ id: id, tool: 'text', text: text, at: at, c: c, size: size || 5, remote: true });
+    this.draw();
+  };
+  Board.prototype.remoteEnd = function () { this.draw(); };
+  Board.prototype.remoteUndo = function () {
+    for (var i = this.strokes.length - 1; i >= 0; i--) {
+      if (this.strokes[i].remote) { this.strokes.splice(i, 1); break; }
+    }
+    this.draw();
+  };
+  Board.prototype.remoteClear = function () {
+    this.strokes = this.strokes.filter(function (s) { return !s.remote; });
+    this.draw();
+  };
   Board.prototype.setStrokes = function (s) { this.strokes = s || []; this.draw(); };
   Board.prototype.setSolution = function (steps) {
     this.solution = steps || [];

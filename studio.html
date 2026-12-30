@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Technical Drawing · Live Board</title>
+<link rel="stylesheet" href="live.css?v=1">
+<link rel="stylesheet" href="studio.css?v=1">
+</head>
+<body>
+
+<!-- ======================= HOME ======================= -->
+<section id="v-home" class="view show">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">📐</div>
+      <div>
+        <h1>Technical Drawing</h1>
+              </div>
+    </div>
+    <div class="home-hero">
+      <div class="pick" data-go="join">
+        <div class="em">🎒</div>
+        <b>Student</b>
+        <span>Enter the code</span>
+      </div>
+      <div class="pick" data-go="teach">
+        <div class="em">🧑‍🏫</div>
+        <b>Teacher</b>
+        <span>Open the board</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= JOIN ======================= -->
+<section id="v-join" class="view">
+  <div class="wrap" style="max-width:520px">
+    <div class="row between" style="margin-bottom:12px">
+      <button class="btn lt sm" data-go="home">← Back</button>
+      <span class="mu small">Student</span>
+    </div>
+    <div class="card">
+      <label class="field"><span>Code</span>
+        <input id="jCode" class="codebox" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
+      </label>
+      <label class="field"><span>Class</span>
+        <select id="jClass"><option value="">Choose your class</option></select>
+      </label>
+      <label class="field"><span>Name</span>
+        <select id="jName"><option value="">Choose your class first</option></select>
+      </label>
+      <button id="jGo" class="btn xl" style="width:100%;margin-top:16px">Join</button>
+      <p id="jMsg" class="mu small center" style="margin-top:8px;min-height:18px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ROOM ======================= -->
+<section id="v-room" class="view">
+  <div class="top">
+    <div class="brand-sm">📐</div>
+    <div id="codes" class="codes"></div>
+
+    <div class="modes" id="modes">
+      <button data-m="explain" class="on">1 · Explain</button>
+      <button data-m="apply">2 · Draw</button>
+    </div>
+
+    <div class="papers" id="papers">
+      <button data-p="grid" class="on" title="Squared paper">▦</button>
+      <button data-p="iso" title="Isometric paper">◈</button>
+      <button data-p="dot" title="Dot paper">⋯</button>
+      <button data-p="plain" title="Plain paper">▭</button>
+    </div>
+
+    <div class="grow"></div>
+    <div id="status" class="status"></div>
+    <div id="who" class="who"></div>
+    <button id="leave" class="iconbtn" title="Leave">✕</button>
+  </div>
+
+  <div class="main">
+    <aside class="tools" id="tools">
+      <button class="iconbtn on" data-tool="pen" title="Pen">✏️</button>
+      <button class="iconbtn" data-tool="line" title="Straight line">╱</button>
+      <button class="iconbtn" data-tool="erase" title="Eraser">🧽</button>
+      <button class="iconbtn" data-tool="text" title="Label">🅰️</button>
+      <div class="grp"></div>
+      <button class="iconbtn" data-tool="ruler" title="Ruler">📏</button>
+      <button class="iconbtn" data-tool="setsquare" title="Set square">📐</button>
+      <button class="iconbtn" data-tool="protractor" title="Protractor">🧭</button>
+      <button class="iconbtn" data-tool="compass" title="Compass">⚙️</button>
+      <div class="grp"></div>
+      <div class="colors" id="colors">
+        <span class="swatch on" data-c="#22304f" style="background:#22304f"></span>
+        <span class="swatch" data-c="#2f6fde" style="background:#2f6fde"></span>
+        <span class="swatch" data-c="#ef4d68" style="background:#ef4d68"></span>
+        <span class="swatch" data-c="#16b38a" style="background:#16b38a"></span>
+      </div>
+      <div class="sizes" id="sizes">
+        <button data-w="0.25"><i style="width:4px;height:4px"></i></button>
+        <button class="on" data-w="0.5"><i style="width:7px;height:7px"></i></button>
+        <button data-w="0.9"><i style="width:11px;height:11px"></i></button>
+      </div>
+      <div class="grp"></div>
+      <button class="iconbtn" id="undo" title="Undo">↶</button>
+      <button class="iconbtn" id="redo" title="Redo">↷</button>
+      <button class="iconbtn" id="clear" title="Clear">🗑️</button>
+    </aside>
+
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <canvas id="cvView" class="hidden"></canvas>
+      <div class="hud" id="hud"></div>
+      <div class="zoombar">
+        <button id="zoomOut">−</button><button id="zoomFit">⤢</button><button id="zoomIn">+</button>
+      </div>
+      <div class="viewtag hidden" id="viewTag"></div>
+    </div>
+
+    <aside class="wall" id="wall">
+      <div class="wall-head"><span id="wallCount">0</span></div>
+      <div class="wall-grid" id="wallGrid"></div>
+    </aside>
+  </div>
+</section>
+
+<div id="modal" class="modal"><div class="mbox"><button id="mclose">✕</button><div id="mbody"></div></div></div>
+<div id="toast"></div>
+
+<script src="students.js?v=1"></script>
+<script src="live-draw.js?v=1"></script>
+<script src="studio.js?v=1"></script>
+</body>
+</html>
