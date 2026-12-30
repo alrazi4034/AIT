@@ -384,6 +384,8 @@
       return;
     }
     if (m.t === 'quizend') {
+      if (St.board) St.board.setLocked(false);
+      St.quiz = null;
       openModal('<h2>Quiz finished</h2><p class="mu">Your score: <b style="font-size:24px;color:#2f6fde">' +
         St.score + '</b> points</p><p class="mu small">Well done. Wait for your teacher.</p>');
       St.phase = 'idle';
